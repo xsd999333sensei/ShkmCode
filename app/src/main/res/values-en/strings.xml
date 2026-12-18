@@ -457,7 +457,7 @@
     <string name="settings_category_help">Help &amp; About</string>
     <string name="settings_category_background">Background</string>
     <string name="settings_category_system_permissions">System permissions</string>
-    <string name="settings_user_guide">User Guide</string>
+    <string name="settings_user_guide">User guide (AiCode docs)</string>
 
     <!-- i18n: UI strings -->
     <!-- Common -->

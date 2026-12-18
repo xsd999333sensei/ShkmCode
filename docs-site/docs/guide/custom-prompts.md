@@ -1,6 +1,6 @@
 # 自定义提示词
 
-AiCode 的系统提示词由按编号排列的 Markdown 片段组成。默认片段随 App 内置、升级时更新；你只需要把想改或想新增的片段放进 `prompts.custom/`，就能覆盖或扩展，不用修改 App 本体。
+ShkmCode 的系统提示词由按编号排列的 Markdown 片段组成。默认片段随 App 内置、升级时更新；你只需要把想改或想新增的片段放进 `prompts.custom/`，就能覆盖或扩展，不用修改 App 本体。
 
 ::: tip v1.12.0 起
 `<两位数字>-<名称>.md` 命名、按编号新增片段、`.no-builtin` 完全禁用和 <span v-pre>`{{AICODE_*}}`</span> 变量从 v1.12.0 起支持。更早的版本只能放与默认片段完全同名的文件来覆盖，不支持按数字新增、`.no-builtin` 与变量。
@@ -35,7 +35,7 @@ AiCode 的系统提示词由按编号排列的 Markdown 片段组成。默认片
 - **项目级**：`<工作区>/.aicode/prompts.custom/`，只对当前工作区生效；本地工作区可随项目提交到 git。远程工作区的项目级覆盖保存在手机端。
 
 ::: warning 远程模式下提示词文件仍在手机端
-`prompts.custom/` 由 App 从本机配置目录读取，不会写到 SSH 服务器。在服务器上修改 `~/.aicode/prompts.custom/` 不会影响 AiCode 的提示词；请用「设置 → 提示词」编辑。
+`prompts.custom/` 由 App 从本机配置目录读取，不会写到 SSH 服务器。在服务器上修改 `~/.aicode/prompts.custom/` 不会影响 ShkmCode 的提示词；请用「设置 → 提示词」编辑。
 :::
 
 本地模式下，还可以在终端里用 `vi` / `nano` 直接编辑 `~/.aicode/prompts.custom/`，或让 AI 代写；也可以用文件管理器访问 App 私有目录，见[工作区文件在手机上的位置](/guide/files#工作区文件在手机上的位置)。

@@ -19,9 +19,10 @@
 
 ## 本次改动（相对 AiCode 底座）
 
-- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.0.0`
+- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.0.1`
 - 新图标（自适应图标 + 启动页沿用）
 - 中文 / 英文界面中的 "AiCode" 品牌文案替换为 "ShkmCode"
+- 提示词资产与系统文档同步品牌为 ShkmCode（内部路径 `~/.aicode` 保持不变以保证兼容）；设置中隐藏 AiCode 赞助入口；使用手册入口标注为「AiCode 文档」
 - 清理品牌链接：关于页标注「AiCode 上游仓库」、Star 提示改为支持上游 AiCode 原作者、默认关闭在线更新并禁用指向 AiCode Release 的检查（避免下载到不同包名的安装包）、MCP / LSP 客户端标识改为 ShkmCode
 - 本地签名密钥配置：`app/keystore.properties` + `app/keystore/shkmcode-release.jks`（已 gitignore）
 - 保留 `LICENSE`（GPL-3.0）与 `NOTICE`，补充 `THIRD_PARTY_NOTICES.md`
