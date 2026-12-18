@@ -19,7 +19,7 @@
 
 ## 本次改动（相对 AiCode 底座）
 
-- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.2.0`
+- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.3.0`
 - 新图标（自适应图标 + 启动页沿用）
 - 中文 / 英文界面中的 "AiCode" 品牌文案替换为 "ShkmCode"
 - 提示词资产与系统文档同步品牌为 ShkmCode（内部路径 `~/.aicode` 保持不变以保证兼容）；设置中隐藏 AiCode 赞助入口；使用手册入口标注为「AiCode 文档」
@@ -42,6 +42,13 @@ export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
 
 产物：`app/build/outputs/apk/armsolo/release/app-armsolo-release.apk`
 
+## Pi 编码智能体集成（v1.3.0 新增）
+
+- 容器环境安装菜单新增 **Pi 编码智能体（Node.js + Pi CLI）** 场景：自动安装 Node.js 并执行 `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`，支持 [Pi](https://pi.dev/) 的 MCP + Codemode
+- 新增内置脚本 `~/.aicode/scripts/install-pi.sh` 可随时在终端手动安装/更新 Pi
+- 新增内置文档 `docs/guide/pi.md`（中文）与 `docs/en/guide/pi.md`（英文）：安装、登录、MCP 配置、Codemode 启用方式，以及 Pi 的设计取舍（无子代理 / 无权限弹窗 / 无计划模式 / 无内置待办 / 无后台 Bash，用 tmux、扩展与 Pi 包替代）
+- `PROVISION_VERSION` 升至 `v10`，容器环境安装列表新增 Pi 状态显示
+
 ## 液态玻璃 UI（v1.2.0 新增）
 
 参考 AndroidLiquidGlass 的视觉语言，在 `core/ui/LiquidGlass.kt` 实现无三方依赖的液态玻璃材质：
@@ -51,6 +58,9 @@ export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
 - **玻璃输入卡**：输入栏主卡片、斜杠命令与 @ 文件提及弹层改为半透明渐变填充 + 高光描边 + 顶部柔光 + 彩色柔和投影（`liquidGlass`）
 - **玻璃分组卡片**：设置页 `SettingsGroup` / `LazyGroupItem` 统一使用液态玻璃材质
 - **悬浮底栏**：提高透明度与高光描边，透出下方内容
+- **聊天侧栏**：对话抽屉改为玻璃磨砂背景并透出液态背景
+- **欢迎页入口**：插件/快捷入口卡片使用液态玻璃材质
+- **用户消息气泡**：浅色药丸改为液态玻璃材质（保留主题色填充 + 高光描边）
 - 支持浅色/深色主题与多套预设色自动推导
 
 ## 权限模式（v1.1.0 新增）

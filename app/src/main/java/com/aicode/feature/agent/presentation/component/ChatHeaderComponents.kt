@@ -53,6 +53,7 @@ import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.ThemeIcon
 import com.aicode.core.theme.ThemeIconRole
 import com.aicode.core.ui.BetaBuildBadge
+import com.aicode.core.ui.liquidGlass
 import com.aicode.core.ui.liquidGlassBar
 import androidx.compose.ui.graphics.Color
 import com.aicode.feature.agent.domain.model.AgentMode
@@ -446,10 +447,14 @@ internal fun WelcomeState(
                 Spacer(Modifier.height(Spacing.lg))
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     pluginEntries.take(3).forEach { entry ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                            shape = RoundedCornerShape(Radius.sm),
-                            modifier = Modifier.widthIn(max = 360.dp)
+                        Box(
+                            modifier = Modifier
+                                .widthIn(max = 360.dp)
+                                .liquidGlass(
+                                    shape = RoundedCornerShape(Radius.mdLarge),
+                                    fillAlpha = 0.68f,
+                                    shadowElevation = 6.dp
+                                )
                         ) {
                             Row(
                                 modifier = Modifier

@@ -120,10 +120,11 @@ fun Modifier.liquidGlass(
     shadowElevation: Dp = 12.dp,
     borderWidth: Dp = 1.dp,
     tint: Color? = null,
+    fillColor: Color? = null,
 ): Modifier {
     val scheme = MaterialTheme.colorScheme
     val isLight = liquidIsLight()
-    val surface = scheme.surface
+    val surface = fillColor ?: scheme.surface
     val accent = tint ?: scheme.primary
     val fill = Brush.verticalGradient(
         listOf(

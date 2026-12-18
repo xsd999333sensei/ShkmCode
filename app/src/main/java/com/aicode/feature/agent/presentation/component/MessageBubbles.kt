@@ -60,6 +60,7 @@ import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.semanticColors
 import com.aicode.core.ui.ChevronRotationStyle
 import com.aicode.core.ui.ContentWidth
+import com.aicode.core.ui.liquidGlass
 import com.aicode.core.ui.ExpandableChevronIcon
 import com.aicode.feature.agent.presentation.AgentUIMessage
 import com.aicode.feature.agent.presentation.hasVisibleContent
@@ -367,10 +368,16 @@ internal fun AgentMessageItem(
                             }
                         } else if (isUser) {
                             // 用户消息：右对齐浅色药丸 + 深色文字（不再整块主题色反白）。
-                            Surface(
-                                shape = RoundedCornerShape(ChatStyle.bubbleCorner),
-                                color = chatUserBubbleColor(),
-                                modifier = Modifier.widthIn(max = maxUserBubbleWidth)
+                            Box(
+                                modifier = Modifier
+                                    .widthIn(max = maxUserBubbleWidth)
+                                    .liquidGlass(
+                                        shape = RoundedCornerShape(ChatStyle.bubbleCorner),
+                                        fillAlpha = 0.62f,
+                                        shadowElevation = 4.dp,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        fillColor = chatUserBubbleColor()
+                                    )
                             ) {
                                 SelectionContainer {
                                     CompositionLocalProvider(

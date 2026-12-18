@@ -95,6 +95,7 @@ import com.aicode.core.theme.ThemeIcon
 import com.aicode.core.theme.semanticColors
 import com.aicode.core.ui.FloatingSelectionBar
 import com.aicode.core.ui.SegmentedTabs
+import com.aicode.core.ui.liquidGlassBar
 import com.aicode.core.ui.SelectionActionDangerButton
 import com.aicode.core.ui.rememberImeBottomInset
 import com.aicode.core.ui.rememberSaveableListSelectionState
@@ -289,7 +290,7 @@ fun ChatDrawerContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(settingsPageBackground())
+            .liquidGlassBar(bottomHighlight = false)
             .windowInsetsPadding(
                 WindowInsets.systemBars.only(
                     WindowInsetsSides.Horizontal + WindowInsetsSides.Top
