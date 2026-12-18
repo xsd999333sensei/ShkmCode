@@ -1,115 +1,144 @@
-# ShkmCode
+<p align="center">
+  <img src="app/src/main/res/drawable/ic_shkm_foreground.xml" width="96" alt="ShkmCode icon" />
+  <h1 align="center">ShkmCode</h1>
+  <p align="center">运行在 Android 上的 Pi 路线 AI 编程工作站<br/>PRoot Linux 容器 · 真实终端 · MCP + Codemode · Git · SSH · 逆向工具</p>
+</p>
 
-运行在 Android 手机上的 AI 编程工作站 APK。**基于开源项目 [AiCode](https://github.com/jieapi/aicode) 完整代码库作为底座**（保留其全部成熟能力），按 ShkmCode 品牌重新打包，后续继续融合同工作区其他项目的优点。
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Android%208.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
+  <img src="https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" />
+  <img src="https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
+  <img src="https://img.shields.io/badge/APK-17MB%20(release)-success" alt="APK 17MB" />
+  <img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="License GPL-3.0" />
+</p>
 
-## 已包含的能力（继承自 AiCode 底座）
+---
 
-- **AI Agent**：多轮对话、工具调用循环、Plan/Build/Auto 模式、子代理、目标（Goal）自主运行、技能（Skills）、记忆、Todo、问询、检查点与回滚
-- **多服务商**：Anthropic / OpenAI / Gemini / DeepSeek / OpenRouter / Ollama 等适配，模型管理、Token 统计、代理设置、用量趋势图
-- **PRoot Linux 容器**：内置 Alpine rootfs、proot 全套（`libproot.so` 等），一键初始化 Debian / Ubuntu / Alpine 等容器镜像，容器内可运行 Node / Python / Git 等工具链
-- **真实终端**：Termux `terminal-emulator` / `terminal-view` PTY 终端，多标签、功能键、字体与主题设置、后台保活
-- **代码编辑**：sora-editor 语法高亮编辑器、TextMate 语法资源、查找替换、文件树
-- **Git**：状态 / 提交时间线 / 分支 / 差异 / 凭据管理，GitHub 等远程操作
-- **工作区**：应用私有工作区 + 外部本地目录，DocumentsProvider，SFTP / FTP 远程同步
-- **远程 SSH**：sshj 引擎、远程终端、SFTP 文件访问、端口转发
-- **MCP 与插件系统**：本地 stdio / 远程 HTTP MCP Server，插件 SDK、页面槽位、系统浮层、插件商店索引
-- **浏览器**：内置多标签 WebView 浏览器与 Agent 浏览器自动化工具
-- **其他**：Shizuku 支持、凭据保险箱（Keystore）、备份恢复、日志、保活、新手引导、插件与官方文档（`~/.aicode/docs`）
-- **按 ABI 拆包**：universal / armsolo / x86solo 三个 flavor
+## 简介
 
-## 本次改动（相对 AiCode 底座）
+**ShkmCode** 是一个面向 Android 手机的 AI 编程工作站。它基于开源项目 [AiCode](https://github.com/jieapi/aicode) 的完整代码库作为底座，按照 [Pi（pi.dev）](https://pi.dev/) 的极简可扩展哲学重新调整：**Pi 是发动机 Agent，ShkmCode 是移动端宿主外壳**，容器、终端、编辑器、文件与 Git 管理、MCP、逆向工具、液态玻璃 UI 全部整合在一个 APK 中。
 
-- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `2.2.0`
-- 新图标（自适应图标 + 启动页沿用）
-- 中文 / 英文界面中的 "AiCode" 品牌文案替换为 "ShkmCode"
-- 提示词资产与系统文档同步品牌为 ShkmCode（内部路径 `~/.aicode` 保持不变以保证兼容）；设置中隐藏 AiCode 赞助入口；使用手册入口标注为「AiCode 文档」
-- 清理品牌链接：关于页标注「AiCode 上游仓库」、Star 提示改为支持上游 AiCode 原作者、默认关闭在线更新并禁用指向 AiCode Release 的检查（避免下载到不同包名的安装包）、MCP / LSP 客户端标识改为 ShkmCode
-- 本地签名密钥配置：`app/keystore.properties` + `app/keystore/shkmcode-release.jks`（已 gitignore）
-- 保留 `LICENSE`（GPL-3.0）与 `NOTICE`，补充 `THIRD_PARTY_NOTICES.md`
+APK：`ShkmCode-v2.2.0-release.apk`（约 17MB，arm64-v8a）
 
-> 内部 Java 包名仍为 `com.aicode.*`（避免大规模重命名破坏插件、数据库迁移、AIDL 与容器路径），仅 `applicationId` 变更。
+## 功能特性
+
+### AI 与 Agent
+- **Pi 路线极简内核**：无权限弹窗、无子代理、无计划模式、无内置待办、无后台终端工具；容器是隔离边界
+  - 并行/隔离 → `Bash` + `tmux` 启动多个会话或 Pi 实例，或安装/编写 Pi 扩展与包
+  - 待办 → 工作区 `TODO.md`
+  - 计划 → 直接写在回复或方案文件中
+  - 后台任务 → `Bash` 内 `tmux`
+- **MCP + Codemode**：容器内 Pi CLI（`@earendil-works/pi-coding-agent`）提供 MCP 工具与 QuickJS Codemode 脚本；内置 Agent 保留 MCP 配置管理（`manageMcp`）
+- **12 个主流供应商预设**：OpenAI、Anthropic、Google、DeepSeek、xAI、Qwen、Z.AI、Kimi、MiniMax、OpenRouter、**OpenCode Go**、**NVIDIA NIM**；支持自定义服务商与 `/models` 拉取模型
+- **Codex 风格流星思考动画**：拖尾流星 + 头部光点 + 文字高光扫过 + 跳动三点，速度随思考档位从 `NONE 0.55×` 到 `MAX 3.4×` 递增
+
+### 开发环境与工具链
+- **PRoot Linux 容器**：内置 Alpine rootfs，支持 Debian / Ubuntu / Alpine 等镜像，虚拟 root 身份
+- **环境安装菜单**（终端执行 `aicode`）：通用开发、Python、Node.js、**Pi 编码智能体**、**REA 逆向工具**、**内核与 C/C++ 编译**、Android/Kotlin、Flutter、Java、Go、Rust、PHP
+- **真实终端**：Termux PTY，多标签、功能键行、字体/主题、长按选择复制、后台保活
+- **代码编辑**：sora-editor + TextMate 语法高亮、文件树、搜索替换；聊天 Markdown 内置渲染与代码块高亮
+- **Git**：提交时间线、分支/差异、凭据管理、GitHub 快速登录、克隆/储藏/推送
+- **远程 SSH / SFTP 工作区**：sshj 终端、文件访问、端口转发、SFTP/FTP 同步
+- **逆向工具 REA**：全局安装 `rea-agents`，支持 APK/JS/ELF/PE 分析与 MCP 接入 Pi
+- **宿主设备工具**：`Shizuku` 工具（adb 权限），以及 **`Root` 工具**（su 完整设备权限：读写 `/data`、`/system`、`/sdcard` 等，修改系统设置/环境、管理应用数据与账号；未 root 自动提示改用 Shizuku）
+- **其他**：内置浏览器与 Agent 浏览器自动化、联网搜索/抓取、图像生成、技能、记忆、持久化会话与检查点、备份还原、MCP、插件系统、Token 统计
+
+### UI
+- **液态玻璃（Liquid Glass）**：流动渐变光斑背景、玻璃顶栏/输入卡/弹层/侧栏/用户气泡/设置卡片/悬浮底栏
+- **宽屏双栏**：平板/横屏默认左侧对话 + 右侧文件树（可拖动分隔条）；窄屏使用侧栏抽屉
+- Material 3 · 深色/浅色主题 · 多套配色与自定义背景
+
+## 安装与首次使用
+
+1. 下载并安装 `ShkmCode-v2.2.0-release.apk`（Android 8.0+，arm64-v8a）。
+2. 打开应用，同意协议后进入「设置 → 供应商与模型」：
+   - 选择或新增供应商，填写 API Key / Base URL / 模型（支持「拉取模型」自动发现）。
+3. 首次进入「终端」会弹出容器初始化菜单：
+   - 选「自动安装依赖」安装基础工具（bash/curl/ripgrep/git）；
+   - 选「环境安装」按场景安装 Pi / REA / 内核编译 / Android SDK 等；
+   - 以后随时可在终端执行 `aicode` 重新打开环境安装菜单。
+4. 在终端安装并使用 Pi（MCP + Codemode）：
+   ```sh
+   # 环境安装菜单选择「Pi 编码智能体」，或：
+   ~/.aicode/scripts/install-pi.sh
+   cd ~/workspace/<项目>
+   pi   # 首次输入 /login 配置模型
+   ```
+   Codemode 开关：在 `~/.pi/agent/settings.json` 加入 `{"defaultTools":["+codemode"]}`。
+5. 安装 REA（逆向工具）：
+   ```sh
+   ~/.aicode/scripts/install-rea.sh   # 或环境安装菜单选择「REA 逆向工具」
+   rea --version
+   ```
+   Pi 接入 REA MCP：`~/.pi/agent/mcp.json` 加入 `{"mcpServers":{"rea":{"command":"rea","args":["mcp"]}}}`。
+6. 编译 APK / 内核：环境安装菜单分别选择「Kotlin / Android 开发」或「内核与 C/C++ 编译」，长构建建议使用 `tmux`。
 
 ## 构建
 
+环境要求：JDK 17、Android SDK（platform 36 / build-tools 35.0.1+）、Gradle 8.14（wrapper 自带）。
+
 ```bash
-cd D:/ruker/ShkmCode
-export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
-# 单架构（arm64）release，约 17MB
+export JAVA_HOME="/path/to/jdk-17"
+# 单架构（arm64-v8a）release，约 17MB
 ./gradlew :app:assembleArmsoloRelease
-# 通用包（arm64 + x86_64）
+# 通用包（arm64-v8a + x86_64）
 ./gradlew :app:assembleUniversalRelease
+# x86_64 单架构
+./gradlew :app:assembleX86soloRelease
 ```
 
-产物：`app/build/outputs/apk/armsolo/release/app-armsolo-release.apk`
+产物：`app/build/outputs/apk/<flavor>/release/app-<flavor>-release.apk`
 
-## v2.2.0 优化
+> 本地 release 签名由 `app/keystore.properties` 与 `app/keystore/` 提供（已 gitignore，不入库）；缺失时产出的包为未签名，需自行配置签名。
 
-- **去除防误触**：移除顶栏工作台菜单中的「防误触（触控锁）」入口
-- **宽屏双栏布局**：平板/横屏下默认「左侧对话 + 右侧文件树」双栏（可拖动分隔条），窄屏仍用侧栏抽屉文件 Tab
-- **终端与编译环境**：新增「内核与 C/C++ 编译」场景（GCC/Clang/Make/Bison/Flex/OpenSSL/ELF/kmod/cpio 等），配合已有 Android/Kotlin 场景用于编译 APK、内核；补充内核编译文档与 tmux 长构建建议
-- **REA 全局集成**：新增「REA 逆向工具」场景与 `~/.aicode/scripts/install-rea.sh`，全局安装 `rea-agents`（把 npm 全局 bin 写入 shell profile），文档 `docs/guide/rea.md` 说明 CLI 用法与 Pi MCP 接入（`{"mcpServers":{"rea":{"command":"rea","args":["mcp"]}}}`）
-- **供应商精简**：只保留大品牌预设：OpenAI、Anthropic、Google、DeepSeek、xAI、Qwen、Z.AI、Kimi、MiniMax、OpenRouter，并新增 **OpenCode Go** 与 **NVIDIA NIM** 预设
-- **去除默认模型**：设置中隐藏「默认模型」入口
-- **Shizuku + Root 权限**：保留 Shizuku 工具，新增 `Root` 工具（`su` 执行宿主命令，设备完整权限：读写全部设备文件含 /data、/system、/sdcard，修改系统设置/环境、管理应用与账号数据；未 root 提示改用 Shizuku）
-- **Codex 风格流星思考动画**：`ThinkingBubble` 与实时思考折叠行改为「流星拖尾 + 光点头部 + 文字高光扫过 + 三点跳动」，速度随思考档位变化（NONE 0.55× → LOW 1× → MEDIUM 1.4× → HIGH 1.9× → XHIGH 2.6× → MAX 3.4×）
-- **容器初始化脚本**：`PROVISION_VERSION` 升至 `v11`，运行时列表新增 REA/GCC 状态
+## 项目结构
 
-## v2.1.0 优化
+```
+app/                               Android 应用（Compose + Hilt + Room + KSP）
+  src/main/java/com/aicode/
+    feature/agent/                 Agent 工具循环、供应商适配、权限、容器、MCP
+    feature/terminal/              终端会话与 Termux 终端 UI
+    feature/editor/                sora-editor 编辑器
+    feature/git/                   Git 面板
+    feature/workspace/             工作区与文件访问
+    feature/settings/              供应商/模型/设置/外观
+    feature/plugin/                插件系统
+    core/ui/LiquidGlass.kt         液态玻璃材质（背景、玻璃卡片、玻璃栏、高光）
+  src/main/assets/
+    aicode/                        容器初始化脚本、环境安装场景、内置脚本
+    prompts/                       内置 Agent 提示词（Pi 路线）
+    providers.json                 供应商预设
+terminal-emulator/                 Termux 终端模拟器模块
+terminal-view/                     Termux 终端视图模块
+docs-site/docs/                    内置文档（同步进 APK，AI 可查阅）
+website/                           官网演示
+```
 
-- **供应商支持对齐 Pi**：内置 `providers.json` 新增 OpenRouter / Groq / Cerebras / Mistral / Fireworks / Together / NVIDIA NIM / Vercel AI Gateway / Baseten / Hugging Face / OpenCode Zen / SiliconFlow / Ollama 等预设；禁用 AiCode 远程列表覆盖，始终使用 APK 内置列表；未知品牌不再误显示 OpenAI 图标（回退云朵图标）
-- **按 Pi 精简设置**：供应商编辑页移除「自定义面板 DIY（余额脚本）」区块；隐藏子代理设置入口；移除 OpenAI Fast 模式开关
-- **会话与文件显示修复**：侧栏使用更不透明的 dense 玻璃背景保证文字可读；侧栏底部适配系统导航栏避免设置入口被遮挡；会话行与文件树缩进收紧，窄屏可显示更多标题
-- **思考动画（Codex 风格）**：新增渐变旋转呼吸圆环 `ThinkingOrb`，思考等待状态与实时思考折叠行使用「圆环 + 高光扫过文字 + 跳动点」动画
-- **液态玻璃再优化**：设置页背景改为透明以透出全局液态光斑；`liquidGlassBar` 支持 dense 模式；顶栏玻璃透明度微调；用户消息气泡/插件入口/输入卡/弹层/设置卡片统一液态玻璃材质
+## 权限与安全说明
 
-## Pi 路线（v2.0.0 新路线）
+- **容器隔离**：AI 工具调用默认直接放行、不弹权限确认；PRoot 容器（虚拟 root）是隔离边界。容器文件位于应用私有目录，删除应用即清除。
+- **Shizuku**：通过用户授权的 Shizuku 服务以 adb shell 身份执行宿主 Android 命令。
+- **Root 工具**：通过 `su -c` 以 root 身份执行宿主命令。需要设备已 root（Magisk / KernelSU / APatch）并授权 su；未 root 时会返回提示，可改用 Shizuku。
+- **凭据**：API Key、Git/SSH 凭据保存在应用私有存储（部分使用 Android Keystore 加密）；本仓库不包含任何真实密钥或签名文件。
+- **网络**：所有模型请求直接发送至用户配置的供应商 Base URL；应用不内置中转服务器。
 
-参考 [Pi（pi.dev）](https://pi.dev/) 的极简可扩展设计调整内置 Agent 与设置：
+## 许可证与致谢
 
-- **无权限弹窗 / 无权限模式**：删除输入栏三种权限模式选择（计划 / 工作区权限 / 完整权限），权限策略引擎改为全部直接放行（PRoot 容器本身是隔离边界）；设置中隐藏「工具授权」页
-- **无子代理**：不再注册 `task` / `messageParent` 工具；需要并行/隔离时用 `Bash` + `tmux` 启动多个 Pi 实例，或安装/编写 Pi 扩展与包
-- **无计划模式**：不再注册 `planMode` 工具；计划直接写在回复或 `TODO.md`/方案文件中
-- **无内置待办**：不再注册 `todo` 工具；改用工作区 `TODO.md`
-- **无后台终端工具**：不再注册 `terminal` 后台工具；长时/后台/常驻任务用 `Bash` 内 `tmux` 管理（Pi 安装场景同时安装 tmux）
-- **保留**：文件/搜索/编辑工具、`Bash`、Shizuku、MCP（`manageMcp`）、联网搜索/抓取、浏览器、图像、技能、记忆、Goal
-- **MCP + Codemode**：通过容器内 Pi CLI 获得（`aicode` 菜单「Pi 编码智能体」或 `~/.aicode/scripts/install-pi.sh` 安装；Codemode 在 `~/.pi/agent/settings.json` 写入 `{"defaultTools":["+codemode"]}` 启用）
-- **提示词重写**：`00-identity` / `40-approach` / `60-tools-and-paths` / `70-skills-and-mcp` / `99-runtime-context` 全部对齐 Pi 路线（Bash + tmux、TODO.md、Pi CLI、无子代理/计划模式/权限弹窗）
+本项目整体遵循 **GPL-3.0**（见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)）。
 
-## Pi 编码智能体集成（v1.3.0）
+- [AiCode](https://github.com/jieapi/aicode)：底座代码库（GPL-3.0）
+- [Termux](https://github.com/termux/termux-app)：`terminal-emulator` / `terminal-view` 终端组件（GPL-3.0）
+- [Pi（pi.dev）](https://pi.dev/)：极简 Agent 设计哲学与容器内 CLI（MIT）
+- [REA](https://github.com/morluto/rea)：逆向工程 CLI / MCP 工具
+- [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)：液态玻璃视觉参考
+- 其他参考：AndroidHarness、antiGem、DSHA、RikkaHub、Operit2、Taplet、Dhizuku、No-Root-Android-Flash-TooL、MeowCode、opencode、deepseek-harness、dsh-Go
 
-- 容器环境安装菜单新增 **Pi 编码智能体（Node.js + Pi CLI）** 场景：自动安装 Node.js 并执行 `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`，支持 [Pi](https://pi.dev/) 的 MCP + Codemode
-- 新增内置脚本 `~/.aicode/scripts/install-pi.sh` 可随时在终端手动安装/更新 Pi
-- 新增内置文档 `docs/guide/pi.md`（中文）与 `docs/en/guide/pi.md`（英文）：安装、登录、MCP 配置、Codemode 启用方式，以及 Pi 的设计取舍（无子代理 / 无权限弹窗 / 无计划模式 / 无内置待办 / 无后台 Bash，用 tmux、扩展与 Pi 包替代）
-- `PROVISION_VERSION` 升至 `v10`，容器环境安装列表新增 Pi 状态显示
+## 更新记录
 
-## 液态玻璃 UI（v1.2.0 新增）
-
-参考 AndroidLiquidGlass 的视觉语言，在 `core/ui/LiquidGlass.kt` 实现无三方依赖的液态玻璃材质：
-
-- **液态渐变背景**：全局缓慢流动的柔和主题色光斑（`LiquidBackdrop`），聊天页透明透出
-- **玻璃顶栏**：半透明磨砂渐变 + 底部高光发丝线（`liquidGlassBar`）
-- **玻璃输入卡**：输入栏主卡片、斜杠命令与 @ 文件提及弹层改为半透明渐变填充 + 高光描边 + 顶部柔光 + 彩色柔和投影（`liquidGlass`）
-- **玻璃分组卡片**：设置页 `SettingsGroup` / `LazyGroupItem` 统一使用液态玻璃材质
-- **悬浮底栏**：提高透明度与高光描边，透出下方内容
-- **聊天侧栏**：对话抽屉改为玻璃磨砂背景并透出液态背景
-- **欢迎页入口**：插件/快捷入口卡片使用液态玻璃材质
-- **用户消息气泡**：浅色药丸改为液态玻璃材质（保留主题色填充 + 高光描边）
-- 支持浅色/深色主题与多套预设色自动推导
-
-## 权限模式（v1.1.0 新增）
-
-输入栏左侧的权限徽标可点击切换三种模式：
-
-| 模式 | 说明 |
-|---|---|
-| **计划**（PLAN） | 只读探索与制定方案，拦截文件修改、命令执行等写操作，需提交方案审批后退出 |
-| **工作区权限**（BUILD，默认） | 只允许读写当前工作区与工作区容器环境；拦截 Shizuku 设备操作、应用/容器环境修改、外部 MCP 工具以及工作区之外的绝对路径 |
-| **完整权限**（AUTO） | 拥有设备完整权限：自动修改工作文件、环境，放行命令、Shizuku 等设备级操作（仅灾难性删除仍受安全拦截，可在设置中关闭） |
-
-详细说明见 [docs/PERMISSION_MODES.md](docs/PERMISSION_MODES.md)。
-
-## 后续方向
-
-- 继续参考同工作区项目（AndroidHarness、antiGem、DSHA、RikkaHub、Operit2、Taplet、AndroidLiquidGlass、Dhizuku、MOFLASH、MeowCode、opencode、deepseek-harness、rea、dsh-Go）完善体验
-- 接入 REA（`npx rea-agents setup --client pi`）用于二进制 / APK 逆向与验证
-- 进一步精简包体、替换品牌与官网/更新链接
+- **v2.2.0**：宽屏左对话右文件布局；REA 全局场景与文档；内核/C++ 编译场景；Root 工具；精简供应商并新增 OpenCode Go / NVIDIA NIM；隐藏默认模型；去除防误触入口；Codex 流星思考动画（速度随思考档位）
+- **v2.1.0**：供应商对齐 Pi 大品牌；精简供应商 DIY 面板/子代理设置/Fast 模式；会话与文件显示修复；思考圆环动画；液态玻璃优化（透明设置背景、dense 侧栏）
+- **v2.0.0**：切换 Pi 路线（无权限弹窗/无子代理/无计划模式/无内置待办/无后台终端工具，Bash + tmux、TODO.md、MCP + Codemode 文档）
+- **v1.3.0**：Pi CLI 容器安装场景与文档（MCP + Codemode + tmux）；液态玻璃扩展到抽屉/欢迎入口/用户气泡
+- **v1.2.0**：液态玻璃 UI 初版（流动背景、玻璃顶栏/输入卡/弹层/设置卡片/悬浮底栏）
+- **v1.1.0**：三种权限模式（已于 v2.0.0 按 Pi 路线移除）
+- **v1.0.x**：以 AiCode 完整底座切换 ShkmCode 品牌并清理上游遗留链接
