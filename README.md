@@ -1,0 +1,66 @@
+# ShkmCode
+
+运行在 Android 手机上的 AI 编程助手（APK）。项目位于 `D:/ruker/ShkmCode`，参考了同工作区中
+AiCode、AndroidHarness、antiGem、DSHA、RikkaHub、Operit2、Taplet、termux-app、AndroidLiquidGlass、
+Dhizuku、No-Root-Android-Flash-TooL 以及 MeowCode / opencode / deepseek-harness / rea / dsh-Go 等仓库的设计。
+
+## v0.1 已实现
+
+- **多服务商流式对话**：任何 OpenAI 兼容的 `/chat/completions` 接口，内置 DeepSeek / OpenAI / OpenRouter / Ollama 预设，可增删改；支持 SSE 流式输出与中途停止。
+- **Agent 工具循环**：模型可调用 `list_dir` / `read_file` / `write_file` / `replace_in_file` / `search_files` / `run_command`，所有路径受限在工作区内，最多循环步数可配置。
+- **工作区文件管理**：浏览目录、查看/编辑/保存文本文件、新建文件夹、删除条目。
+- **设置持久化**：服务商、API Key、当前模型、系统提示词、工作区路径保存在应用私有目录（`settings.json` / `conversations.json`）。
+- **对话历史**：多会话、自动生成标题、删除、清空、历史列表切换。
+- **液态玻璃风格 UI**：Jetpack Compose + Material 3 深色主题、渐变背景、半透明描边卡片。
+
+## 技术栈
+
+- Kotlin 2.2.21 · Jetpack Compose（BOM 2026.01.01）· Material 3
+- AGP 8.9.3 · Gradle 8.14 · JDK 17
+- `compileSdk 36` / `minSdk 26` / `targetSdk 34`
+- 网络：纯 `HttpURLConnection` 手写 SSE，无 OkHttp 依赖
+- 序列化：`kotlinx.serialization.json`
+- 包名：`com.shkmcode.app`
+
+## 目录结构
+
+```
+app/src/main/java/com/shkmcode/app/
+├─ MainActivity.kt
+├─ core/Models.kt            # ChatMessage / ToolCall / ProviderConfig / Conversation / AppSettings
+├─ data/AppRepository.kt     # JSON 文件持久化
+├─ llm/OpenAiClient.kt       # OpenAI 兼容流式客户端 + tool_calls 拼接
+├─ agent/Tools.kt            # 工作区工具集（路径越界校验、超时命令执行）
+├─ agent/AgentEngine.kt      # Agent 循环（流式 -> 执行工具 -> 回填 -> 继续）
+└─ ui/
+   ├─ App.kt                 # 底部导航（对话 / 文件 / 设置）
+   ├─ AppViewModel.kt        # 全局状态、发送消息、服务商与文件操作
+   ├─ ChatScreen.kt          # 对话界面
+   ├─ FilesScreen.kt         # 工作区文件浏览与编辑器
+   ├─ SettingsScreen.kt      # 服务商 / Agent / 工作区设置
+   └─ theme/Theme.kt         # 配色与玻璃卡片样式
+```
+
+## 构建
+
+```bash
+cd D:/ruker/ShkmCode
+export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
+./gradlew :app:assembleDebug
+```
+
+产物：`app/build/outputs/apk/debug/app-debug.apk`
+
+> 注意：本机 `JAVA_HOME` 默认指向 `.rea/jdk-25.0.5.1+2`（JDK 25 EA），Kotlin 编译器解析版本号
+> `25.0.5.1` 会抛 `IllegalArgumentException`，构建 ShkmCode 时必须显式使用 JDK 17。
+
+## 首次使用
+
+1. 打开「设置」→ 选择或添加服务商，填写 Base URL、API Key、模型名称。
+2. 回到「对话」，直接描述任务；ShkmCode 会在私有工作区（`filesDir/workspace`，可在设置中修改）内读写文件并执行 shell 命令。
+3. 「文件」页可查看和手动编辑工作区内容。
+
+## 后续路线
+
+见 [docs/ROADMAP.md](docs/ROADMAP.md)：内置终端与 PRoot Linux 环境、编辑器与 Markdown 渲染、MCP 与插件、
+一键部署 CLI Agent、SSH 远程开发、跨设备同步、无障碍自动化和 Shizuku 集成等。
