@@ -68,6 +68,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val tools = WorkspaceTools { repo.workspaceDir(settings.workspacePath) }
     private val engine = AgentEngine(tools)
 
+    /** 真实 PTY 终端会话控制器（Termux 终端组件） */
+    val terminalController: LocalTerminalController by lazy { LocalTerminalController(getApplication()) }
+
     init {
         conversations.addAll(repo.loadConversations().sortedByDescending { it.updatedAt })
         activeConversationId = conversations.firstOrNull()?.id
@@ -125,11 +128,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             activeConversationId = conv.id
             conv.id
         }
-        val provider = activeProvider
-        if (provider.baseUrl.isBlank() || provider.model.isBlank()) {
-            errorText = "请先在“设置”中配置服务商的 Base URL 与模型名称"
-            return
-        }
         val userMessage = ChatMessage(role = "user", content = prompt)
         updateConversation(convId) { conv ->
             val title = if (conv.messages.none { it.role == "user" }) {
@@ -138,7 +136,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             conv.copy(title = title, messages = conv.messages + userMessage, updatedAt = System.currentTimeMillis())
         }
         persist()
+        startAgent(convId)
+    }
 
+    /** 重新生成：删除最后一条用户消息之后的所有消息，再重新运行 Agent。 */
+    fun regenerateLast() {
+        if (running) return
+        val conv = activeConversation ?: return
+        val lastUserIndex = conv.messages.indexOfLast { it.role == "user" }
+        if (lastUserIndex < 0) return
+        val kept = conv.messages.subList(0, lastUserIndex + 1).toList()
+        updateConversation(conv.id) { it.copy(messages = kept, updatedAt = System.currentTimeMillis()) }
+        persist()
+        startAgent(conv.id)
+    }
+
+    private fun startAgent(convId: String) {
+        val provider = activeProvider
+        if (provider.baseUrl.isBlank() || provider.model.isBlank()) {
+            errorText = "请先在“设置”中配置服务商的 Base URL 与模型名称"
+            return
+        }
         errorText = null
         streamingText = ""
         statusText = ""

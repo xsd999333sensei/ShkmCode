@@ -30,11 +30,14 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,6 +60,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import com.shkmcode.app.core.ChatMessage
 import com.shkmcode.app.ui.theme.ShkmColors
 import com.shkmcode.app.ui.theme.glass
+import kotlinx.coroutines.delay
 
 private val SUGGESTIONS = listOf(
     "列出工作区文件并介绍项目结构",
@@ -147,8 +153,13 @@ fun ChatScreen(vm: AppViewModel) {
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    itemsIndexed(messages, key = { index, _ -> index }) { _, message ->
-                        MessageBubble(message)
+                    val lastAssistantIndex = messages.indexOfLast { it.role == "assistant" }
+                    itemsIndexed(messages, key = { index, _ -> index }) { index, message ->
+                        MessageBubble(
+                            message = message,
+                            isLastAssistant = index == lastAssistantIndex,
+                            onRegenerate = { vm.regenerateLast() },
+                        )
                     }
                     if (vm.streamingText.isNotEmpty() || vm.running) {
                         item(key = "streaming") {
@@ -338,7 +349,11 @@ private fun EmptyState(onSuggestion: (String) -> Unit) {
 }
 
 @Composable
-private fun MessageBubble(message: ChatMessage) {
+private fun MessageBubble(
+    message: ChatMessage,
+    isLastAssistant: Boolean = false,
+    onRegenerate: () -> Unit = {},
+) {
     when (message.role) {
         "user" -> Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             SelectionContainer {
@@ -369,6 +384,7 @@ private fun MessageBubble(message: ChatMessage) {
                         textColor = ShkmColors.TextPrimary,
                     )
                 }
+                MessageActions(message = message, isLastAssistant = isLastAssistant, onRegenerate = onRegenerate)
             }
             if (message.toolCalls.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -402,6 +418,47 @@ private fun MessageBubble(message: ChatMessage) {
 
         else -> {
             // system 等消息不直接展示
+        }
+    }
+}
+
+@Composable
+private fun MessageActions(message: ChatMessage, isLastAssistant: Boolean, onRegenerate: () -> Unit) {
+    val clipboard = LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(1500)
+            copied = false
+        }
+    }
+    Row(
+        modifier = Modifier.padding(top = 2.dp, start = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(
+            onClick = {
+                clipboard.setText(AnnotatedString(message.content))
+                copied = true
+            },
+            modifier = Modifier.size(30.dp),
+        ) {
+            Icon(
+                imageVector = if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
+                contentDescription = if (copied) "已复制" else "复制回复",
+                tint = if (copied) ShkmColors.Success else ShkmColors.TextSecondary,
+                modifier = Modifier.size(15.dp),
+            )
+        }
+        if (isLastAssistant) {
+            IconButton(onClick = onRegenerate, modifier = Modifier.size(30.dp)) {
+                Icon(
+                    Icons.Outlined.Refresh,
+                    contentDescription = "重新生成",
+                    tint = ShkmColors.TextSecondary,
+                    modifier = Modifier.size(15.dp),
+                )
+            }
         }
     }
 }

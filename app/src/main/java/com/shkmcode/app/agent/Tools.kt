@@ -117,6 +117,24 @@ class WorkspaceTools(private val workspaceProvider: () -> File) {
             },
         ),
         ToolSpec(
+            name = "web_fetch",
+            description = "用 HTTP GET 获取在线网页或文本内容（自动去除 HTML 标签，默认最多返回 12000 字符），可用于查阅在线文档或接口。",
+            parameters = buildJsonObject {
+                put("type", "object")
+                putJsonObject("properties") {
+                    putJsonObject("url") {
+                        put("type", "string")
+                        put("description", "http/https 开头的 URL")
+                    }
+                    putJsonObject("max_chars") {
+                        put("type", "integer")
+                        put("description", "最多返回的字符数，默认 12000，最大 30000")
+                    }
+                }
+                putJsonArray("required") { add("url") }
+            },
+        ),
+        ToolSpec(
             name = "run_command",
             description = "在工作区目录中以 sh -c 执行命令，返回标准输出和标准错误（合并），有超时限制。",
             parameters = buildJsonObject {
@@ -158,6 +176,10 @@ class WorkspaceTools(private val workspaceProvider: () -> File) {
                 "search_files" -> searchFiles(
                     pattern = args["pattern"] ?: error("缺少 pattern 参数"),
                     path = args["path"] ?: ".",
+                )
+                "web_fetch" -> webFetch(
+                    url = args["url"] ?: error("缺少 url 参数"),
+                    maxChars = (args["max_chars"]?.toIntOrNull() ?: 12000).coerceIn(500, 30000),
                 )
                 "run_command" -> runCommand(
                     command = args["command"] ?: error("缺少 command 参数"),
@@ -272,6 +294,60 @@ class WorkspaceTools(private val workspaceProvider: () -> File) {
         }
         if (root.isFile) scan(root) else root.listFiles()?.sortedBy { it.name }?.forEach { scan(it) }
         return if (count == 0) "未找到匹配项：$pattern" else results.toString().trimEnd()
+    }
+
+    private fun webFetch(url: String, maxChars: Int): String {
+        val trimmed = url.trim()
+        val uri = runCatching { java.net.URI(trimmed) }.getOrNull() ?: error("URL 格式无效")
+        val scheme = uri.scheme?.lowercase()
+        if (scheme != "http" && scheme != "https") error("只支持 http/https URL")
+        val connection = (java.net.URL(trimmed).openConnection() as java.net.HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 15_000
+            readTimeout = 25_000
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "ShkmCode/0.4 (Android; OpenAI-compatible agent)")
+            setRequestProperty("Accept", "text/html,application/json,text/plain;q=0.9,*/*;q=0.5")
+        }
+        return try {
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val raw = stream?.bufferedReader(Charsets.UTF_8)?.use { reader ->
+                val sb = StringBuilder()
+                val buf = CharArray(4096)
+                while (true) {
+                    val n = reader.read(buf)
+                    if (n < 0) break
+                    sb.append(buf, 0, n)
+                    if (sb.length > 400_000) break
+                }
+                sb.toString()
+            }.orEmpty()
+            if (status !in 200..299) error("HTTP $status：${raw.take(200)}")
+            val contentType = connection.contentType.orEmpty()
+            val text = if (contentType.contains("html") || raw.trimStart().startsWith("<")) {
+                stripHtml(raw)
+            } else {
+                raw.trim()
+            }
+            if (text.isEmpty()) "（页面内容为空）" else text.take(maxChars) +
+                if (text.length > maxChars) "\n…（已截断至 $maxChars 字符）" else ""
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun stripHtml(html: String): String {
+        var s = html.replace(Regex("(?is)<script[^>]*>.*?</script>"), " ")
+        s = s.replace(Regex("(?is)<style[^>]*>.*?</style>"), " ")
+        s = s.replace(Regex("(?is)<!--.*?-->"), " ")
+        s = s.replace(Regex("(?i)<(br|/p|/div|/li|/h[1-6]|/tr)[^>]*>"), "\n")
+        s = s.replace(Regex("(?s)<[^>]+>"), " ")
+        s = s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+            .replace("&quot;", "\"").replace("&#39;", "'").replace("&#x27;", "'")
+        s = s.replace(Regex("[ \\t\\x0B\\f\\r]+"), " ")
+        s = s.replace(Regex("\\n\\s*\\n+"), "\n\n")
+        return s.trim()
     }
 
     private fun runCommand(command: String, timeoutSec: Long): String {

@@ -34,13 +34,14 @@
 - [x] 多会话历史、标题自动生成、清空/删除
 - [x] 设置与对话 JSON 持久化
 
-### v0.3 UI 与模型管理（已完成）
-- [x] 参考 AiCode / RikkaHub 重做浅色 UI：白色卡片、悬浮胶囊导航、模型胶囊选择器、圆形发送按钮、空状态与建议卡片
-- [x] 服务商编辑弹窗支持“拉取模型”（GET /models）并点选模型
-- [ ] 集成 termux `terminal-emulator` / `terminal-view` 真实 PTY 终端（需引入 GPL-3.0 模块并声明许可证）
+### v0.4 真实终端与工具增强（已完成）
+- [x] 引入 termux `terminal-emulator` / `terminal-view` 真实 PTY 终端（GPL-3.0，见 LICENSE 与 THIRD_PARTY_NOTICES）
+- [x] 终端功能键行（ESC/CTRL/ALT/TAB/方向键/符号）、清屏、重启、软键盘拉起
+- [x] `web_fetch` 工具：获取在线网页并去除 HTML 标签返回文本
+- [x] 消息复制与重新生成
 - [ ] 集成 sora-editor 代码编辑器与语法高亮
 - [ ] 模型连接测试、Token 统计与对话导出
-- [ ] 消息复制、重新生成、编辑重发
+- [ ] 消息编辑重发
 - [ ] 图片/文件附件与多模态输入
 - [ ] 工作区切换外部目录（SAF / MANAGE_EXTERNAL_STORAGE）
 

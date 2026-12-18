@@ -22,8 +22,8 @@ android {
         applicationId = "com.shkmcode.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         ndk {
             // 只保留 64 位 ABI，减小包体
             abiFilters += listOf("arm64-v8a", "x86_64")
@@ -96,6 +96,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    implementation(project(":terminal-view"))
+    implementation(project(":terminal-emulator"))
 
     testImplementation("junit:junit:4.13.2")
 }
