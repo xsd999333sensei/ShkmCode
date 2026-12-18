@@ -44,7 +44,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -75,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import com.aicode.R
 import com.aicode.core.theme.Brand
 import com.aicode.core.theme.Spacing
+import com.aicode.feature.agent.domain.model.ReasoningEffort
 import com.aicode.feature.agent.domain.provider.RetryErrorInfo
 import com.aicode.feature.agent.domain.provider.RetryErrorKind
 import compose.icons.FeatherIcons
@@ -102,6 +105,23 @@ private const val RIPPLE_EDGE_ALPHA = 0.12f
 private const val RIPPLE_PEAK_ALPHA = 0.5f
 
 /**
+ * 思考动画速度倍率（由当前会话的思考档位决定）：档位越高，流星/高光扫过越快。
+ * 由 AIChatPanel 在会话根节点注入，ThinkingBubble / ReasoningBubble / RippleText 自动生效。
+ */
+internal val LocalReasoningMeteorSpeed = staticCompositionLocalOf { 1f }
+
+/** 思考档位 → 流星动画速度倍率（NONE 最慢，MAX 最快）。 */
+internal fun ReasoningEffort.meteorSpeedFactor(): Float = when (this) {
+    ReasoningEffort.NONE -> 0.55f
+    ReasoningEffort.MINIMAL -> 0.75f
+    ReasoningEffort.LOW -> 1.0f
+    ReasoningEffort.MEDIUM -> 1.4f
+    ReasoningEffort.HIGH -> 1.9f
+    ReasoningEffort.XHIGH -> 2.6f
+    ReasoningEffort.MAX -> 3.4f
+}
+
+/**
  * 涟漪高光：一条中间亮、两端透明的高光带周期性从左划到右。
  *
  * 用 [BlendMode.SrcAtop] 叠在已绘制内容上——它只作用在不透明像素上，所以不会在空白处
@@ -117,16 +137,17 @@ internal fun Modifier.rippleHighlight(
     periodMs: Int = RIPPLE_PERIOD_MS
 ): Modifier {
     if (!chatAnimationsEnabled()) return this
-    val transition = rememberInfiniteTransition(label = "ripple-highlight")
-    val progress by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = periodMs, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "ripple-progress"
-    )
+    val speed = LocalReasoningMeteorSpeed.current.coerceAtLeast(0.2f)
+    val effectivePeriodMs = (periodMs / speed).toInt().coerceAtLeast(180)
+    val progress by produceState(0f, effectivePeriodMs) {
+        var startNs = 0L
+        while (true) {
+            withFrameNanos { now ->
+                if (startNs == 0L) startNs = now
+                value = ((now - startNs) % (effectivePeriodMs * 1_000_000L)) / (effectivePeriodMs * 1_000_000f)
+            }
+        }
+    }
     return drawWithCache {
         val band = size.width * bandRatio
         val brush = Brush.linearGradient(
@@ -187,60 +208,68 @@ internal fun RippleText(
 }
 
 /**
- * Codex 风格的思考圆环：带主色→次色渐变、匀速旋转 + 呼吸缩放。
- * 用于模型思考等待状态与实时思考折叠行，配合 [RippleText] 高光与 [TypingDots] 形成完整的思考动画。
+ * Codex 风格的「流星」思考动画：一颗带渐变拖尾的流星在轨道上划过，头部带光点。
+ * 速度由 [LocalReasoningMeteorSpeed] 决定（思考档位越高越快），关闭动画时退化为静态色点。
  */
 @Composable
 internal fun ThinkingOrb(
     modifier: Modifier = Modifier,
-    size: Dp = 14.dp,
+    size: Dp = 15.dp,
     color: Color = MaterialTheme.colorScheme.primary,
     secondaryColor: Color = MaterialTheme.colorScheme.secondary
 ) {
+    val trackWidth = size * 2.6f
+    val trackHeight = size * 0.78f
     if (!chatAnimationsEnabled()) {
-        Box(
-            modifier = modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(color)
-        )
+        Box(modifier = modifier.size(trackWidth, trackHeight), contentAlignment = Alignment.CenterStart) {
+            Box(
+                modifier = Modifier
+                    .size(trackHeight * 0.75f)
+                    .clip(CircleShape)
+                    .background(color)
+            )
+        }
         return
     }
-    val transition = rememberInfiniteTransition(label = "thinking-orb")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(1150, easing = LinearEasing), RepeatMode.Restart),
-        label = "orb-angle"
-    )
-    val pulse by transition.animateFloat(
-        initialValue = 0.65f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(820, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "orb-pulse"
-    )
-    Canvas(modifier = modifier.size(size)) {
-        val stroke = 2.dp.toPx().coerceAtMost(this.size.minDimension / 3f)
-        val inset = stroke / 2f
-        val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
-        drawArc(
-            brush = Brush.sweepGradient(
-                colors = listOf(
-                    color.copy(alpha = 0.10f),
-                    color.copy(alpha = 0.55f),
-                    color,
-                    secondaryColor,
-                    color.copy(alpha = 0.10f)
-                )
-            ),
-            startAngle = angle,
-            sweepAngle = 290f,
-            useCenter = false,
-            topLeft = Offset(inset, inset),
-            size = arcSize,
-            style = Stroke(width = stroke, cap = StrokeCap.Round),
-            alpha = pulse
-        )
+    val speed = LocalReasoningMeteorSpeed.current.coerceAtLeast(0.2f)
+    val durationMs = (1150 / speed).toInt().coerceAtLeast(140)
+    val progress by produceState(0f, durationMs) {
+        var startNs = 0L
+        while (true) {
+            withFrameNanos { now ->
+                if (startNs == 0L) startNs = now
+                value = ((now - startNs) % (durationMs * 1_000_000L)) / (durationMs * 1_000_000f)
+            }
+        }
+    }
+    Canvas(modifier = modifier.size(trackWidth, trackHeight)) {
+        val w = this.size.width
+        val h = this.size.height
+        val cy = h / 2f
+        val tailLen = w * 0.58f
+        val headX = -tailLen + progress * (w + tailLen + h)
+        val tailStartX = (headX - tailLen).coerceAtLeast(-tailLen)
+        val startX = tailStartX.coerceAtLeast(0f)
+        val clampedHead = headX.coerceAtMost(w)
+        if (clampedHead > startX) {
+            val stroke = h * 0.52f
+            drawLine(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(Color.Transparent, color.copy(alpha = 0.35f), color, secondaryColor),
+                    startX = startX,
+                    endX = clampedHead
+                ),
+                start = Offset(startX, cy),
+                end = Offset(clampedHead, cy),
+                strokeWidth = stroke,
+                cap = StrokeCap.Round
+            )
+        }
+        if (headX in 0f..w) {
+            drawCircle(color = Color.White.copy(alpha = 0.85f), radius = h * 0.30f, center = Offset(headX, cy))
+            drawCircle(color = secondaryColor, radius = h * 0.55f, center = Offset(headX, cy), alpha = 0.45f)
+            drawCircle(color = Color.White, radius = h * 0.22f, center = Offset(headX, cy))
+        }
     }
 }
 

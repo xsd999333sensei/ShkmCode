@@ -21,6 +21,15 @@ install_scenario_pi() {
         echo "${C_RED}Pi CLI 安装失败。可检查网络后手动执行：npm install -g --ignore-scripts @earendil-works/pi-coding-agent${C_RESET}"
         return 1
     }
+    NPM_BIN="$(npm prefix -g 2>/dev/null)/bin"
+    for rc in "$HOME/.profile" "$HOME/.bashrc"; do
+        [ -f "$rc" ] || : > "$rc"
+        grep -q "npm-global-bin" "$rc" 2>/dev/null || {
+            echo "" >> "$rc"
+            echo "# npm-global-bin: 全局 npm 命令（rea / pi）" >> "$rc"
+            echo "export PATH=\"$NPM_BIN:\$PATH\"" >> "$rc"
+        }
+    done
     if command -v pi >/dev/null 2>&1; then
         echo ""
         echo "${C_GREEN}Pi CLI 已安装：$(pi --version 2>/dev/null || echo pi)${C_RESET}"

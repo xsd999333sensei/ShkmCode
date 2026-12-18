@@ -19,7 +19,7 @@
 
 ## 本次改动（相对 AiCode 底座）
 
-- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `2.1.0`
+- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `2.2.0`
 - 新图标（自适应图标 + 启动页沿用）
 - 中文 / 英文界面中的 "AiCode" 品牌文案替换为 "ShkmCode"
 - 提示词资产与系统文档同步品牌为 ShkmCode（内部路径 `~/.aicode` 保持不变以保证兼容）；设置中隐藏 AiCode 赞助入口；使用手册入口标注为「AiCode 文档」
@@ -41,6 +41,18 @@ export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
 ```
 
 产物：`app/build/outputs/apk/armsolo/release/app-armsolo-release.apk`
+
+## v2.2.0 优化
+
+- **去除防误触**：移除顶栏工作台菜单中的「防误触（触控锁）」入口
+- **宽屏双栏布局**：平板/横屏下默认「左侧对话 + 右侧文件树」双栏（可拖动分隔条），窄屏仍用侧栏抽屉文件 Tab
+- **终端与编译环境**：新增「内核与 C/C++ 编译」场景（GCC/Clang/Make/Bison/Flex/OpenSSL/ELF/kmod/cpio 等），配合已有 Android/Kotlin 场景用于编译 APK、内核；补充内核编译文档与 tmux 长构建建议
+- **REA 全局集成**：新增「REA 逆向工具」场景与 `~/.aicode/scripts/install-rea.sh`，全局安装 `rea-agents`（把 npm 全局 bin 写入 shell profile），文档 `docs/guide/rea.md` 说明 CLI 用法与 Pi MCP 接入（`{"mcpServers":{"rea":{"command":"rea","args":["mcp"]}}}`）
+- **供应商精简**：只保留大品牌预设：OpenAI、Anthropic、Google、DeepSeek、xAI、Qwen、Z.AI、Kimi、MiniMax、OpenRouter，并新增 **OpenCode Go** 与 **NVIDIA NIM** 预设
+- **去除默认模型**：设置中隐藏「默认模型」入口
+- **Shizuku + Root 权限**：保留 Shizuku 工具，新增 `Root` 工具（`su` 执行宿主命令，设备完整权限：读写全部设备文件含 /data、/system、/sdcard，修改系统设置/环境、管理应用与账号数据；未 root 提示改用 Shizuku）
+- **Codex 风格流星思考动画**：`ThinkingBubble` 与实时思考折叠行改为「流星拖尾 + 光点头部 + 文字高光扫过 + 三点跳动」，速度随思考档位变化（NONE 0.55× → LOW 1× → MEDIUM 1.4× → HIGH 1.9× → XHIGH 2.6× → MAX 3.4×）
+- **容器初始化脚本**：`PROVISION_VERSION` 升至 `v11`，运行时列表新增 REA/GCC 状态
 
 ## v2.1.0 优化
 

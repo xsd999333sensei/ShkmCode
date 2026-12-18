@@ -244,16 +244,6 @@ private fun WorkbenchMenuButton(
                     onNavigateToGit()
                 }
             )
-            WorkbenchMenuItem(
-                iconKey = "chat.touchLock",
-                icon = FeatherIcons.Lock,
-                label = stringResource(R.string.chat_touch_lock),
-                active = false,
-                onClick = {
-                    expanded = false
-                    onEnterTouchLock()
-                }
-            )
             if (pluginEntries.isNotEmpty()) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = Spacing.xs))
                 pluginEntries.forEach { entry ->

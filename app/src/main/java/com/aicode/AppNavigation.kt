@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -70,6 +71,7 @@ import com.aicode.feature.agent.presentation.AIAgentViewModel
 import com.aicode.feature.agent.presentation.AgentAttachment
 import com.aicode.feature.agent.presentation.component.AIChatPanel
 import com.aicode.feature.agent.presentation.component.ChatDrawerContent
+import com.aicode.feature.agent.presentation.component.FileBrowserTab
 import com.aicode.feature.agent.presentation.component.LocalChatAnimationsEnabled
 import com.aicode.feature.agent.presentation.component.chatImageLoader
 import com.aicode.feature.agent.presentation.component.openSentAttachment
@@ -289,6 +291,8 @@ fun AppNavigation(
     val browseState by agentViewModel.browseState.collectAsStateWithLifecycle()
     val browseClipboard by agentViewModel.browseClipboard.collectAsStateWithLifecycle()
     val pasteConflict by agentViewModel.pasteConflict.collectAsStateWithLifecycle()
+    val filesPaneListState = rememberLazyListState()
+    val filesPaneHScroll = rememberScrollState()
     val chatSearchQuery by agentViewModel.chatSearchQuery.collectAsStateWithLifecycle()
     val chatSearchState by agentViewModel.chatSearchState.collectAsStateWithLifecycle()
 
@@ -341,7 +345,8 @@ fun AppNavigation(
 
     // 右栏 / 手机内容区共用一个 paneKind：宽屏渲染完整工作台，窄屏只渲染 EDITOR，
     // 其余 kind 仍走各自全屏路由。宽度只改布局，不另存一份编辑器可见性，旋屏不会互相抢状态。
-    var paneKind by rememberSaveable { mutableStateOf(WorkbenchPaneKind.NONE) }
+    // 宽屏（平板/横屏）默认：左侧对话 + 右侧文件树
+    var paneKind by rememberSaveable { mutableStateOf(WorkbenchPaneKind.FILES) }
     var panePluginKey by rememberSaveable { mutableStateOf("") }
     var panePluginContext by remember { mutableStateOf(PluginEntryContext()) }
     // 聊天区与编辑器之间的切换用 SaveableStateHolder 接住列表/滚动等局部状态，
@@ -624,6 +629,70 @@ fun AppNavigation(
     }
 
     // 侧栏内容：modal 抽屉与大屏常驻栏共用同一份，不在两处重复几十行参数。
+    // 大屏右栏：文件树（左对话 / 右文件）。窄屏仍使用侧栏抽屉中的文件 Tab。
+    val filesPane: @Composable (Modifier) -> Unit = { paneModifier ->
+        Box(modifier = paneModifier) {
+            FileBrowserTab(
+                workspaceName = currentWorkspace?.let { sidebarPreferences.alias(it.ref) ?: it.name }.orEmpty(),
+                state = browseState,
+                listState = filesPaneListState,
+                hScroll = filesPaneHScroll,
+                expandedPaths = expandedPaths,
+                expandingPath = expandingPath,
+                fileOpPaths = fileOpPaths,
+                clipboard = browseClipboard,
+                onToggleExpand = { agentViewModel.toggleExpand(it) },
+                onOpenFile = openTreeEntry,
+                onRefresh = { agentViewModel.refreshBrowse() },
+                onCreateFile = { parent, name ->
+                    agentViewModel.createBrowseFile(parent, name) { ok ->
+                        if (!ok) toastFileOpFailed(context, R.string.file_browser_create_failed)
+                    }
+                },
+                onCreateFolder = { parent, name ->
+                    agentViewModel.createBrowseFolder(parent, name) { ok ->
+                        if (!ok) toastFileOpFailed(context, R.string.file_browser_create_failed)
+                    }
+                },
+                onRenameEntry = { path, newName ->
+                    agentViewModel.renameBrowseEntry(path, newName) { ok ->
+                        if (!ok) toastFileOpFailed(context, R.string.file_browser_rename_failed)
+                    }
+                },
+                onDeleteEntry = { path ->
+                    agentViewModel.deleteBrowseEntry(path) { ok ->
+                        if (!ok) toastFileOpFailed(context, R.string.file_browser_delete_failed)
+                    }
+                },
+                onCopyEntry = { path, name -> agentViewModel.copyBrowseEntry(path, name) },
+                onCutEntry = { path, name -> agentViewModel.cutBrowseEntry(path, name) },
+                onPasteEntry = { targetDir, onResult -> agentViewModel.pasteBrowseEntry(targetDir, onResult) },
+                onClearClipboard = { agentViewModel.clearBrowseClipboard() },
+                onAddLocalFolder = { uri ->
+                    agentViewModel.addLocalFolder(uri) { ok ->
+                        if (!ok) toastFileOpFailed(context, R.string.file_browser_add_folder_failed)
+                    }
+                },
+                onRemoveLocalFolder = { hostPath -> agentViewModel.removeLocalFolder(hostPath) },
+                onUploadFiles = { dir, uris ->
+                    agentViewModel.uploadBrowseFiles(dir, uris) { ok ->
+                        if (!ok) toastFileOpFailed(context, R.string.file_browser_upload_failed)
+                    }
+                },
+                onUploadFolder = { dir, uri ->
+                    agentViewModel.uploadBrowseFolder(dir, uri) { ok ->
+                        if (!ok) toastFileOpFailed(context, R.string.file_browser_upload_failed)
+                    }
+                },
+                filePluginEntries = fileTreePluginEntries,
+                pluginLanguageTag = pluginLanguageTag,
+                onFilePluginEntry = { node, entry ->
+                    runPluginEntry(entry, PluginEntryContext(path = node.path, isDirectory = node.entry.isDirectory))
+                }
+            )
+        }
+    }
+
     val drawerBody: @Composable (Boolean) -> Unit = { animationsEnabled ->
         CompositionLocalProvider(LocalChatAnimationsEnabled provides animationsEnabled) {
         ChatDrawerContent(
@@ -917,6 +986,7 @@ fun AppNavigation(
                                             }
                                         },
                                         onOpenFile = { path -> openFile(path, 0) },
+                                        filesPane = filesPane,
                                         modifier = contentModifier
                                     )
                                 }

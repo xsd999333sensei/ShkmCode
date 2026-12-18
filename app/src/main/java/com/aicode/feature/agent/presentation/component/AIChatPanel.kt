@@ -1233,6 +1233,7 @@ fun AIChatPanel(
     }
 
     CompositionLocalProvider(
+        LocalReasoningMeteorSpeed provides reasoningEffort.meteorSpeedFactor(),
         LocalMarkdownImageTransformer provides markdownImageTransformer,
         LocalImageViewer provides imageViewerState,
         LocalAttachmentOpener provides attachmentOpener,

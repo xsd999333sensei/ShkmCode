@@ -1,6 +1,7 @@
 package com.aicode
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +27,7 @@ import com.aicode.feature.terminal.presentation.TerminalViewModel
 import com.aicode.feature.terminal.presentation.component.TerminalScreen
 
 /** 大屏右栏（工作台）当前承载的内容。 */
-internal enum class WorkbenchPaneKind { NONE, EDITOR, TERMINAL, GIT, BROWSER, PLUGIN }
+internal enum class WorkbenchPaneKind { NONE, EDITOR, TERMINAL, GIT, BROWSER, FILES, PLUGIN }
 
 /**
  * 大屏下与聊天并排的右栏内容。
@@ -53,11 +54,14 @@ internal fun WorkbenchPaneContent(
     onClose: () -> Unit,
     onOpenFile: ((String) -> Unit)? = null,
     editorBackHandlerEnabled: Boolean = true,
+    filesPane: (@Composable (Modifier) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier) {
         when (kind) {
             WorkbenchPaneKind.NONE -> Unit
+
+            WorkbenchPaneKind.FILES -> filesPane?.invoke(Modifier.fillMaxSize())
 
             WorkbenchPaneKind.EDITOR -> CodeEditorScreen(
                 viewModel = editorViewModel,
