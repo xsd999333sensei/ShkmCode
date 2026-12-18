@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import com.aicode.core.ui.ChevronRotationStyle
+import com.aicode.core.ui.liquidGlass
 import com.aicode.core.ui.ExpandableChevronIcon
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -118,11 +119,14 @@ internal fun SettingsGroup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.semanticColors.cardSurface,
-        shadowElevation = 0.dp
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .liquidGlass(
+                shape = RoundedCornerShape(14.dp),
+                fillAlpha = 0.72f,
+                shadowElevation = 6.dp
+            )
     ) {
         Column(content = content)
     }
@@ -143,8 +147,11 @@ internal fun LazyGroupItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.semanticColors.cardSurface)
+            .liquidGlass(
+                shape = RoundedCornerShape(14.dp),
+                fillAlpha = 0.72f,
+                shadowElevation = 6.dp
+            )
     ) {
         content()
     }

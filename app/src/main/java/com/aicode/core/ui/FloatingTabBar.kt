@@ -105,13 +105,13 @@ fun FloatingTabBar(
     val glassBackgroundBrush = remember(isLight, surfaceColor, surfaceVariantColor, cardSurfaceColor, mutedSurfaceColor) {
         if (isLight) {
             Brush.verticalGradient(
-                listOf(cardSurfaceColor.copy(alpha = 0.94f), mutedSurfaceColor.copy(alpha = 0.90f))
+                listOf(cardSurfaceColor.copy(alpha = 0.78f), mutedSurfaceColor.copy(alpha = 0.72f))
             )
         } else {
             Brush.verticalGradient(
                 listOf(
-                    surfaceVariantColor.copy(alpha = 0.92f),
-                    surfaceColor.copy(alpha = 0.88f)
+                    surfaceVariantColor.copy(alpha = 0.74f),
+                    surfaceColor.copy(alpha = 0.68f)
                 )
             )
         }
@@ -388,13 +388,13 @@ fun FloatingTabBar(
     val glassBackgroundBrush = remember(isLight, surfaceColor, surfaceVariantColor, cardSurfaceColor, mutedSurfaceColor) {
         if (isLight) {
             Brush.verticalGradient(
-                listOf(cardSurfaceColor.copy(alpha = 0.94f), mutedSurfaceColor.copy(alpha = 0.90f))
+                listOf(cardSurfaceColor.copy(alpha = 0.78f), mutedSurfaceColor.copy(alpha = 0.72f))
             )
         } else {
             Brush.verticalGradient(
                 listOf(
-                    surfaceVariantColor.copy(alpha = 0.92f),
-                    surfaceColor.copy(alpha = 0.88f)
+                    surfaceVariantColor.copy(alpha = 0.74f),
+                    surfaceColor.copy(alpha = 0.68f)
                 )
             )
         }

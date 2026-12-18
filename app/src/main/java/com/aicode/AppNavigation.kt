@@ -871,7 +871,6 @@ fun AppNavigation(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
                         .onSizeChanged { rowWidthPx = it.width }
                 ) {
                     if (expanded) {

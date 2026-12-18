@@ -53,6 +53,8 @@ import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.ThemeIcon
 import com.aicode.core.theme.ThemeIconRole
 import com.aicode.core.ui.BetaBuildBadge
+import com.aicode.core.ui.liquidGlassBar
+import androidx.compose.ui.graphics.Color
 import com.aicode.feature.agent.domain.model.AgentMode
 import com.aicode.feature.onboarding.domain.OnboardingStep
 import com.aicode.feature.onboarding.presentation.onboardingTarget
@@ -92,7 +94,8 @@ internal fun ChatHeader(
     onPluginEntry: (PluginUiEntry) -> Unit = {}
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.background
+        color = Color.Transparent,
+        modifier = Modifier.liquidGlassBar()
     ) {
         Column(
             modifier = Modifier

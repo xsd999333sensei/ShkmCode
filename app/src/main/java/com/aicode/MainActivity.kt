@@ -50,6 +50,7 @@ import com.aicode.core.theme.AIEditorTheme
 import com.aicode.core.theme.AppThemePreset
 import com.aicode.core.theme.ThemeIconSet
 import com.aicode.core.theme.ThemePackSlot
+import com.aicode.core.ui.LiquidBackdrop
 import com.aicode.core.ui.TouchLockOverlay
 import com.aicode.core.ui.resolveTouchLockTargetBrightness
 import com.aicode.feature.agreement.presentation.AgreementGate
@@ -300,6 +301,7 @@ class MainActivity : ComponentActivity() {
                     // 全局自定义背景图：叠加在所有页面内容之上（水印效果），透明度可调。
                     // 不拦截触摸事件；弹窗（Dialog 独立窗口）不受层级影响。
                     Box(modifier = Modifier.fillMaxSize()) {
+                        LiquidBackdrop(modifier = Modifier.fillMaxSize())
                         AgreementGate(repository = agreementRepository) { agreementAccepted ->
                             AppNavigation(
                                 onboardingRepository = onboardingRepository,

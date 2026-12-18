@@ -92,6 +92,7 @@ import com.aicode.core.theme.ThemeIcon
 import com.aicode.core.theme.ThemeIconRole
 import com.aicode.core.theme.semanticColors
 import com.aicode.core.ui.rememberImeBottomInset
+import com.aicode.core.ui.liquidGlass
 import com.aicode.feature.onboarding.domain.OnboardingStep
 import com.aicode.feature.onboarding.presentation.onboardingTarget
 import com.aicode.feature.agent.domain.command.SlashCommand
@@ -301,7 +302,7 @@ internal fun ChatInputBar(
                         Brush.verticalGradient(
                             listOf(
                                 MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.98f)
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.80f)
                             ),
                             startY = 0f,
                             endY = maskGradientEndY
@@ -320,12 +321,14 @@ internal fun ChatInputBar(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = Spacing.sm),
+                        .padding(bottom = Spacing.sm)
+                        .liquidGlass(
+                            shape = RoundedCornerShape(Radius.lg),
+                            fillAlpha = 0.76f,
+                            shadowElevation = 10.dp
+                        ),
                     shape = RoundedCornerShape(Radius.lg),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp, MaterialTheme.colorScheme.outlineVariant
-                    )
+                    color = Color.Transparent
                 ) {
                     Column(
                         modifier = Modifier
@@ -380,12 +383,14 @@ internal fun ChatInputBar(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = Spacing.sm),
+                        .padding(bottom = Spacing.sm)
+                        .liquidGlass(
+                            shape = RoundedCornerShape(Radius.lg),
+                            fillAlpha = 0.76f,
+                            shadowElevation = 10.dp
+                        ),
                     shape = RoundedCornerShape(Radius.lg),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = androidx.compose.foundation.BorderStroke(
-                        1.dp, MaterialTheme.colorScheme.outlineVariant
-                    )
+                    color = Color.Transparent
                 ) {
                     Column(
                         modifier = Modifier
@@ -485,12 +490,10 @@ internal fun ChatInputBar(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(Radius.lg))
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.98f))
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant,
-                        RoundedCornerShape(Radius.lg)
+                    .liquidGlass(
+                        shape = RoundedCornerShape(22.dp),
+                        fillAlpha = 0.68f,
+                        shadowElevation = 14.dp
                     )
                     .padding(horizontal = Spacing.sm, vertical = Spacing.xs)
             ) {

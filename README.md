@@ -19,7 +19,7 @@
 
 ## 本次改动（相对 AiCode 底座）
 
-- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.1.0`
+- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.2.0`
 - 新图标（自适应图标 + 启动页沿用）
 - 中文 / 英文界面中的 "AiCode" 品牌文案替换为 "ShkmCode"
 - 提示词资产与系统文档同步品牌为 ShkmCode（内部路径 `~/.aicode` 保持不变以保证兼容）；设置中隐藏 AiCode 赞助入口；使用手册入口标注为「AiCode 文档」
@@ -41,6 +41,17 @@ export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
 ```
 
 产物：`app/build/outputs/apk/armsolo/release/app-armsolo-release.apk`
+
+## 液态玻璃 UI（v1.2.0 新增）
+
+参考 AndroidLiquidGlass 的视觉语言，在 `core/ui/LiquidGlass.kt` 实现无三方依赖的液态玻璃材质：
+
+- **液态渐变背景**：全局缓慢流动的柔和主题色光斑（`LiquidBackdrop`），聊天页透明透出
+- **玻璃顶栏**：半透明磨砂渐变 + 底部高光发丝线（`liquidGlassBar`）
+- **玻璃输入卡**：输入栏主卡片、斜杠命令与 @ 文件提及弹层改为半透明渐变填充 + 高光描边 + 顶部柔光 + 彩色柔和投影（`liquidGlass`）
+- **玻璃分组卡片**：设置页 `SettingsGroup` / `LazyGroupItem` 统一使用液态玻璃材质
+- **悬浮底栏**：提高透明度与高光描边，透出下方内容
+- 支持浅色/深色主题与多套预设色自动推导
 
 ## 权限模式（v1.1.0 新增）
 
