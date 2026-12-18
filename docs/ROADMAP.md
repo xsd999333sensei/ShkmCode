@@ -34,9 +34,13 @@
 - [x] 多会话历史、标题自动生成、清空/删除
 - [x] 设置与对话 JSON 持久化
 
-### v0.2 体验与终端
-- [ ] Markdown 渲染与代码块高亮（参考 RikkaHub / AiCode 的渲染方案）
-- [ ] 集成 termux `terminal-emulator` / `terminal-view`，内置真实 shell 终端
+### v0.2 体验与终端（已完成）
+- [x] Markdown 渲染与代码块高亮（自研轻量渲染 + 代码块复制）
+- [x] 内置命令终端（工作区 shell、cd、超时保护、清空）
+- [x] AGENTS.md / CLAUDE.md / README.md 项目约定自动注入
+- [x] 上下文预算裁剪（48000 字符，对齐 user 边界）
+- [x] 工作区新建文件
+- [ ] 集成 termux `terminal-emulator` / `terminal-view` 真实 PTY 终端（需引入 GPL-3.0 模块并声明许可证）
 - [ ] 集成 sora-editor 代码编辑器与语法高亮
 - [ ] 模型列表自动拉取、连接测试、Token 统计
 - [ ] 消息复制、重新生成、编辑重发、对话导出

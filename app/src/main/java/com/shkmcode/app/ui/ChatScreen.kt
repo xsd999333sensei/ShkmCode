@@ -256,18 +256,14 @@ private fun MessageBubble(message: ChatMessage) {
 
         "assistant" -> Column(modifier = Modifier.fillMaxWidth()) {
             if (message.content.isNotBlank()) {
-                SelectionContainer {
-                    Text(
-                        text = message.content,
-                        fontSize = 15.sp,
-                        lineHeight = 22.sp,
-                        color = Color(0xFFE8F1F7),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .glass(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp))
-                            .padding(horizontal = 13.dp, vertical = 10.dp),
-                    )
-                }
+                MarkdownContent(
+                    text = message.content,
+                    textColor = Color(0xFFE8F1F7),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .glass(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp))
+                        .padding(horizontal = 13.dp, vertical = 10.dp),
+                )
             }
             if (message.toolCalls.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))

@@ -18,8 +18,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -44,6 +46,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     var errorText by mutableStateOf<String?>(null)
+        private set
+
+    // ---------------- 终端状态 ----------------
+    val terminalLines = mutableStateListOf<TerminalLine>()
+    var terminalCwd by mutableStateOf("") // 相对工作区的当前目录
+        private set
+    var terminalRunning by mutableStateOf(false)
         private set
 
     private var runJob: Job? = null
@@ -128,11 +137,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         running = true
         val history = conversations.first { it.id == convId }.messages
         val workspace = workspaceDir()
+        val (keptHistory, omitted) = trimHistory(history, 48_000)
         val systemPrompt = buildString {
             append(settings.systemPrompt.trim())
             append("\n\n当前工作区路径：")
             append(workspace.absolutePath)
             append("\n工作区内文件请使用相对路径调用工具。")
+            if (omitted > 0) {
+                append("\n（上下文较长，已省略较早的 $omitted 条消息）")
+            }
+            val conventions = loadProjectConventions(workspace)
+            if (conventions.isNotBlank()) {
+                append("\n\n项目约定与说明（来自工作区文件，供参考）：\n")
+                append(conventions)
+            }
         }
         val maxSteps = settings.maxAgentSteps
         val tempProvider = provider
@@ -140,7 +158,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         runJob = viewModelScope.launch {
             var partial = ""
             try {
-                val result = engine.run(tempProvider, systemPrompt, history, maxSteps) { event ->
+                val result = engine.run(tempProvider, systemPrompt, keptHistory, maxSteps) { event ->
                     when (event) {
                         is AgentEngine.Event.Delta -> {
                             partial += event.text
@@ -203,6 +221,48 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun persist() {
         val snapshot = conversations.toList()
         viewModelScope.launch(Dispatchers.IO) { repo.saveConversations(snapshot) }
+    }
+
+    /** 按字符预算保留最近的消息；起点对齐到 user 消息，避免留下孤立的 tool 结果。 */
+    private fun trimHistory(messages: List<ChatMessage>, budget: Int): Pair<List<ChatMessage>, Int> {
+        if (messages.isEmpty()) return emptyList<ChatMessage>() to 0
+        fun cost(m: ChatMessage) = m.content.length + m.toolCalls.sumOf { it.name.length + it.arguments.length } + 64
+        val total = messages.sumOf { cost(it) }
+        if (total <= budget) return messages to 0
+        var acc = 0
+        var start = messages.size
+        for (i in messages.indices.reversed()) {
+            val size = cost(messages[i])
+            if (acc + size > budget && start < messages.size) break
+            acc += size
+            start = i
+        }
+        while (start < messages.size && messages[start].role != "user") start++
+        if (start >= messages.size) start = messages.size - 1
+        return messages.subList(start, messages.size).toList() to start
+    }
+
+    /** 读取工作区的 AGENTS.md / CLAUDE.md / README.md 等约定文件，注入系统提示词（参考 AiCode / rea）。 */
+    private fun loadProjectConventions(workspace: File): String {
+        val candidates = listOf("AGENTS.md", "CLAUDE.md", ".agents/AGENTS.md", ".shkmcode/AGENTS.md", "README.md")
+        val sb = StringBuilder()
+        val limit = 6000
+        for (name in candidates) {
+            if (sb.length >= limit) break
+            val file = File(workspace, name)
+            if (!file.isFile) continue
+            val text = runCatching {
+                if (file.length() > 200_000) file.bufferedReader().use { it.readText().take(3000) }
+                else file.readText()
+            }.getOrNull()?.trim().orEmpty()
+            if (text.isEmpty()) continue
+            val remaining = limit - sb.length
+            sb.append("### ").append(name).append('\n')
+            sb.append(text.take(remaining.coerceAtLeast(0)))
+            if (text.length > remaining) sb.append("\n…（已截断）")
+            sb.append("\n\n")
+        }
+        return sb.toString().trim()
     }
 
     // ---------------- 设置 ----------------
@@ -298,6 +358,98 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         dir.mkdirs()
     }
 
+    fun createWorkspaceFile(path: String): Result<Unit> = writeWorkspaceFile(path, "")
+
+    // ---------------- 内置终端 ----------------
+
+    fun runTerminalCommand(raw: String) {
+        val command = raw.trim()
+        if (command.isEmpty() || terminalRunning) return
+        terminalLines += TerminalLine("input", command)
+        if (command == "clear") {
+            terminalLines.clear()
+            return
+        }
+        if (command == "cd" || command.startsWith("cd ")) {
+            val arg = command.removePrefix("cd").trim().trim('"', '\'').ifBlank { "." }
+            val root = workspaceDir().canonicalFile
+            val target = resolveInWorkspace(root, if (arg.startsWith("/")) arg.trimStart('/') else joinPath(terminalCwd, arg))
+            if (target == null || !target.isDirectory) {
+                terminalLines += TerminalLine("error", "cd: 目录不存在：$arg")
+            } else {
+                terminalCwd = relativePath(root, target).let { if (it == ".") "" else it }
+            }
+            return
+        }
+        terminalRunning = true
+        val cwdRelative = terminalCwd
+        viewModelScope.launch {
+            val root = workspaceDir().canonicalFile
+            val dir = resolveInWorkspace(root, cwdRelative) ?: root
+            val output = withContext(Dispatchers.IO) { execShell(command, dir) }
+            terminalLines += TerminalLine("output", output)
+            while (terminalLines.size > 400) terminalLines.removeAt(0)
+            terminalRunning = false
+        }
+    }
+
+    fun clearTerminal() {
+        terminalLines.clear()
+    }
+
+    private fun joinPath(base: String, arg: String): String {
+        val parts = (base.split('/').filter { it.isNotBlank() } + arg.split('/')).toMutableList()
+        val out = ArrayDeque<String>()
+        for (part in parts) {
+            when (part) {
+                "", "." -> {}
+                ".." -> if (out.isNotEmpty()) out.removeLast()
+                else -> out.addLast(part)
+            }
+        }
+        return out.joinToString("/")
+    }
+
+    private fun execShell(command: String, dir: File): String {
+        return runCatching {
+            val process = ProcessBuilder("sh", "-c", command)
+                .directory(dir)
+                .redirectErrorStream(true)
+                .start()
+            val output = StringBuilder()
+            val reader = Thread {
+                runCatching {
+                    process.inputStream.bufferedReader(Charsets.UTF_8).use { r ->
+                        val buf = CharArray(4096)
+                        while (true) {
+                            val n = r.read(buf)
+                            if (n < 0) break
+                            synchronized(output) {
+                                if (output.length < 80_000) output.append(buf, 0, n)
+                            }
+                        }
+                    }
+                }
+            }.apply { isDaemon = true; start() }
+            val finished = process.waitFor(120, TimeUnit.SECONDS)
+            if (!finished) {
+                process.destroyForcibly()
+                reader.join(500)
+                val text = synchronized(output) { output.toString() }.trimEnd()
+                return@runCatching "命令超时（120s）已终止。" + if (text.isNotEmpty()) "\n$text" else ""
+            }
+            reader.join(1000)
+            val text = synchronized(output) { output.toString() }.trimEnd()
+            val exit = process.exitValue()
+            when {
+                text.isEmpty() && exit == 0 -> ""
+                text.isEmpty() -> "[退出码 $exit]"
+                exit == 0 -> text
+                else -> "$text\n[退出码 $exit]"
+            }
+        }.getOrElse { "执行失败：${it.message ?: it.javaClass.simpleName}" }
+    }
+
     private fun resolveInWorkspace(root: File, path: String): File? {
         val clean = path.trim().trimStart('/', '\\').ifBlank { "." }
         val target = File(root, clean).canonicalFile
@@ -322,4 +474,9 @@ data class WsEntry(
     val name: String,
     val isDirectory: Boolean,
     val size: Long,
+)
+
+data class TerminalLine(
+    val kind: String, // input / output / error
+    val text: String,
 )

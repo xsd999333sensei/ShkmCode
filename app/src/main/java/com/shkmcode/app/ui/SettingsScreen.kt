@@ -217,7 +217,7 @@ fun SettingsScreen(vm: AppViewModel) {
             Text("ShkmCode v${BuildConfig.VERSION_NAME}", fontSize = 14.sp, color = ShkmColors.Primary)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "运行在 Android 上的 AI 编程助手。v0.1 已实现：多服务商 OpenAI 兼容流式对话、Agent 工具循环（文件读写/搜索/命令执行）、工作区文件管理与设置持久化。",
+                text = "运行在 Android 上的 AI 编程助手。v0.2 已实现：多服务商 OpenAI 兼容流式对话、Agent 工具循环（文件读写/搜索/命令执行）、Markdown 与代码块渲染、内置命令终端、AGENTS.md 项目约定注入、上下文预算裁剪、工作区文件管理与设置持久化。",
                 fontSize = 12.sp,
                 lineHeight = 18.sp,
                 color = ShkmColors.OnSurfaceMuted,

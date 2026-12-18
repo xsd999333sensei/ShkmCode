@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -32,6 +33,7 @@ import com.shkmcode.app.ui.theme.shkmBackgroundBrush
 enum class ShkmTab(val label: String, val icon: ImageVector) {
     Chat("对话", Icons.Outlined.ChatBubbleOutline),
     Files("文件", Icons.Outlined.FolderOpen),
+    Terminal("终端", Icons.Outlined.Terminal),
     Settings("设置", Icons.Outlined.Settings),
 }
 
@@ -71,6 +73,7 @@ fun ShkmRoot(vm: AppViewModel = viewModel()) {
                 when (tab) {
                     ShkmTab.Chat -> ChatScreen(vm)
                     ShkmTab.Files -> FilesScreen(vm)
+                    ShkmTab.Terminal -> TerminalScreen(vm)
                     ShkmTab.Settings -> SettingsScreen(vm)
                 }
             }

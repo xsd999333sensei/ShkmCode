@@ -24,6 +24,7 @@ import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.InsertDriveFile
+import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -57,6 +58,7 @@ fun FilesScreen(vm: AppViewModel) {
     var refreshKey by remember { mutableStateOf(0) }
     var openFile by remember { mutableStateOf<String?>(null) }
     var showNewFolder by remember { mutableStateOf(false) }
+    var showNewFile by remember { mutableStateOf(false) }
 
     val entries = remember(currentPath, refreshKey, vm.settings.workspacePath) {
         vm.listWorkspace(currentPath)
@@ -86,6 +88,9 @@ fun FilesScreen(vm: AppViewModel) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            }
+            IconButton(onClick = { showNewFile = true }) {
+                Icon(Icons.Outlined.NoteAdd, contentDescription = "新建文件", tint = ShkmColors.OnSurfaceMuted)
             }
             IconButton(onClick = { showNewFolder = true }) {
                 Icon(Icons.Outlined.CreateNewFolder, contentDescription = "新建文件夹", tint = ShkmColors.OnSurfaceMuted)
@@ -162,6 +167,39 @@ fun FilesScreen(vm: AppViewModel) {
             load = { vm.readWorkspaceFile(path) },
             save = { content -> vm.writeWorkspaceFile(path, content) },
             onDismiss = { openFile = null },
+        )
+    }
+
+    if (showNewFile) {
+        var name by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { showNewFile = false },
+            containerColor = ShkmColors.Surface,
+            title = { Text("新建文件") },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    singleLine = true,
+                    placeholder = { Text("例如 main.py 或 app/src/App.kt", color = ShkmColors.OnSurfaceMuted) },
+                    colors = dialogFieldColors(),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val trimmed = name.trim()
+                    if (trimmed.isNotEmpty() && !trimmed.contains("..")) {
+                        val target = if (currentPath.isEmpty()) trimmed else "$currentPath/$trimmed"
+                        vm.createWorkspaceFile(target)
+                        refreshKey++
+                        openFile = target
+                    }
+                    showNewFile = false
+                }) { Text("创建", color = ShkmColors.Primary) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNewFile = false }) { Text("取消", color = ShkmColors.OnSurfaceMuted) }
+            },
         )
     }
 
