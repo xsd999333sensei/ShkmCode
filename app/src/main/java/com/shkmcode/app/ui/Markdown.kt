@@ -92,7 +92,7 @@ private fun parseMarkdown(source: String): List<MdBlock> {
 fun MarkdownContent(
     text: String,
     modifier: Modifier = Modifier,
-    textColor: Color = Color(0xFFE8F1F7),
+    textColor: Color = ShkmColors.TextPrimary,
 ) {
     val blocks = remember(text) { parseMarkdown(text) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -147,15 +147,15 @@ private fun renderInline(source: String, textColor: Color): AnnotatedString = bu
                         SpanStyle(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 13.sp,
-                            color = ShkmColors.Secondary,
-                            background = Color.White.copy(alpha = 0.07f),
+                            color = ShkmColors.Primary,
+                            background = ShkmColors.PrimarySoft,
                         )
                     )
                     append(inlineCode)
                     pop()
                 }
                 linkText != null && linkUrl != null -> {
-                    pushStyle(SpanStyle(color = ShkmColors.Secondary, textDecoration = TextDecoration.Underline))
+                    pushStyle(SpanStyle(color = ShkmColors.Primary, textDecoration = TextDecoration.Underline))
                     append(linkText)
                     pop()
                     if (linkUrl.isNotBlank() && linkUrl != linkText) {
@@ -186,13 +186,13 @@ private fun CodeBlock(language: String, code: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF091117))
-            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(12.dp)),
+            .background(ShkmColors.CodeBg)
+            .border(1.dp, ShkmColors.Border, RoundedCornerShape(12.dp)),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White.copy(alpha = 0.04f))
+                .background(Color.White.copy(alpha = 0.55f))
                 .padding(start = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -229,7 +229,7 @@ private fun CodeBlock(language: String, code: String) {
                 fontSize = 12.5.sp,
                 lineHeight = 18.sp,
                 fontFamily = FontFamily.Monospace,
-                color = Color(0xFFD3E3EF),
+                color = ShkmColors.CodeText,
                 softWrap = false,
             )
         }

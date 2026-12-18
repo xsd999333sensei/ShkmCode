@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -14,38 +14,51 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
+/** 清爽浅色风格（参考 AiCode / RikkaHub 的卡片与胶囊导航设计）。 */
 object ShkmColors {
-    val Background = Color(0xFF0B0F14)
-    val BackgroundTop = Color(0xFF07151B)
-    val BackgroundBottom = Color(0xFF0D1820)
-    val Surface = Color(0xFF121A22)
-    val Primary = Color(0xFF4DE8C2)
-    val Secondary = Color(0xFF7BD8FF)
-    val GlassFill = Color(0x14FFFFFF)
-    val GlassFillStrong = Color(0x22FFFFFF)
-    val GlassBorder = Color(0x33FFFFFF)
-    val OnSurfaceMuted = Color(0xFF9FB0BF)
-    val Error = Color(0xFFFF7A8A)
+    val Background = Color(0xFFF6F8FB)
+    val BackgroundBottom = Color(0xFFF1F4F9)
+    val Surface = Color(0xFFFFFFFF)
+    val SurfaceVariant = Color(0xFFF1F4F9)
+    val Primary = Color(0xFF3D6FF2)
+    val PrimarySoft = Color(0xFFE9F0FF)
+    val TextPrimary = Color(0xFF1B2430)
+    val TextSecondary = Color(0xFF7B8794)
+    val Border = Color(0xFFE6EBF2)
+    val Success = Color(0xFF1DB954)
+    val SuccessSoft = Color(0xFFE6F7EC)
+    val Error = Color(0xFFE5484D)
+    val ErrorSoft = Color(0xFFFFEEEF)
+    val CodeBg = Color(0xFFF2F5FA)
+    val CodeText = Color(0xFF263B53)
+    val TerminalBg = Color(0xFF0E1621)
+    val TerminalText = Color(0xFFD5E2F0)
+
+    // 旧字段名保留，便于平滑迁移
+    val OnSurfaceMuted = TextSecondary
+    val GlassFill = Surface
+    val GlassFillStrong = SurfaceVariant
+    val GlassBorder = Border
 }
 
-private val ShkmColorScheme = darkColorScheme(
+private val ShkmColorScheme = lightColorScheme(
     primary = ShkmColors.Primary,
-    onPrimary = Color(0xFF04241C),
-    primaryContainer = Color(0xFF123B33),
-    onPrimaryContainer = Color(0xFFB5F5E4),
-    secondary = ShkmColors.Secondary,
-    onSecondary = Color(0xFF06202B),
-    secondaryContainer = Color(0xFF123240),
-    onSecondaryContainer = Color(0xFFCDEEFF),
+    onPrimary = Color.White,
+    primaryContainer = ShkmColors.PrimarySoft,
+    onPrimaryContainer = Color(0xFF173577),
+    secondary = Color(0xFF4D8DF7),
+    onSecondary = Color.White,
+    secondaryContainer = ShkmColors.PrimarySoft,
+    onSecondaryContainer = Color(0xFF173577),
     background = ShkmColors.Background,
-    onBackground = Color(0xFFE8F1F7),
+    onBackground = ShkmColors.TextPrimary,
     surface = ShkmColors.Surface,
-    onSurface = Color(0xFFE8F1F7),
-    surfaceVariant = Color(0xFF18242E),
-    onSurfaceVariant = ShkmColors.OnSurfaceMuted,
-    outline = Color(0xFF3A4A57),
+    onSurface = ShkmColors.TextPrimary,
+    surfaceVariant = ShkmColors.SurfaceVariant,
+    onSurfaceVariant = ShkmColors.TextSecondary,
+    outline = ShkmColors.Border,
     error = ShkmColors.Error,
-    onError = Color(0xFF2A0509),
+    onError = Color.White,
 )
 
 @Composable
@@ -57,25 +70,15 @@ fun ShkmTheme(content: @Composable () -> Unit) {
     )
 }
 
-/** 液态玻璃卡片样式：半透明填充 + 渐变描边 + 圆角裁切（参考 AndroidLiquidGlass / RikkaHub 质感）。 */
+/** 白色圆角卡片：1dp 浅灰描边（参考 AiCode 的列表卡片）。 */
 fun Modifier.glass(
     shape: Shape = RoundedCornerShape(20.dp),
     strong: Boolean = false,
 ): Modifier = this
     .clip(shape)
-    .background(if (strong) ShkmColors.GlassFillStrong else ShkmColors.GlassFill)
-    .border(
-        width = 1.dp,
-        brush = Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.35f),
-                Color.White.copy(alpha = 0.06f),
-                Color.White.copy(alpha = 0.18f),
-            )
-        ),
-        shape = shape,
-    )
+    .background(if (strong) ShkmColors.SurfaceVariant else ShkmColors.Surface)
+    .border(1.dp, ShkmColors.Border, shape)
 
 fun shkmBackgroundBrush(): Brush = Brush.verticalGradient(
-    listOf(ShkmColors.BackgroundTop, ShkmColors.Background, ShkmColors.BackgroundBottom)
+    listOf(Color.White, ShkmColors.Background, ShkmColors.BackgroundBottom)
 )

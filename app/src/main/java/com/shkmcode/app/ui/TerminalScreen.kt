@@ -1,5 +1,7 @@
 package com.shkmcode.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +21,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.Send
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,13 +38,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shkmcode.app.ui.theme.ShkmColors
-import com.shkmcode.app.ui.theme.glass
 
 @Composable
 fun TerminalScreen(vm: AppViewModel) {
@@ -62,16 +65,21 @@ fun TerminalScreen(vm: AppViewModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("终端", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "终端",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = ShkmColors.TextPrimary,
+                )
                 Text(
                     text = "工作区 /${vm.terminalCwd} · Android sh",
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = ShkmColors.OnSurfaceMuted,
+                    color = ShkmColors.TextSecondary,
                 )
             }
             IconButton(onClick = { vm.clearTerminal() }) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "清空终端", tint = ShkmColors.OnSurfaceMuted)
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = "清空终端", tint = ShkmColors.TextSecondary)
             }
         }
 
@@ -80,27 +88,29 @@ fun TerminalScreen(vm: AppViewModel) {
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
-                .glass(RoundedCornerShape(16.dp)),
+                .clip(RoundedCornerShape(20.dp))
+                .background(ShkmColors.TerminalBg)
+                .border(1.dp, ShkmColors.Border, RoundedCornerShape(20.dp)),
         ) {
             if (vm.terminalLines.isEmpty()) {
                 Column(
                     modifier = Modifier.align(Alignment.Center).padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("$", fontSize = 22.sp, fontFamily = FontFamily.Monospace, color = ShkmColors.Primary)
+                    Text("$", fontSize = 22.sp, fontFamily = FontFamily.Monospace, color = Color(0xFF6EA8FF))
                     Spacer(Modifier.size(8.dp))
                     Text(
                         text = "在工作区里执行 shell 命令\n例如 ls / pwd / cat 文件名 / git status\ncd 可切换目录，clear 清屏",
                         fontSize = 12.sp,
                         lineHeight = 19.sp,
-                        color = ShkmColors.OnSurfaceMuted,
+                        color = Color(0xFF93A6BC),
                     )
                 }
             } else {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(12.dp),
+                    contentPadding = PaddingValues(14.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     itemsIndexed(vm.terminalLines, key = { index, _ -> index }) { _, line ->
@@ -110,14 +120,14 @@ fun TerminalScreen(vm: AppViewModel) {
                                 fontSize = 12.5.sp,
                                 lineHeight = 18.sp,
                                 fontFamily = FontFamily.Monospace,
-                                color = ShkmColors.Primary,
+                                color = Color(0xFF7BD8FF),
                             )
                             "error" -> Text(
                                 text = line.text,
                                 fontSize = 12.5.sp,
                                 lineHeight = 18.sp,
                                 fontFamily = FontFamily.Monospace,
-                                color = ShkmColors.Error,
+                                color = Color(0xFFFF8A94),
                             )
                             else -> SelectionContainer {
                                 Text(
@@ -125,7 +135,7 @@ fun TerminalScreen(vm: AppViewModel) {
                                     fontSize = 12.5.sp,
                                     lineHeight = 18.sp,
                                     fontFamily = FontFamily.Monospace,
-                                    color = Color(0xFFCFE0EC),
+                                    color = ShkmColors.TerminalText,
                                 )
                             }
                         }
@@ -151,9 +161,13 @@ fun TerminalScreen(vm: AppViewModel) {
                 value = input,
                 onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("输入命令…", color = ShkmColors.OnSurfaceMuted, fontSize = 13.sp) },
+                placeholder = { Text("输入命令…", color = ShkmColors.TextSecondary, fontSize = 13.sp) },
                 singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                    color = ShkmColors.TextPrimary,
+                ),
                 shape = RoundedCornerShape(20.dp),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = {
@@ -163,15 +177,14 @@ fun TerminalScreen(vm: AppViewModel) {
                     }
                 }),
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = ShkmColors.GlassFill,
-                    unfocusedContainerColor = ShkmColors.GlassFill,
-                    disabledContainerColor = ShkmColors.GlassFill,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
+                    focusedContainerColor = ShkmColors.Surface,
+                    unfocusedContainerColor = ShkmColors.Surface,
+                    disabledContainerColor = ShkmColors.Surface,
+                    focusedIndicatorColor = ShkmColors.Primary,
+                    unfocusedIndicatorColor = ShkmColors.Border,
                     cursorColor = ShkmColors.Primary,
-                    focusedTextColor = Color(0xFFE8F1F7),
-                    unfocusedTextColor = Color(0xFFE8F1F7),
+                    focusedTextColor = ShkmColors.TextPrimary,
+                    unfocusedTextColor = ShkmColors.TextPrimary,
                 ),
             )
             Spacer(Modifier.width(6.dp))
@@ -190,11 +203,16 @@ fun TerminalScreen(vm: AppViewModel) {
                         }
                     },
                     enabled = input.isNotBlank(),
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(21.dp))
+                        .background(if (input.isNotBlank()) ShkmColors.Primary else ShkmColors.Primary.copy(alpha = 0.35f)),
                 ) {
                     Icon(
-                        Icons.Outlined.Send,
+                        Icons.Outlined.ArrowUpward,
                         contentDescription = "执行",
-                        tint = if (input.isNotBlank()) ShkmColors.Primary else ShkmColors.OnSurfaceMuted,
+                        tint = Color.White,
+                        modifier = Modifier.size(19.dp),
                     )
                 }
             }

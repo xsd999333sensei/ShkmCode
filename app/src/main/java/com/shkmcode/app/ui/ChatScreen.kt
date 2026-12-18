@@ -21,18 +21,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.List
-import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,8 +55,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,6 +80,7 @@ fun ChatScreen(vm: AppViewModel) {
     val listState = rememberLazyListState()
     var input by rememberSaveable { mutableStateOf("") }
     var showHistory by remember { mutableStateOf(false) }
+    var showModelPicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(messages.size, vm.streamingText.length) {
         val total = listState.layoutInfo.totalItemsCount
@@ -79,39 +88,50 @@ fun ChatScreen(vm: AppViewModel) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // 顶部栏
+        // 顶部栏（参考 AiCode：菜单 + 会话标题/模型副标题 + 右侧操作）
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            IconButton(onClick = { showHistory = true }) {
+                Icon(Icons.Outlined.Menu, contentDescription = "历史对话", tint = ShkmColors.TextPrimary)
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = conversation?.title ?: "ShkmCode",
-                    style = MaterialTheme.typography.titleMedium,
+                    text = conversation?.title ?: "新会话",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = ShkmColors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = "${vm.activeProvider.name} · ${vm.activeProvider.model.ifBlank { "未设置模型" }}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ShkmColors.OnSurfaceMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            IconButton(onClick = { showHistory = true }) {
-                Icon(Icons.Outlined.List, contentDescription = "历史对话", tint = ShkmColors.OnSurfaceMuted)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint = ShkmColors.Primary,
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = vm.activeProvider.model.ifBlank { "未设置模型" },
+                        fontSize = 12.sp,
+                        color = ShkmColors.TextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             IconButton(onClick = { vm.newConversation() }) {
-                Icon(Icons.Outlined.Add, contentDescription = "新对话", tint = ShkmColors.Primary)
+                Icon(Icons.Outlined.Add, contentDescription = "新对话", tint = ShkmColors.TextPrimary)
             }
             IconButton(onClick = { vm.clearMessages() }, enabled = messages.isNotEmpty() && !vm.running) {
                 Icon(
                     Icons.Outlined.DeleteOutline,
                     contentDescription = "清空当前对话",
-                    tint = if (messages.isNotEmpty() && !vm.running) ShkmColors.OnSurfaceMuted else Color(0x44FFFFFF),
+                    tint = if (messages.isNotEmpty() && !vm.running) ShkmColors.TextPrimary else ShkmColors.Border,
                 )
             }
         }
@@ -143,59 +163,133 @@ fun ChatScreen(vm: AppViewModel) {
             ErrorCard(message = error, onDismiss = { vm.dismissError() })
         }
 
-        // 输入栏
-        Row(
+        // 底部输入卡片（参考 AiCode：圆角卡片 + 模型胶囊 + 圆形发送按钮）
+        val composerShape = RoundedCornerShape(24.dp)
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.Bottom,
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .shadow(10.dp, composerShape, ambientColor = Color(0x141B2430), spotColor = Color(0x141B2430))
+                .clip(composerShape)
+                .background(Color.White)
+                .border(1.dp, ShkmColors.Border, composerShape)
+                .padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 8.dp),
         ) {
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("描述任务，ShkmCode 会读写工作区并执行命令…", color = ShkmColors.OnSurfaceMuted, fontSize = 13.sp) },
-                shape = RoundedCornerShape(22.dp),
-                maxLines = 5,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = {
+                    Text("输入消息与 AI 聊天…", color = ShkmColors.TextSecondary, fontSize = 15.sp)
+                },
+                maxLines = 6,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, color = ShkmColors.TextPrimary),
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = ShkmColors.GlassFill,
-                    unfocusedContainerColor = ShkmColors.GlassFill,
-                    disabledContainerColor = ShkmColors.GlassFill,
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                     disabledIndicatorColor = Color.Transparent,
                     cursorColor = ShkmColors.Primary,
-                    focusedTextColor = Color(0xFFE8F1F7),
-                    unfocusedTextColor = Color(0xFFE8F1F7),
                 ),
             )
-            Spacer(Modifier.width(8.dp))
-            val canSend = input.isNotBlank() && !vm.running
-            IconButton(
-                onClick = {
-                    if (vm.running) {
-                        vm.stop()
-                    } else if (canSend) {
-                        vm.sendMessage(input)
-                        input = ""
-                    }
-                },
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(if (vm.running) ShkmColors.Error.copy(alpha = 0.22f) else ShkmColors.Primary.copy(alpha = if (canSend) 0.22f else 0.07f)),
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 6.dp, top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = if (vm.running) Icons.Outlined.Stop else Icons.Outlined.Send,
-                    contentDescription = if (vm.running) "停止" else "发送",
-                    tint = if (vm.running) ShkmColors.Error else if (canSend) ShkmColors.Primary else ShkmColors.OnSurfaceMuted,
+                // 模式标签
+                Text(
+                    text = "AGENT",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = ShkmColors.Success,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(ShkmColors.SuccessSoft)
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
                 )
+                Spacer(Modifier.width(8.dp))
+                // 模型选择胶囊
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(ShkmColors.PrimarySoft)
+                        .clickable { showModelPicker = true }
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint = ShkmColors.Primary,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = vm.activeProvider.model.ifBlank { "选择模型" },
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = ShkmColors.Primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 130.dp),
+                    )
+                    Icon(
+                        Icons.Outlined.ExpandMore,
+                        contentDescription = "切换模型",
+                        tint = ShkmColors.Primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                val canSend = input.isNotBlank() && !vm.running
+                if (vm.running) {
+                    IconButton(
+                        onClick = { vm.stop() },
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(ShkmColors.ErrorSoft),
+                    ) {
+                        Icon(
+                            Icons.Outlined.Stop,
+                            contentDescription = "停止",
+                            tint = ShkmColors.Error,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                } else {
+                    IconButton(
+                        onClick = {
+                            if (canSend) {
+                                vm.sendMessage(input)
+                                input = ""
+                            }
+                        },
+                        enabled = canSend,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(if (canSend) ShkmColors.Primary else ShkmColors.Primary.copy(alpha = 0.35f)),
+                    ) {
+                        Icon(
+                            Icons.Outlined.ArrowUpward,
+                            contentDescription = "发送",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
             }
         }
     }
 
     if (showHistory) {
         HistoryDialog(vm = vm, onDismiss = { showHistory = false })
+    }
+    if (showModelPicker) {
+        ModelPickerDialog(vm = vm, onDismiss = { showModelPicker = false })
     }
 }
 
@@ -207,30 +301,38 @@ private fun EmptyState(onSuggestion: (String) -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "ShkmCode",
-            style = MaterialTheme.typography.headlineMedium,
-            color = ShkmColors.Primary,
+            text = "有什么可以帮你的？",
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = ShkmColors.TextPrimary,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
-            text = "口袋里的 AI 编程助手\n读写文件 · 搜索代码 · 执行命令",
-            style = MaterialTheme.typography.bodyMedium,
-            color = ShkmColors.OnSurfaceMuted,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            text = "描述你的需求，我来帮你编写、修改或解释代码",
+            fontSize = 14.sp,
+            color = ShkmColors.TextSecondary,
+            textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(28.dp))
         SUGGESTIONS.forEach { suggestion ->
-            Text(
-                text = suggestion,
-                fontSize = 13.sp,
-                color = Color(0xFFD7E6F0),
+            Row(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .padding(vertical = 5.dp)
-                    .clip(RoundedCornerShape(16.dp))
                     .glass(RoundedCornerShape(16.dp))
                     .clickable { onSuggestion(suggestion) }
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-            )
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Outlined.Lightbulb,
+                    contentDescription = null,
+                    tint = ShkmColors.Primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(text = suggestion, fontSize = 13.5.sp, color = ShkmColors.TextPrimary)
+            }
         }
     }
 }
@@ -243,27 +345,30 @@ private fun MessageBubble(message: ChatMessage) {
                 Text(
                     text = message.content,
                     fontSize = 15.sp,
-                    color = Color(0xFFF0F7FB),
+                    lineHeight = 22.sp,
+                    color = ShkmColors.TextPrimary,
                     modifier = Modifier
                         .widthIn(max = 310.dp)
-                        .clip(RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp))
-                        .background(ShkmColors.Primary.copy(alpha = 0.17f))
-                        .border(1.dp, ShkmColors.Primary.copy(alpha = 0.28f), RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp))
-                        .padding(horizontal = 13.dp, vertical = 9.dp),
+                        .clip(RoundedCornerShape(20.dp, 20.dp, 6.dp, 20.dp))
+                        .background(ShkmColors.PrimarySoft)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
                 )
             }
         }
 
         "assistant" -> Column(modifier = Modifier.fillMaxWidth()) {
             if (message.content.isNotBlank()) {
-                MarkdownContent(
-                    text = message.content,
-                    textColor = Color(0xFFE8F1F7),
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .glass(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp))
-                        .padding(horizontal = 13.dp, vertical = 10.dp),
-                )
+                        .glass(RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp))
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                ) {
+                    MarkdownContent(
+                        text = message.content,
+                        textColor = ShkmColors.TextPrimary,
+                    )
+                }
             }
             if (message.toolCalls.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
@@ -272,21 +377,21 @@ private fun MessageBubble(message: ChatMessage) {
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .padding(vertical = 2.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.White.copy(alpha = 0.05f))
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                            .clip(RoundedCornerShape(50))
+                            .background(ShkmColors.PrimarySoft)
+                            .padding(horizontal = 9.dp, vertical = 4.dp),
                     ) {
                         Icon(
                             Icons.Outlined.Build,
                             contentDescription = null,
-                            tint = ShkmColors.Secondary,
+                            tint = ShkmColors.Primary,
                             modifier = Modifier.size(13.dp),
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
                             text = "调用工具 ${call.name}",
                             fontSize = 11.sp,
-                            color = ShkmColors.OnSurfaceMuted,
+                            color = ShkmColors.Primary,
                         )
                     }
                 }
@@ -308,22 +413,23 @@ private fun ToolResultCard(message: ChatMessage) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(Color(0x14000000))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+            .background(ShkmColors.SurfaceVariant)
+            .border(1.dp, ShkmColors.Border, RoundedCornerShape(14.dp))
             .clickable { expanded = !expanded }
-            .padding(horizontal = 11.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 9.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = "工具结果 · ${message.name ?: "tool"}",
                 fontSize = 11.sp,
-                color = ShkmColors.Secondary,
+                fontWeight = FontWeight.Medium,
+                color = ShkmColors.Primary,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = if (expanded) "收起" else "展开",
                 fontSize = 11.sp,
-                color = ShkmColors.OnSurfaceMuted,
+                color = ShkmColors.TextSecondary,
             )
         }
         Spacer(Modifier.height(4.dp))
@@ -333,7 +439,7 @@ private fun ToolResultCard(message: ChatMessage) {
                 fontSize = 12.sp,
                 fontFamily = FontFamily.Monospace,
                 lineHeight = 17.sp,
-                color = Color(0xFFBECFDB),
+                color = ShkmColors.CodeText,
                 maxLines = if (expanded) Int.MAX_VALUE else 6,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -346,26 +452,26 @@ private fun StreamingBubble(text: String, status: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .glass(RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp))
-            .padding(horizontal = 13.dp, vertical = 10.dp),
+            .glass(RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         if (text.isNotEmpty()) {
             Text(
                 text = "$text▌",
                 fontSize = 15.sp,
                 lineHeight = 22.sp,
-                color = Color(0xFFE8F1F7),
+                color = ShkmColors.TextPrimary,
             )
         }
         if (status.isNotEmpty()) {
-            Text(
-                text = status,
-                fontSize = 12.sp,
-                color = ShkmColors.Secondary,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 1.5.dp, color = ShkmColors.Primary)
+                Spacer(Modifier.width(6.dp))
+                Text(text = status, fontSize = 12.sp, color = ShkmColors.Primary)
+            }
         }
         if (text.isEmpty() && status.isEmpty()) {
-            Text(text = "思考中…", fontSize = 14.sp, color = ShkmColors.OnSurfaceMuted)
+            Text(text = "思考中…", fontSize = 14.sp, color = ShkmColors.TextSecondary)
         }
     }
 }
@@ -377,21 +483,21 @@ private fun ErrorCard(message: String, onDismiss: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(ShkmColors.Error.copy(alpha = 0.12f))
-            .border(1.dp, ShkmColors.Error.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+            .background(ShkmColors.ErrorSoft)
+            .border(1.dp, ShkmColors.Error.copy(alpha = 0.25f), RoundedCornerShape(14.dp))
             .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = message,
             fontSize = 12.sp,
-            color = Color(0xFFFFC2CA),
+            color = ShkmColors.Error,
             modifier = Modifier.weight(1f),
             maxLines = 4,
             overflow = TextOverflow.Ellipsis,
         )
         IconButton(onClick = onDismiss) {
-            Icon(Icons.Outlined.Close, contentDescription = "关闭", tint = Color(0xFFFFC2CA), modifier = Modifier.size(16.dp))
+            Icon(Icons.Outlined.Close, contentDescription = "关闭", tint = ShkmColors.Error, modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -401,7 +507,7 @@ private fun HistoryDialog(vm: AppViewModel, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = ShkmColors.Surface,
-        title = { Text("历史对话") },
+        title = { Text("历史对话", color = ShkmColors.TextPrimary, fontWeight = FontWeight.Bold) },
         text = {
             Column(
                 modifier = Modifier
@@ -409,16 +515,16 @@ private fun HistoryDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                     .verticalScroll(rememberScrollState()),
             ) {
                 if (vm.conversations.isEmpty()) {
-                    Text("暂无对话", color = ShkmColors.OnSurfaceMuted)
+                    Text("暂无对话", color = ShkmColors.TextSecondary)
                 }
                 vm.conversations.forEach { conv ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(vertical = 2.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .background(
-                                if (conv.id == vm.activeConversationId) ShkmColors.Primary.copy(alpha = 0.12f)
-                                else Color.Transparent
+                                if (conv.id == vm.activeConversationId) ShkmColors.PrimarySoft else Color.Transparent
                             )
                             .clickable {
                                 vm.selectConversation(conv.id)
@@ -431,21 +537,26 @@ private fun HistoryDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                             Text(
                                 text = conv.title,
                                 fontSize = 14.sp,
-                                color = Color(0xFFE8F1F7),
+                                color = ShkmColors.TextPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = "${conv.messages.size} 条消息",
                                 fontSize = 11.sp,
-                                color = ShkmColors.OnSurfaceMuted,
+                                color = ShkmColors.TextSecondary,
                             )
                         }
                         IconButton(onClick = {
                             vm.deleteConversation(conv.id)
                             if (vm.conversations.isEmpty()) onDismiss()
                         }) {
-                            Icon(Icons.Outlined.DeleteOutline, contentDescription = "删除对话", tint = ShkmColors.OnSurfaceMuted, modifier = Modifier.size(18.dp))
+                            Icon(
+                                Icons.Outlined.DeleteOutline,
+                                contentDescription = "删除对话",
+                                tint = ShkmColors.TextSecondary,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                     }
                 }
@@ -461,8 +572,73 @@ private fun HistoryDialog(vm: AppViewModel, onDismiss: () -> Unit) {
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("关闭", color = ShkmColors.OnSurfaceMuted)
+                Text("关闭", color = ShkmColors.TextSecondary)
             }
+        },
+    )
+}
+
+@Composable
+private fun ModelPickerDialog(vm: AppViewModel, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = ShkmColors.Surface,
+        title = { Text("选择模型", color = ShkmColors.TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                vm.settings.providers.forEach { provider ->
+                    val selected = provider.id == vm.settings.activeProviderId
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 2.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (selected) ShkmColors.PrimarySoft else Color.Transparent)
+                            .clickable {
+                                vm.setActiveProvider(provider.id)
+                                onDismiss()
+                            }
+                            .padding(horizontal = 10.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (selected) ShkmColors.Primary.copy(alpha = 0.16f) else ShkmColors.SurfaceVariant),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Outlined.AutoAwesome,
+                                contentDescription = null,
+                                tint = if (selected) ShkmColors.Primary else ShkmColors.TextSecondary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = provider.model.ifBlank { "未设置模型" },
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (provider.model.isBlank()) ShkmColors.Error else ShkmColors.TextPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = provider.name,
+                                fontSize = 11.sp,
+                                color = ShkmColors.TextSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("关闭", color = ShkmColors.Primary) }
         },
     )
 }

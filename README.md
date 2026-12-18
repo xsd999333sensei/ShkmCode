@@ -4,18 +4,19 @@
 AiCode、AndroidHarness、antiGem、DSHA、RikkaHub、Operit2、Taplet、termux-app、AndroidLiquidGlass、
 Dhizuku、No-Root-Android-Flash-TooL 以及 MeowCode / opencode / deepseek-harness / rea / dsh-Go 等仓库的设计。
 
-## v0.2 已实现
+## v0.3 已实现
 
+- **AiCode 风格浅色 UI**：清爽白底、圆角卡片与 1dp 浅灰描边、蓝色主色、胶囊标签、悬浮胶囊底部导航（选中项展开文字）、模型选择胶囊与圆形发送按钮。
 - **多服务商流式对话**：任何 OpenAI 兼容的 `/chat/completions` 接口，内置 DeepSeek / OpenAI / OpenRouter / Ollama 预设，可增删改；支持 SSE 流式输出与中途停止。
+- **拉取模型列表**：服务商编辑弹窗里可一键请求 `/models`，搜索并点选模型（参考 AiCode 模型管理页）。
 - **Agent 工具循环**：模型可调用 `list_dir` / `read_file` / `write_file` / `replace_in_file` / `search_files` / `run_command`，所有路径受限在工作区内，最多循环步数可配置。
 - **Markdown 与代码块渲染**：标题、列表、粗体、行内代码、链接解析，代码块等宽显示并带一键复制。
-- **内置终端**：独立「终端」页，在工作区内执行 shell 命令、`cd` 切换目录、`clear` 清屏、120 秒超时保护、输出可选中复制。
+- **内置终端**：独立「终端」页，深色终端卡片 + 工作区 shell 命令、`cd` 切换目录、`clear` 清屏、120 秒超时保护、输出可选中复制。
 - **项目约定注入**：自动读取工作区 `AGENTS.md` / `CLAUDE.md` / `.agents/AGENTS.md` / `.shkmcode/AGENTS.md` / `README.md`（共限 6000 字）注入系统提示词。
 - **上下文预算裁剪**：单次请求按 48000 字符预算保留最近消息，并自动对齐到 user 消息边界，避免孤立 tool 消息。
 - **工作区文件管理**：浏览目录、查看/编辑/保存文本文件、新建文件与文件夹、删除条目。
 - **设置持久化**：服务商、API Key、当前模型、系统提示词、工作区路径保存在应用私有目录（`settings.json` / `conversations.json`）。
 - **对话历史**：多会话、自动生成标题、删除、清空、历史列表切换。
-- **液态玻璃风格 UI**：Jetpack Compose + Material 3 深色主题、渐变背景、半透明描边卡片，底部四页签（对话 / 文件 / 终端 / 设置）。
 
 ## 技术栈
 
@@ -39,7 +40,7 @@ app/src/main/java/com/shkmcode/app/
 └─ ui/
    ├─ App.kt                 # 底部导航（对话 / 文件 / 终端 / 设置）
    ├─ AppViewModel.kt        # 全局状态、发送消息、终端命令、服务商与文件操作
-   ├─ ChatScreen.kt          # 对话界面
+   ├─ ChatScreen.kt          # 对话界面（AiCode 风格输入卡、模型胶囊、模型选择）
    ├─ Markdown.kt            # 轻量 Markdown 与代码块渲染
    ├─ FilesScreen.kt         # 工作区文件浏览与编辑器
    ├─ TerminalScreen.kt      # 内置命令终端

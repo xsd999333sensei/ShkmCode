@@ -14,14 +14,22 @@ import com.shkmcode.app.core.ChatMessage
 import com.shkmcode.app.core.Conversation
 import com.shkmcode.app.core.ProviderConfig
 import com.shkmcode.app.data.AppRepository
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.util.UUID
-import java.util.concurrent.TimeUnit
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -306,6 +314,38 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateMaxSteps(steps: Int) {
         updateSettings(settings.copy(maxAgentSteps = steps.coerceIn(1, 50)))
+    }
+
+    /** 从 OpenAI 兼容的 /models 接口拉取模型列表（参考 AiCode 的“拉取模型”）。 */
+    suspend fun fetchModels(baseUrl: String, apiKey: String): Result<List<String>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val clean = baseUrl.trim().trimEnd('/').removeSuffix("/chat/completions")
+            if (clean.isBlank()) error("请先填写 Base URL")
+            val connection = (URL("$clean/models").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 15_000
+                readTimeout = 30_000
+                setRequestProperty("Accept", "application/json")
+                if (apiKey.isNotBlank()) setRequestProperty("Authorization", "Bearer $apiKey")
+            }
+            try {
+                val status = connection.responseCode
+                val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+                val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                if (status !in 200..299) error("HTTP $status：${body.replace('\n', ' ').take(160)}")
+                val root = runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull()
+                    ?: error("返回内容不是合法 JSON")
+                val array = (root["data"] as? JsonArray) ?: (root["models"] as? JsonArray)
+                    ?: error("响应缺少 data 数组")
+                array.mapNotNull { item ->
+                    val obj = item as? JsonObject ?: return@mapNotNull null
+                    (obj["id"] as? JsonPrimitive)?.contentOrNull
+                        ?: (obj["name"] as? JsonPrimitive)?.contentOrNull
+                }.distinct().sorted()
+            } finally {
+                connection.disconnect()
+            }
+        }
     }
 
     fun updateWorkspacePath(path: String) {

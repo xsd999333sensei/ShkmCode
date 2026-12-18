@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,71 +69,84 @@ fun FilesScreen(vm: AppViewModel) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (currentPath.isNotEmpty()) {
-                IconButton(onClick = {
-                    currentPath = currentPath.substringBeforeLast('/', "")
-                }) {
-                    Icon(Icons.Outlined.ArrowBack, contentDescription = "上一级", tint = ShkmColors.OnSurfaceMuted)
+                IconButton(onClick = { currentPath = currentPath.substringBeforeLast('/', "") }) {
+                    Icon(Icons.Outlined.ArrowBack, contentDescription = "上一级", tint = ShkmColors.TextPrimary)
                 }
+            } else {
+                Spacer(Modifier.width(8.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text("工作区文件", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "/" + currentPath,
+                    text = "工作区文件",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = ShkmColors.TextPrimary,
+                )
+                Text(
+                    text = "/$currentPath",
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = ShkmColors.OnSurfaceMuted,
+                    color = ShkmColors.TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             IconButton(onClick = { showNewFile = true }) {
-                Icon(Icons.Outlined.NoteAdd, contentDescription = "新建文件", tint = ShkmColors.OnSurfaceMuted)
+                Icon(Icons.Outlined.NoteAdd, contentDescription = "新建文件", tint = ShkmColors.TextPrimary)
             }
             IconButton(onClick = { showNewFolder = true }) {
-                Icon(Icons.Outlined.CreateNewFolder, contentDescription = "新建文件夹", tint = ShkmColors.OnSurfaceMuted)
+                Icon(Icons.Outlined.CreateNewFolder, contentDescription = "新建文件夹", tint = ShkmColors.TextPrimary)
             }
             IconButton(onClick = { refreshKey++ }) {
-                Icon(Icons.Outlined.Refresh, contentDescription = "刷新", tint = ShkmColors.OnSurfaceMuted)
+                Icon(Icons.Outlined.Refresh, contentDescription = "刷新", tint = ShkmColors.TextPrimary)
             }
         }
 
         if (entries.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("（空目录）", color = ShkmColors.OnSurfaceMuted, fontSize = 13.sp)
+                Text("（空目录）", color = ShkmColors.TextSecondary, fontSize = 13.sp)
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(entries, key = { it.path }) { entry ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glass(RoundedCornerShape(14.dp))
+                            .glass(RoundedCornerShape(16.dp))
                             .clickable {
                                 if (entry.isDirectory) currentPath = entry.path else openFile = entry.path
                             }
-                            .padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+                            .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = if (entry.isDirectory) Icons.Outlined.Folder else Icons.Outlined.InsertDriveFile,
-                            contentDescription = null,
-                            tint = if (entry.isDirectory) ShkmColors.Primary else ShkmColors.Secondary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(if (entry.isDirectory) ShkmColors.PrimarySoft else ShkmColors.SurfaceVariant),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = if (entry.isDirectory) Icons.Outlined.Folder else Icons.Outlined.InsertDriveFile,
+                                contentDescription = null,
+                                tint = if (entry.isDirectory) ShkmColors.Primary else ShkmColors.TextSecondary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = entry.name,
-                                fontSize = 14.sp,
-                                color = Color(0xFFE8F1F7),
+                                fontSize = 14.5.sp,
+                                color = ShkmColors.TextPrimary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -140,7 +154,7 @@ fun FilesScreen(vm: AppViewModel) {
                                 Text(
                                     text = formatSize(entry.size),
                                     fontSize = 11.sp,
-                                    color = ShkmColors.OnSurfaceMuted,
+                                    color = ShkmColors.TextSecondary,
                                 )
                             }
                         }
@@ -151,7 +165,7 @@ fun FilesScreen(vm: AppViewModel) {
                             Icon(
                                 Icons.Outlined.DeleteOutline,
                                 contentDescription = "删除",
-                                tint = ShkmColors.OnSurfaceMuted,
+                                tint = ShkmColors.TextSecondary,
                                 modifier = Modifier.size(18.dp),
                             )
                         }
@@ -175,13 +189,13 @@ fun FilesScreen(vm: AppViewModel) {
         AlertDialog(
             onDismissRequest = { showNewFile = false },
             containerColor = ShkmColors.Surface,
-            title = { Text("新建文件") },
+            title = { Text("新建文件", color = ShkmColors.TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
-                    placeholder = { Text("例如 main.py 或 app/src/App.kt", color = ShkmColors.OnSurfaceMuted) },
+                    placeholder = { Text("例如 main.py 或 app/src/App.kt", color = ShkmColors.TextSecondary) },
                     colors = dialogFieldColors(),
                 )
             },
@@ -198,7 +212,7 @@ fun FilesScreen(vm: AppViewModel) {
                 }) { Text("创建", color = ShkmColors.Primary) }
             },
             dismissButton = {
-                TextButton(onClick = { showNewFile = false }) { Text("取消", color = ShkmColors.OnSurfaceMuted) }
+                TextButton(onClick = { showNewFile = false }) { Text("取消", color = ShkmColors.TextSecondary) }
             },
         )
     }
@@ -208,13 +222,13 @@ fun FilesScreen(vm: AppViewModel) {
         AlertDialog(
             onDismissRequest = { showNewFolder = false },
             containerColor = ShkmColors.Surface,
-            title = { Text("新建文件夹") },
+            title = { Text("新建文件夹", color = ShkmColors.TextPrimary, fontWeight = FontWeight.Bold) },
             text = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     singleLine = true,
-                    placeholder = { Text("文件夹名称", color = ShkmColors.OnSurfaceMuted) },
+                    placeholder = { Text("文件夹名称", color = ShkmColors.TextSecondary) },
                     colors = dialogFieldColors(),
                 )
             },
@@ -230,7 +244,7 @@ fun FilesScreen(vm: AppViewModel) {
                 }) { Text("创建", color = ShkmColors.Primary) }
             },
             dismissButton = {
-                TextButton(onClick = { showNewFolder = false }) { Text("取消", color = ShkmColors.OnSurfaceMuted) }
+                TextButton(onClick = { showNewFolder = false }) { Text("取消", color = ShkmColors.TextSecondary) }
             },
         )
     }
@@ -249,7 +263,7 @@ private fun FileEditorDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(24.dp),
             color = ShkmColors.Surface,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -267,17 +281,25 @@ private fun FileEditorDialog(
                     value = content,
                     onValueChange = { content = it },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 220.dp, max = 420.dp),
-                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, lineHeight = 18.sp),
+                    textStyle = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        lineHeight = 18.sp,
+                        color = ShkmColors.TextPrimary,
+                    ),
                     colors = dialogFieldColors(),
                 )
                 message?.let {
                     Spacer(Modifier.height(6.dp))
-                    Text(it, fontSize = 12.sp, color = ShkmColors.Error)
+                    Text(
+                        it,
+                        fontSize = 12.sp,
+                        color = if (it == "已保存") ShkmColors.Success else ShkmColors.Error,
+                    )
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onDismiss) {
-                        Text("取消", color = ShkmColors.OnSurfaceMuted)
+                        Text("取消", color = ShkmColors.TextSecondary)
                     }
                     Spacer(Modifier.width(6.dp))
                     TextButton(onClick = {
@@ -298,13 +320,13 @@ private fun FileEditorDialog(
 
 @Composable
 private fun dialogFieldColors() = TextFieldDefaults.colors(
-    focusedContainerColor = Color.White.copy(alpha = 0.05f),
-    unfocusedContainerColor = Color.White.copy(alpha = 0.05f),
-    focusedIndicatorColor = ShkmColors.Primary.copy(alpha = 0.6f),
-    unfocusedIndicatorColor = Color.White.copy(alpha = 0.15f),
+    focusedContainerColor = ShkmColors.SurfaceVariant,
+    unfocusedContainerColor = ShkmColors.SurfaceVariant,
+    focusedIndicatorColor = ShkmColors.Primary,
+    unfocusedIndicatorColor = ShkmColors.Border,
     cursorColor = ShkmColors.Primary,
-    focusedTextColor = Color(0xFFE8F1F7),
-    unfocusedTextColor = Color(0xFFE8F1F7),
+    focusedTextColor = ShkmColors.TextPrimary,
+    unfocusedTextColor = ShkmColors.TextPrimary,
 )
 
 private fun formatSize(bytes: Long): String = when {

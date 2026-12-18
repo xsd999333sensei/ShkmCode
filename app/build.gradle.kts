@@ -22,8 +22,8 @@ android {
         applicationId = "com.shkmcode.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         ndk {
             // 只保留 64 位 ABI，减小包体
             abiFilters += listOf("arm64-v8a", "x86_64")
