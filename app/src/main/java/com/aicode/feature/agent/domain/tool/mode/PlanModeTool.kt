@@ -29,7 +29,7 @@ class PlanModeTool @Inject constructor(
 ) : AbstractContextualTool() {
 
     override val name = "planMode"
-    override val description = "申请进入或退出 PLAN（计划）模式。进入后仅做只读探索与方案设计。退出前先在当前回复中展示计划正文，再于同一轮回复调用本工具；不能跳过计划直接调用，也不能只展示计划就结束回复。用户审查批准后自动恢复进入前的 BUILD 或 AUTO 模式，成功结果的 data 包含模式说明。本工具只能在 PLAN 与进入前的模式之间切换；直接开启 AUTO 需用户在界面操作。目标自主运行期间不支持切换 PLAN。"
+    override val description = "申请进入或退出「计划」模式。进入后仅做只读探索与方案设计。退出前先在当前回复中展示计划正文，再于同一轮回复调用本工具；不能跳过计划直接调用，也不能只展示计划就结束回复。用户审查批准后自动恢复进入前的「工作区权限」或「完整权限」模式，成功结果的 data 包含模式说明。本工具只能在「计划」与进入前的模式之间切换；直接开启「完整权限」需用户在界面操作。目标自主运行期间不支持切换「计划」模式。"
     override val permissionPolicy = ToolPermissionPolicy.ASK
     override val capabilities = setOf(ToolCapability.MODIFY_SESSION_STATE)
 
@@ -106,7 +106,7 @@ class PlanModeTool @Inject constructor(
         return ToolResult.Success(
             JsonPrimitive(
                 if (entering) appContext.getString(R.string.plan_mode_entered)
-                else appContext.getString(R.string.plan_mode_exited, effectiveMode.name)
+                else appContext.getString(R.string.plan_mode_exited, effectiveMode.displayName(appContext))
             )
         )
     }
@@ -131,3 +131,12 @@ class PlanModeTool @Inject constructor(
         )
     }
 }
+
+/** 权限模式的用户可见名称（计划 / 工作区权限 / 完整权限）。 */
+internal fun AgentMode.displayName(context: Context): String = context.getString(
+    when (this) {
+        AgentMode.PLAN -> R.string.agent_mode_plan
+        AgentMode.BUILD -> R.string.agent_mode_build
+        AgentMode.AUTO -> R.string.agent_mode_auto
+    }
+)

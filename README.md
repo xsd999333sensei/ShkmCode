@@ -19,7 +19,7 @@
 
 ## 本次改动（相对 AiCode 底座）
 
-- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.0.1`
+- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.1.0`
 - 新图标（自适应图标 + 启动页沿用）
 - 中文 / 英文界面中的 "AiCode" 品牌文案替换为 "ShkmCode"
 - 提示词资产与系统文档同步品牌为 ShkmCode（内部路径 `~/.aicode` 保持不变以保证兼容）；设置中隐藏 AiCode 赞助入口；使用手册入口标注为「AiCode 文档」
@@ -41,6 +41,18 @@ export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
 ```
 
 产物：`app/build/outputs/apk/armsolo/release/app-armsolo-release.apk`
+
+## 权限模式（v1.1.0 新增）
+
+输入栏左侧的权限徽标可点击切换三种模式：
+
+| 模式 | 说明 |
+|---|---|
+| **计划**（PLAN） | 只读探索与制定方案，拦截文件修改、命令执行等写操作，需提交方案审批后退出 |
+| **工作区权限**（BUILD，默认） | 只允许读写当前工作区与工作区容器环境；拦截 Shizuku 设备操作、应用/容器环境修改、外部 MCP 工具以及工作区之外的绝对路径 |
+| **完整权限**（AUTO） | 拥有设备完整权限：自动修改工作文件、环境，放行命令、Shizuku 等设备级操作（仅灾难性删除仍受安全拦截，可在设置中关闭） |
+
+详细说明见 [docs/PERMISSION_MODES.md](docs/PERMISSION_MODES.md)。
 
 ## 后续方向
 

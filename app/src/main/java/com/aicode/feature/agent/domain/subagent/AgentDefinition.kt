@@ -115,7 +115,7 @@ data class AgentDefinition(
     fun capabilitySummary(parentMode: AgentMode? = null): String {
         val planReadOnly = effectiveMode(parentMode) == AgentMode.PLAN
         fun flag(group: Set<String>, blockedByMode: Boolean = false): String = when {
-            blockedByMode && planReadOnly -> "否（PLAN 只读）"
+            blockedByMode && planReadOnly -> "否（计划只读）"
             group.any { allowsTool(it) } -> "是"
             else -> "否"
         }

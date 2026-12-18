@@ -145,6 +145,17 @@ class ToolPermissionPolicyEngine @Inject constructor(
             return EvalResult(Verdict.DENY, emptyList(), denyReason = appContext.getString(R.string.tool_plan_mode_denied))
         }
 
+        if (mode == com.aicode.feature.agent.domain.model.AgentMode.BUILD) {
+            // 工作区权限：限制在当前工作区文件与容器环境内，拦截设备级/环境级操作与工作区外路径。
+            workspaceModeDenyReason(toolName, args, capabilities)?.let { reason ->
+                return EvalResult(
+                    Verdict.DENY,
+                    emptyList(),
+                    denyReason = appContext.getString(R.string.tool_workspace_mode_denied, reason)
+                )
+            }
+        }
+
         if (mode == com.aicode.feature.agent.domain.model.AgentMode.AUTO) {
             // AUTO 模式放行所有权限；灾难性 rm 防护（根目录/系统目录删除）默认保留，
             // 可在「工具授权」设置中关闭（禁用安全拦截）。遭遇拦截时仍可凭 elevate 参数提权重试。
@@ -161,10 +172,7 @@ class ToolPermissionPolicyEngine @Inject constructor(
                     }
                 }
             }
-            // Shizuku 直接操作宿主系统，AUTO 下也不自动放行，仍需逐次确认（除非已开启「禁用安全拦截」）。
-            if (toolName == SHIZUKU_TOOL && !safetyDisabled) {
-                return EvalResult(Verdict.ASK, emptyList(), rememberDisabledReason = appContext.getString(R.string.tool_shizuku_confirmation_reason))
-            }
+            // 完整权限：拥有设备完整权限，Shizuku 等设备级工具也自动放行（上方灾难性删除安全拦截仍生效）。
             return EvalResult(Verdict.ALLOW, emptyList())
         }
 
@@ -319,6 +327,62 @@ class ToolPermissionPolicyEngine @Inject constructor(
             )
         }
         return EvalResult(Verdict.ASK, listOf(PermissionRule.WHOLE_TOOL))
+    }
+
+    /**
+     * 工作区权限（BUILD）拦截项：设备级工具（Shizuku）、修改应用/容器环境或外部动态工具、
+     * 以及读写工作区之外的路径。返回被拦截操作说明；null 表示允许进入后续授权评估。
+     */
+    private fun workspaceModeDenyReason(
+        toolName: String,
+        args: Map<String, JsonElement>,
+        capabilities: Set<ToolCapability>
+    ): String? {
+        if (toolName == SHIZUKU_TOOL) return "Shizuku 设备操作"
+        if (capabilities.any {
+                it == ToolCapability.MODIFY_AGENT_CONFIG ||
+                    it == ToolCapability.MODIFY_CONTAINER_ENV ||
+                    it == ToolCapability.EXTERNAL_TOOL
+            }
+        ) {
+            return "修改应用/容器环境或调用外部工具（$toolName）"
+        }
+        val rawPath = when (toolName) {
+            "readFile", "writeFile", "editFile" -> (args["path"] as? JsonPrimitive)?.content
+            "list", "search" -> (args["args"] as? JsonPrimitive)?.content
+            else -> null
+        } ?: return null
+        if (escapesWorkspace(toolName, rawPath)) {
+            return "访问工作区外路径（${rawPath.take(80)}）"
+        }
+        return null
+    }
+
+    /** 判断参数中的路径是否越出当前工作区（允许相对路径、`~/workspace`、绑定工作区根及其子路径）。 */
+    private fun escapesWorkspace(toolName: String, raw: String): Boolean {
+        val boundRoot = boundWorkspaceRoot()
+        fun isInside(path: String): Boolean {
+            val normalized = normalizePath(path)
+            val roots = buildList {
+                boundRoot?.let { add(it.trimEnd('/')) }
+                add("$HOME_DIR/workspace")
+            }
+            return roots.any { root -> normalized == root || normalized.startsWith("$root/") }
+        }
+        fun suspicious(token: String): Boolean {
+            val p = token.trim('"', '\'').trim()
+            if (p.isEmpty()) return false
+            return if (p.startsWith("/") || p.startsWith("~") || p.startsWith("$")) {
+                !isInside(p)
+            } else {
+                // 相对路径：仅当 .. 越过工作区根时拦截
+                normalizePath(p).startsWith("..")
+            }
+        }
+        return when (toolName) {
+            "readFile", "writeFile", "editFile" -> suspicious(raw)
+            else -> raw.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.any { suspicious(it) }
+        }
     }
 
     private fun checkCatastrophicRm(segments: List<List<String>>): String? {

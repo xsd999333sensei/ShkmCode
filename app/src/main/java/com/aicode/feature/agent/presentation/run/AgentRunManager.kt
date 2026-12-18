@@ -1242,7 +1242,7 @@ class AgentRunManager @Inject constructor(
         }
         persistGoalNotice(
             sid,
-            "已设定目标：$goalText\nAI 将自主循环推进（工具自动放行、PLAN 停用），直到达成、受阻或预算耗尽。" +
+            "已设定目标：$goalText\nAI 将自主循环推进（工具自动放行、计划模式停用），直到达成、受阻或预算耗尽。" +
                 "可随时 `/goal pause` / `/goal resume` / `/goal clear`。"
         )
         onStartTurn(buildGoalPrompt(goalText, 1), session.workspacePath)

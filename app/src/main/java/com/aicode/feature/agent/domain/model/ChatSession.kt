@@ -6,9 +6,9 @@ import com.aicode.feature.workspace.domain.model.WorkspaceRef
  * Agent 的工作模式。
  */
 enum class AgentMode {
-    BUILD, // 默认模式，允许所有授权操作
-    PLAN,  // 计划模式，拦截修改类操作，只读/探索为主
-    AUTO;  // 自动模式，放行所有权限（不弹窗），仅用户手动可切换；AI 无法通过 planMode 进入
+    BUILD, // 工作区权限：默认，允许读写当前工作区文件与执行工作区命令；设备级/环境级操作被拦截
+    PLAN,  // 计划：只读探索与方案设计，拦截修改类操作
+    AUTO;  // 完整权限：拥有设备完整权限，自动放行文件、环境与设备级操作；仅用户手动可切换
 
     /** 权限宽松度：数值越大越宽。用于把子会话的权限压到不超过父会话。 */
     val permissiveness: Int
