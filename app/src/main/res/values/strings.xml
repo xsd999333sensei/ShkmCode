@@ -657,15 +657,15 @@
     <string name="agent_model_not_selected">未选择</string>
     <!-- About -->
     <string name="about_version">版本</string>
-    <string name="about_github_repo">GitHub 仓库</string>
-    <string name="about_star_prompt">支持 ShkmCode</string>
-    <string name="about_star_prompt_desc">在 GitHub 为项目点亮 Star</string>
+    <string name="about_github_repo">AiCode 上游仓库</string>
+    <string name="about_star_prompt">支持 AiCode 上游项目</string>
+    <string name="about_star_prompt_desc">在 GitHub 为 AiCode 点亮 Star</string>
     <string name="about_license">开源许可证</string>
-    <string name="about_description">Android 上的通用 AI Coding Agent · Linux 开发环境 · 支持本地与远程 SSH</string>
+    <string name="about_description">基于 AiCode 的 Android AI 编程工作站 · PRoot Linux · 终端 · Git · MCP · SSH</string>
     <string name="about_check_update">检查更新</string>
-    <string name="about_checking_update">正在向 GitHub 查询最新版本…</string>
+    <string name="about_checking_update">正在检查版本…</string>
     <string name="about_up_to_date">已经是最新版本</string>
-    <string name="about_up_to_date_detail">当前版本 v%1$s，已是 GitHub 上最新的 Release。</string>
+    <string name="about_up_to_date_detail">当前版本 v%1$s。</string>
     <string name="about_new_version_found">发现新版本</string>
     <string name="about_download">前往下载</string>
     <string name="about_later">稍后</string>
@@ -704,9 +704,9 @@
     <string name="sponsor_open_link">打开链接</string>
 
     <!-- Star Prompt -->
-    <string name="star_prompt_title">喜欢 ShkmCode 吗？</string>
-    <string name="star_prompt_message">ShkmCode 完全开源免费。如果它帮到了你的日常开发，欢迎去 GitHub 点个 Star 支持，让更多开发者看到这个项目。</string>
-    <string name="star_prompt_action_star">前往 GitHub 点 Star</string>
+    <string name="star_prompt_title">支持 AiCode 上游项目</string>
+    <string name="star_prompt_message">ShkmCode 基于开源项目 AiCode 构建。如果它帮到了你的日常开发，欢迎去 GitHub 为 AiCode 点亮 Star 支持原作者。</string>
+    <string name="star_prompt_action_star">前往 GitHub</string>
     <string name="star_prompt_action_later">下次一定</string>
     <string name="star_prompt_action_dismiss">不再提示</string>
     <string name="about_update_install">安装</string>

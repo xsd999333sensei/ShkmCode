@@ -62,6 +62,9 @@ class UpdateCheckService @Inject constructor(
 ) {
     suspend fun checkForUpdate(currentVersion: String, channel: UpdateChannel): UpdateCheckResult =
         withContext(Dispatchers.IO) {
+            // ShkmCode：尚未配置自己的更新服务器，不再查询 AiCode 上游 Release，避免下载到不同包名的安装包。
+            return@withContext UpdateCheckResult.Error("ShkmCode 当前版本为本地构建，暂未配置在线更新源")
+            @Suppress("UNREACHABLE_CODE")
             runCatching {
                 val req = okhttp3.Request.Builder()
                     .url("$GITHUB_RELEASES_API?per_page=50")

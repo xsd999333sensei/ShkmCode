@@ -187,7 +187,7 @@ class McpOAuthManager @Inject constructor(
                 put("protocolVersion", "2025-06-18")
                 putJsonObject("capabilities") { }
                 putJsonObject("clientInfo") {
-                    put("name", "ai-code-editor")
+                    put("name", "shkmcode")
                     put("version", "1.0.0")
                 }
             }

@@ -658,11 +658,11 @@
     <string name="agent_model_not_selected">Not selected</string>
     <!-- About -->
     <string name="about_version">Version</string>
-    <string name="about_github_repo">GitHub Repository</string>
-    <string name="about_star_prompt">Support ShkmCode</string>
-    <string name="about_star_prompt_desc">Star the project on GitHub</string>
+    <string name="about_github_repo">AiCode Upstream Repo</string>
+    <string name="about_star_prompt">Support upstream AiCode</string>
+    <string name="about_star_prompt_desc">Star AiCode on GitHub</string>
     <string name="about_license">Open Source License</string>
-    <string name="about_description">Universal AI Coding Agent for Android · Linux dev environment · Local &amp; remote SSH</string>
+    <string name="about_description">AI coding workstation for Android, based on AiCode · PRoot Linux · Terminal · Git · MCP · SSH</string>
     <string name="about_check_update">Check for updates</string>
     <string name="about_checking_update">Querying GitHub for the latest version…</string>
     <string name="about_up_to_date">Already up to date</string>
@@ -705,9 +705,9 @@
     <string name="sponsor_open_link">Open link</string>
 
     <!-- Star Prompt -->
-    <string name="star_prompt_title">Enjoying ShkmCode?</string>
-    <string name="star_prompt_message">ShkmCode is free and open source. If it has been helpful in your workflow, please consider giving it a Star on GitHub so more developers can discover it.</string>
-    <string name="star_prompt_action_star">Star on GitHub</string>
+    <string name="star_prompt_title">Support upstream AiCode</string>
+    <string name="star_prompt_message">ShkmCode is built on the open-source AiCode project. If it has been helpful, please consider starring AiCode on GitHub to support its authors.</string>
+    <string name="star_prompt_action_star">Open GitHub</string>
     <string name="star_prompt_action_later">Maybe later</string>
     <string name="star_prompt_action_dismiss">Don\'t ask again</string>
     <string name="about_update_install">Install</string>

@@ -24,9 +24,9 @@ class UpdateCheckSettingsRepository @Inject constructor(
 ) {
     private val prefs = context.getSharedPreferences("update_check_prefs", Context.MODE_PRIVATE)
 
-    /** 自动检查更新开关，默认开启。 */
+    /** 自动检查更新开关，ShkmCode 默认关闭（未配置自己的更新源）。 */
     var autoCheckEnabled: Boolean
-        get() = prefs.getBoolean(KEY_ENABLED, true)
+        get() = prefs.getBoolean(KEY_ENABLED, false)
         set(value) {
             prefs.edit().putBoolean(KEY_ENABLED, value).apply()
         }

@@ -50,7 +50,7 @@ class McpClient(
             put("protocolVersion", PROTOCOL_VERSION)
             putJsonObject("capabilities") { /* 客户端暂不声明额外能力 */ }
             putJsonObject("clientInfo") {
-                put("name", "ai-code-editor")
+                put("name", "shkmcode")
                 put("version", "1.0.0")
             }
         }
