@@ -52,29 +52,8 @@ object ProviderPresetLibrary {
      * 走 RepoDataFetcher 测活拉取最新配置并持久化，失败完全静默。
      */
     suspend fun refreshFromNetworkIfStale(context: Context) = withContext(Dispatchers.IO) {
-        if (refreshAttemptedThisProcess) return@withContext
+        // ShkmCode（Pi 路线）：供应商列表以 APK 内置 providers.json 为准，不再从 AiCode 上游仓库拉取覆盖。
         refreshAttemptedThisProcess = true
-
-        val fetcher = RepoDataFetcher(context)
-        val remoteResult = runCatching { fetcher.fetch(REMOTE_PROVIDERS_PATH) }.getOrNull()
-        val remoteContent = when (remoteResult) {
-            is RepoDataFetcher.FetchResult.Success -> remoteResult.content
-            is RepoDataFetcher.FetchResult.FallbackDiskCache -> remoteResult.content
-            else -> null
-        }
-
-        if (!remoteContent.isNullOrBlank()) {
-            val parsedRemote = runCatching {
-                json.decodeFromString<List<ProviderPreset>>(remoteContent)
-            }.getOrNull()
-            if (!parsedRemote.isNullOrEmpty()) {
-                val sorted = parsedRemote.sortedWith(
-                    compareByDescending<ProviderPreset> { it.isRecommended }
-                        .thenBy { it.name.lowercase() }
-                )
-                cached = sorted
-            }
-        }
     }
 
     /**
@@ -84,24 +63,7 @@ object ProviderPresetLibrary {
      */
     fun loadOfficial(context: Context): List<ProviderPreset> {
         cached?.let { return it }
-
-        // 1. 尝试直接读取本地磁盘缓存文件（由 RepoDataFetcher 写入）
-        val diskContent = RepoDataFetcher(context).readLocalCache(REMOTE_PROVIDERS_PATH)
-        if (!diskContent.isNullOrBlank()) {
-            val parsed = runCatching {
-                json.decodeFromString<List<ProviderPreset>>(diskContent)
-            }.getOrNull()
-            if (!parsed.isNullOrEmpty()) {
-                val sorted = parsed.sortedWith(
-                    compareByDescending<ProviderPreset> { it.isRecommended }
-                        .thenBy { it.name.lowercase() }
-                )
-                cached = sorted
-                return sorted
-            }
-        }
-
-        // 2. 兜底读取内置 assets（必定存在，必定瞬间返回）
+        // ShkmCode（Pi 路线）：固定使用内置 assets/providers.json（含 Pi 支持的供应商），不读取旧版下载缓存。
         val fallback = loadFromAssets(context)
         cached = fallback
         return fallback

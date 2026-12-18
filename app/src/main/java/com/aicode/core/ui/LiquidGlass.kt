@@ -164,16 +164,26 @@ fun Modifier.liquidGlass(
         .border(borderWidth, borderBrush, shape)
 }
 
-/** 顶部顶栏/悬浮工具条的液态玻璃材质：半透明磨砂 + 底部高光发丝线。 */
+/**
+ * 顶部顶栏/悬浮工具条/侧栏的液态玻璃材质：半透明磨砂 + 底部高光发丝线。
+ * [dense] 为 true 时提高不透明度（用于侧栏等承载长列表文字的区域，保证可读性）。
+ */
 @Composable
-fun Modifier.liquidGlassBar(bottomHighlight: Boolean = true): Modifier {
+fun Modifier.liquidGlassBar(bottomHighlight: Boolean = true, dense: Boolean = false): Modifier {
     val scheme = MaterialTheme.colorScheme
     val isLight = liquidIsLight()
     val fill = Brush.verticalGradient(
-        listOf(
-            scheme.surface.copy(alpha = if (isLight) 0.78f else 0.68f),
-            scheme.surface.copy(alpha = if (isLight) 0.46f else 0.36f),
-        )
+        if (dense) {
+            listOf(
+                scheme.surface.copy(alpha = if (isLight) 0.92f else 0.86f),
+                scheme.surface.copy(alpha = if (isLight) 0.80f else 0.74f),
+            )
+        } else {
+            listOf(
+                scheme.surface.copy(alpha = if (isLight) 0.82f else 0.72f),
+                scheme.surface.copy(alpha = if (isLight) 0.52f else 0.42f),
+            )
+        }
     )
     val lineBrush = Brush.horizontalGradient(
         listOf(

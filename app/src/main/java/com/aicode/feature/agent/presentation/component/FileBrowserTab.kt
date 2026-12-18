@@ -253,7 +253,7 @@ internal fun FileBrowserTab(
                                 node.depth * 4 + node.displayName.sumOf { ch -> if (ch.code > 0x2E80) 2 else 1 }
                             } ?: return@with 0
                             val textW = textMeasurer.measure(widest.displayName, textStyle).size.width
-                            (FILE_TREE_ROW_OVERHEAD.toPx() + (Spacing.lg * widest.depth).toPx() + textW).toInt()
+                            (FILE_TREE_ROW_OVERHEAD.toPx() + (Spacing.md * widest.depth).toPx() + textW).toInt()
                         }
                     }
                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -662,7 +662,7 @@ private fun FileTreeRow(
             .padding(start = Spacing.sm, end = Spacing.md),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Spacer(Modifier.width(Spacing.lg * node.depth))
+        Spacer(Modifier.width(Spacing.md * node.depth))
         if (node.entry.isDirectory) {
             if (showExpanding) {
                 DrawerProgressIndicator(

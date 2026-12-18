@@ -12,7 +12,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -56,6 +58,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
@@ -183,6 +187,64 @@ internal fun RippleText(
 }
 
 /**
+ * Codex 风格的思考圆环：带主色→次色渐变、匀速旋转 + 呼吸缩放。
+ * 用于模型思考等待状态与实时思考折叠行，配合 [RippleText] 高光与 [TypingDots] 形成完整的思考动画。
+ */
+@Composable
+internal fun ThinkingOrb(
+    modifier: Modifier = Modifier,
+    size: Dp = 14.dp,
+    color: Color = MaterialTheme.colorScheme.primary,
+    secondaryColor: Color = MaterialTheme.colorScheme.secondary
+) {
+    if (!chatAnimationsEnabled()) {
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(color)
+        )
+        return
+    }
+    val transition = rememberInfiniteTransition(label = "thinking-orb")
+    val angle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(1150, easing = LinearEasing), RepeatMode.Restart),
+        label = "orb-angle"
+    )
+    val pulse by transition.animateFloat(
+        initialValue = 0.65f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(820, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "orb-pulse"
+    )
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = 2.dp.toPx().coerceAtMost(this.size.minDimension / 3f)
+        val inset = stroke / 2f
+        val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
+        drawArc(
+            brush = Brush.sweepGradient(
+                colors = listOf(
+                    color.copy(alpha = 0.10f),
+                    color.copy(alpha = 0.55f),
+                    color,
+                    secondaryColor,
+                    color.copy(alpha = 0.10f)
+                )
+            ),
+            startAngle = angle,
+            sweepAngle = 290f,
+            useCenter = false,
+            topLeft = Offset(inset, inset),
+            size = arcSize,
+            style = Stroke(width = stroke, cap = StrokeCap.Round),
+            alpha = pulse
+        )
+    }
+}
+
+/**
  * 统一的「正在忙什么」状态行：涟漪高光文案（+ 可选的三点跳动）。
  *
  * 高光只盖在文案上，三个跳动的点是独立的动画，不参与高光（两层动画叠在一起会糊）。
@@ -218,13 +280,18 @@ internal fun AgentBusyIndicator(
  */
 @Composable
 internal fun ThinkingBubble(label: String) {
-    AgentBusyIndicator(
-        label = label,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = ChatStyle.toolRowMinHeight),
-        showDots = true
-    )
+            .heightIn(min = ChatStyle.toolRowMinHeight)
+            .semantics(mergeDescendants = true) { contentDescription = label },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
+    ) {
+        ThinkingOrb(size = 15.dp)
+        RippleText(text = label, style = MaterialTheme.typography.labelMedium)
+        TypingDots(color = MaterialTheme.colorScheme.primary, dotSize = 5.dp, announce = false)
+    }
 }
 
 /** 上下文压缩期间的临时状态行，不落库。 */
@@ -762,15 +829,25 @@ internal fun ReasoningBubble(
                 .clickable { toggleExpanded(!expanded) },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            ThinkingGlyph(tint = Brand.IconGray, iconSize = 16.dp)
-            Spacer(Modifier.width(Spacing.sm))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (live) {
+                ThinkingOrb(size = 15.dp)
+                Spacer(Modifier.width(Spacing.sm))
+                RippleText(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                ThinkingGlyph(tint = Brand.IconGray, iconSize = 16.dp)
+                Spacer(Modifier.width(Spacing.sm))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Spacer(Modifier.width(Spacing.xs))
             ExpandableChevronIcon(
                 expanded = expanded,

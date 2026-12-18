@@ -726,12 +726,12 @@ fun SettingsScreen(
                 modifier = Modifier
                     .width(SettingsMenuWidth)
                     .fillMaxHeight()
-                    .background(settingsPageBackground())
+                    .background(Color.Transparent)
             ) {
                 TopAppBar(
                     title = { Text(stringResource(R.string.settings_title)) },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = settingsPageBackground(),
+                        containerColor = Color.Transparent,
                         titleContentColor = MaterialTheme.colorScheme.onBackground
                     ),
                     navigationIcon = {
@@ -911,7 +911,7 @@ fun SettingsScreen(
             val sessionDetailState = sessionManagementViewModel?.detailState?.collectAsStateWithLifecycle()?.value
             val sessionBuckets = sessionManagementViewModel?.allBuckets?.collectAsStateWithLifecycle()?.value.orEmpty()
             Scaffold(
-        containerColor = settingsPageBackground(),
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = {
@@ -941,7 +941,7 @@ fun SettingsScreen(
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = settingsPageBackground(),
+                    containerColor = Color.Transparent,
                     titleContentColor = MaterialTheme.colorScheme.onBackground
                 ),
                 navigationIcon = {

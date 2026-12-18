@@ -19,7 +19,7 @@
 
 ## 本次改动（相对 AiCode 底座）
 
-- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `2.0.0`
+- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `2.1.0`
 - 新图标（自适应图标 + 启动页沿用）
 - 中文 / 英文界面中的 "AiCode" 品牌文案替换为 "ShkmCode"
 - 提示词资产与系统文档同步品牌为 ShkmCode（内部路径 `~/.aicode` 保持不变以保证兼容）；设置中隐藏 AiCode 赞助入口；使用手册入口标注为「AiCode 文档」
@@ -41,6 +41,14 @@ export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
 ```
 
 产物：`app/build/outputs/apk/armsolo/release/app-armsolo-release.apk`
+
+## v2.1.0 优化
+
+- **供应商支持对齐 Pi**：内置 `providers.json` 新增 OpenRouter / Groq / Cerebras / Mistral / Fireworks / Together / NVIDIA NIM / Vercel AI Gateway / Baseten / Hugging Face / OpenCode Zen / SiliconFlow / Ollama 等预设；禁用 AiCode 远程列表覆盖，始终使用 APK 内置列表；未知品牌不再误显示 OpenAI 图标（回退云朵图标）
+- **按 Pi 精简设置**：供应商编辑页移除「自定义面板 DIY（余额脚本）」区块；隐藏子代理设置入口；移除 OpenAI Fast 模式开关
+- **会话与文件显示修复**：侧栏使用更不透明的 dense 玻璃背景保证文字可读；侧栏底部适配系统导航栏避免设置入口被遮挡；会话行与文件树缩进收紧，窄屏可显示更多标题
+- **思考动画（Codex 风格）**：新增渐变旋转呼吸圆环 `ThinkingOrb`，思考等待状态与实时思考折叠行使用「圆环 + 高光扫过文字 + 跳动点」动画
+- **液态玻璃再优化**：设置页背景改为透明以透出全局液态光斑；`liquidGlassBar` 支持 dense 模式；顶栏玻璃透明度微调；用户消息气泡/插件入口/输入卡/弹层/设置卡片统一液态玻璃材质
 
 ## Pi 路线（v2.0.0 新路线）
 

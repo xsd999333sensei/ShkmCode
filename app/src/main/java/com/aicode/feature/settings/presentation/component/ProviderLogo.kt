@@ -29,10 +29,15 @@ fun providerBrandKey(provider: AIProviderConfig?): String? {
     if (provider == null) return null
     val nameKey = modelBrandKey(provider.name)
     if (brandLogoRes(nameKey) != null) return nameKey
+    // 仅当名称本身明确属于对应品牌时才回退到协议类型图标，避免 Cerebras/NVIDIA 等第三方 OpenAI 兼容源误显示 OpenAI logo
+    val lower = provider.name.lowercase()
     return when (provider.type) {
-        com.aicode.feature.settings.domain.model.ProviderType.OPENAI -> "openai"
-        com.aicode.feature.settings.domain.model.ProviderType.ANTHROPIC -> "anthropic"
-        com.aicode.feature.settings.domain.model.ProviderType.GEMINI -> "google"
+        com.aicode.feature.settings.domain.model.ProviderType.OPENAI ->
+            if (lower.contains("openai") || lower.contains("chatgpt")) "openai" else null
+        com.aicode.feature.settings.domain.model.ProviderType.ANTHROPIC ->
+            if (lower.contains("anthropic") || lower.contains("claude")) "anthropic" else null
+        com.aicode.feature.settings.domain.model.ProviderType.GEMINI ->
+            if (lower.contains("google") || lower.contains("gemini")) "google" else null
     }
 }
 

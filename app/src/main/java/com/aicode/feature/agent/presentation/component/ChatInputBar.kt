@@ -593,7 +593,7 @@ internal fun ChatInputBar(
                                 model = activeProvider?.effectiveModel.orEmpty(),
                                 onChange = onReasoningEffortChange,
                                 fastMode = fastMode,
-                                showFastMode = activeProvider?.type == ProviderType.OPENAI,
+                                showFastMode = false, // Pi 路线：移除 OpenAI Fast 模式开关
                                 onFastModeChange = onFastModeChange,
                                 enabled = !isBusy
                             )

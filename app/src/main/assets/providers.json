@@ -98,5 +98,135 @@
     "badge": null,
     "websiteUrl": null,
     "tags": []
+  },
+  {
+    "id": "openrouter",
+    "name": "OpenRouter",
+    "type": "OPENAI",
+    "baseUrl": "https://openrouter.ai/api/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "groq",
+    "name": "Groq",
+    "type": "OPENAI",
+    "baseUrl": "https://api.groq.com/openai/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "cerebras",
+    "name": "Cerebras",
+    "type": "OPENAI",
+    "baseUrl": "https://api.cerebras.ai/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "mistral",
+    "name": "Mistral",
+    "type": "OPENAI",
+    "baseUrl": "https://api.mistral.ai/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "fireworks",
+    "name": "Fireworks AI",
+    "type": "OPENAI",
+    "baseUrl": "https://api.fireworks.ai/inference/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "together",
+    "name": "Together AI",
+    "type": "OPENAI",
+    "baseUrl": "https://api.together.ai/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "nvidia",
+    "name": "NVIDIA NIM",
+    "type": "OPENAI",
+    "baseUrl": "https://integrate.api.nvidia.com/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "vercel",
+    "name": "Vercel AI Gateway",
+    "type": "OPENAI",
+    "baseUrl": "https://ai-gateway.vercel.sh/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "baseten",
+    "name": "Baseten",
+    "type": "OPENAI",
+    "baseUrl": "https://inference.baseten.co/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "huggingface",
+    "name": "Hugging Face",
+    "type": "OPENAI",
+    "baseUrl": "https://router.huggingface.co/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode Zen",
+    "type": "OPENAI",
+    "baseUrl": "https://opencode.ai/inference/openai/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "siliconflow",
+    "name": "SiliconFlow",
+    "type": "OPENAI",
+    "baseUrl": "https://api.siliconflow.cn/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama（本地）",
+    "type": "OPENAI",
+    "baseUrl": "http://127.0.0.1:11434/v1",
+    "isRecommended": false,
+    "badge": null,
+    "websiteUrl": null,
+    "tags": []
   }
 ]

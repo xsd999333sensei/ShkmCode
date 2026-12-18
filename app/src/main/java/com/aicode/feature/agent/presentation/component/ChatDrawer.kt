@@ -290,10 +290,10 @@ fun ChatDrawerContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .liquidGlassBar(bottomHighlight = false)
+            .liquidGlassBar(bottomHighlight = false, dense = true)
             .windowInsetsPadding(
                 WindowInsets.systemBars.only(
-                    WindowInsetsSides.Horizontal + WindowInsetsSides.Top
+                    WindowInsetsSides.Horizontal + WindowInsetsSides.Top + WindowInsetsSides.Bottom
                 )
             )
             .padding(horizontal = Spacing.lg)
@@ -874,7 +874,7 @@ private fun SessionListContent(
                     key = { _, extSession -> "ext-${extSession.id}" },
                     contentType = { _, _ -> "session" }
                 ) { index, extSession ->
-                    Column(modifier = Modifier.padding(start = Spacing.md)) {
+                    Column(modifier = Modifier.padding(start = Spacing.xs)) {
                         if (index > 0) SettingsDivider()
                         val extState = agentStates[extSession.id]
                         val isExecuting = extSession.running ||
@@ -963,7 +963,7 @@ private fun SessionListContent(
                     key = { _, session -> session.id },
                     contentType = { _, _ -> "session" }
                 ) { index, session ->
-                    Column(modifier = Modifier.padding(start = Spacing.md)) {
+                    Column(modifier = Modifier.padding(start = Spacing.xs)) {
                         if (index > 0) SettingsDivider()
                         val state = agentStates[session.id]
                         val isExecuting = state is AgentUIState.Loading || state is AgentUIState.Streaming

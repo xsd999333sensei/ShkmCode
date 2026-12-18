@@ -190,13 +190,7 @@ internal fun SettingsMenu(
                 onClick = { onOpen(SettingsSection.Skills) }
             )
             SettingsDivider()
-            SettingsRow(
-                icon = FeatherIcons.Users,
-                iconKey = "settings.subAgents",
-                title = stringResource(SettingsSection.SubAgents.titleRes),
-                onClick = { onOpen(SettingsSection.SubAgents) }
-            )
-            SettingsDivider()
+            // Pi 路线：无内置子代理，隐藏子代理管理入口（改用 tmux 多会话 / Pi 扩展与包）。
             SettingsRow(
                 icon = FeatherIcons.Package,
                 iconKey = "settings.plugins",
