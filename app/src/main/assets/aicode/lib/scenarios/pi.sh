@@ -6,6 +6,9 @@ scenario_name_pi() { echo "Pi 编码智能体（Node.js + Pi CLI）"; }
 install_scenario_pi() {
     install_light_runtimes "node" || return $?
     echo ""
+    echo "正在安装 tmux（后台/长时会话管理，替代内置后台终端）..."
+    pkg_add tmux || echo "${C_YELLOW}tmux 安装失败，可稍后手动安装（apk add tmux / apt-get install -y tmux）。${C_RESET}"
+    echo ""
     echo "正在安装 Pi CLI（@earendil-works/pi-coding-agent）..."
     if command -v node >/dev/null 2>&1; then
         node_major=$(node -v 2>/dev/null | sed 's/^v//' | cut -d. -f1)

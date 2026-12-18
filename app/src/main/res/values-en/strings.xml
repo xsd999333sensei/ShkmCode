@@ -671,7 +671,7 @@
     <string name="about_star_prompt">Support upstream AiCode</string>
     <string name="about_star_prompt_desc">Star AiCode on GitHub</string>
     <string name="about_license">Open Source License</string>
-    <string name="about_description">AI coding workstation for Android, based on AiCode · PRoot Linux · Terminal · Git · MCP · SSH</string>
+    <string name="about_description">Pi-style Android coding workstation · container isolation, no permission prompts · Bash + tmux · MCP · Pi CLI (MCP+Codemode) · PRoot Linux</string>
     <string name="about_check_update">Check for updates</string>
     <string name="about_checking_update">Querying GitHub for the latest version…</string>
     <string name="about_up_to_date">Already up to date</string>

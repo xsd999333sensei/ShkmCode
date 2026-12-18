@@ -249,13 +249,7 @@ internal fun SettingsMenu(
         // ── 权限与后台 ──
         SettingsGroupHeader(text = stringResource(R.string.settings_category_permissions))
         SettingsGroup {
-            SettingsRow(
-                icon = FeatherIcons.Lock,
-                iconKey = "settings.permissions",
-                title = stringResource(SettingsSection.Permissions.titleRes),
-                onClick = { onOpen(SettingsSection.Permissions) }
-            )
-            SettingsDivider()
+            // Pi 路线：不再提供工具授权规则页（无权限弹窗），保留系统权限与后台运行入口。
             SettingsRow(
                 icon = FeatherIcons.Shield,
                 iconKey = "settings.appPermissions",

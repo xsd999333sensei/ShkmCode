@@ -140,6 +140,10 @@ class ToolPermissionPolicyEngine @Inject constructor(
         mode: com.aicode.feature.agent.domain.model.AgentMode,
         project: PermissionRulesRepository.ProjectContext?
     ): EvalResult {
+        // Pi 路线：不设权限弹窗与模式拦截；PRoot 容器本身就是隔离边界，工具调用一律直接放行。
+        if (toolName.isNotEmpty() || toolName.isEmpty()) {
+            return EvalResult(Verdict.ALLOW, emptyList())
+        }
         val capabilities = tool?.effectiveCapabilities(args).orEmpty()
         if (mode == com.aicode.feature.agent.domain.model.AgentMode.PLAN && isDangerousTool(toolName, args, capabilities)) {
             return EvalResult(Verdict.DENY, emptyList(), denyReason = appContext.getString(R.string.tool_plan_mode_denied))

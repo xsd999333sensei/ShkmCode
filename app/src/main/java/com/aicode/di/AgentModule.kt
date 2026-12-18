@@ -407,7 +407,8 @@ object AgentModule {
             register("generateImage", generateImageTool)
             register("Bash", executeCommandTool)
             register("Shizuku", shizukuTool)
-            register("terminal", terminalSessionTool)
+            // Pi 路线（极简内核）：不注册后台终端工具，长时/后台命令用 Bash + tmux 管理。
+            // register("terminal", terminalSessionTool)
             register("list", listFilesTool)
             register("search", searchCodeTool)
             register("loadSkill", loadSkillTool)
@@ -415,12 +416,10 @@ object AgentModule {
             register("manageMcp", manageMcpTool)
             register("websearch", webSearchTool)
             register("webfetch", webFetchTool)
-            register("planMode", planModeTool)
+            // Pi 路线：无计划模式（不注册 planMode）、无内置待办（不注册 todo，改用 TODO.md）、
+            // 无子代理（不注册 task / messageParent，改用 tmux 多 Pi 实例或扩展/包）。
             register("goalStatus", goalStatusTool)
-            register("todo", todoTool)
             register("memory", memoryTool)
-            register("task", taskTool)
-            register("messageParent", messageParentTool)
             register("browser", browserTool)
         }
     }

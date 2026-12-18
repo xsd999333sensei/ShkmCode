@@ -19,7 +19,7 @@
 
 ## 本次改动（相对 AiCode 底座）
 
-- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `1.3.0`
+- 应用名改为 **ShkmCode**，包名 `com.shkmcode.app`，版本 `2.0.0`
 - 新图标（自适应图标 + 启动页沿用）
 - 中文 / 英文界面中的 "AiCode" 品牌文案替换为 "ShkmCode"
 - 提示词资产与系统文档同步品牌为 ShkmCode（内部路径 `~/.aicode` 保持不变以保证兼容）；设置中隐藏 AiCode 赞助入口；使用手册入口标注为「AiCode 文档」
@@ -42,7 +42,20 @@ export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
 
 产物：`app/build/outputs/apk/armsolo/release/app-armsolo-release.apk`
 
-## Pi 编码智能体集成（v1.3.0 新增）
+## Pi 路线（v2.0.0 新路线）
+
+参考 [Pi（pi.dev）](https://pi.dev/) 的极简可扩展设计调整内置 Agent 与设置：
+
+- **无权限弹窗 / 无权限模式**：删除输入栏三种权限模式选择（计划 / 工作区权限 / 完整权限），权限策略引擎改为全部直接放行（PRoot 容器本身是隔离边界）；设置中隐藏「工具授权」页
+- **无子代理**：不再注册 `task` / `messageParent` 工具；需要并行/隔离时用 `Bash` + `tmux` 启动多个 Pi 实例，或安装/编写 Pi 扩展与包
+- **无计划模式**：不再注册 `planMode` 工具；计划直接写在回复或 `TODO.md`/方案文件中
+- **无内置待办**：不再注册 `todo` 工具；改用工作区 `TODO.md`
+- **无后台终端工具**：不再注册 `terminal` 后台工具；长时/后台/常驻任务用 `Bash` 内 `tmux` 管理（Pi 安装场景同时安装 tmux）
+- **保留**：文件/搜索/编辑工具、`Bash`、Shizuku、MCP（`manageMcp`）、联网搜索/抓取、浏览器、图像、技能、记忆、Goal
+- **MCP + Codemode**：通过容器内 Pi CLI 获得（`aicode` 菜单「Pi 编码智能体」或 `~/.aicode/scripts/install-pi.sh` 安装；Codemode 在 `~/.pi/agent/settings.json` 写入 `{"defaultTools":["+codemode"]}` 启用）
+- **提示词重写**：`00-identity` / `40-approach` / `60-tools-and-paths` / `70-skills-and-mcp` / `99-runtime-context` 全部对齐 Pi 路线（Bash + tmux、TODO.md、Pi CLI、无子代理/计划模式/权限弹窗）
+
+## Pi 编码智能体集成（v1.3.0）
 
 - 容器环境安装菜单新增 **Pi 编码智能体（Node.js + Pi CLI）** 场景：自动安装 Node.js 并执行 `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`，支持 [Pi](https://pi.dev/) 的 MCP + Codemode
 - 新增内置脚本 `~/.aicode/scripts/install-pi.sh` 可随时在终端手动安装/更新 Pi

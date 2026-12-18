@@ -214,7 +214,6 @@ internal fun ChatInputBar(
     val canSend = hasContent
     var showAttachmentSheet by remember { mutableStateOf(false) }
     var showFullScreenInput by remember { mutableStateOf(false) }
-    var showModeMenu by remember { mutableStateOf(false) }
     // TextField 的 String 重载在整串替换时会保留旧 selection 下标（点快捷命令补全时光标会停在中间），
     // 这里自持 TextFieldValue：外部改值时把光标移到末尾。
     var inputFieldValue by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
@@ -569,76 +568,6 @@ internal fun ChatInputBar(
                         modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val colors = MaterialTheme.colorScheme
-                        val semantic = MaterialTheme.semanticColors
-                        val (modeColor, modeTextColor) = when (currentMode) {
-                            AgentMode.PLAN -> colors.primaryContainer to colors.onPrimaryContainer
-                            AgentMode.AUTO -> semantic.warningContainer to semantic.onWarningContainer
-                            AgentMode.BUILD -> semantic.successContainer to semantic.onSuccessContainer
-                        }
-                        // 三种权限模式：计划（只读） / 工作区权限（默认） / 完整权限（设备级全量）
-                        val modeOptions = listOf(
-                            Triple(AgentMode.PLAN, stringResource(R.string.agent_mode_plan), stringResource(R.string.agent_mode_plan_desc)),
-                            Triple(AgentMode.BUILD, stringResource(R.string.agent_mode_build), stringResource(R.string.agent_mode_build_desc)),
-                            Triple(AgentMode.AUTO, stringResource(R.string.agent_mode_auto), stringResource(R.string.agent_mode_auto_desc)),
-                        )
-                        val currentModeLabel = modeOptions.first { it.first == currentMode }.second
-                        Box {
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = modeColor,
-                                modifier = Modifier.clickable { showModeMenu = true }
-                            ) {
-                                Box(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = currentModeLabel,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            color = modeTextColor
-                                        )
-                                    )
-                                }
-                            }
-                            DropdownMenu(
-                                expanded = showModeMenu,
-                                onDismissRequest = { showModeMenu = false }
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.agent_mode_switch_title),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                                )
-                                modeOptions.forEach { (mode, label, desc) ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Column {
-                                                Text(
-                                                    text = label,
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    fontWeight = if (mode == currentMode) FontWeight.Bold else FontWeight.Medium,
-                                                    color = if (mode == currentMode) colors.primary else colors.onSurface
-                                                )
-                                                Text(
-                                                    text = desc,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = colors.onSurfaceVariant
-                                                )
-                                            }
-                                        },
-                                        onClick = {
-                                            showModeMenu = false
-                                            if (mode != currentMode) onToggleMode(mode)
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(Modifier.width(Spacing.xs))
-
                         ModelIconButton(
                             provider = activeProvider,
                             providers = providers,
