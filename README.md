@@ -52,10 +52,22 @@ app/src/main/java/com/shkmcode/app/
 ```bash
 cd D:/ruker/ShkmCode
 export JAVA_HOME="/c/Program Files/Microsoft/jdk-17.0.20.101-hotspot"
+# 调试包（不混淆，约 18MB）
 ./gradlew :app:assembleDebug
+# 发布包（R8 代码/资源压缩，约 1.3MB）
+./gradlew :app:assembleRelease
 ```
 
-产物：`app/build/outputs/apk/debug/app-debug.apk`
+产物：
+- `app/build/outputs/apk/debug/app-debug.apk`（约 18MB）
+- `app/build/outputs/apk/release/app-release.apk`（约 1.3MB，已签名）
+
+### 包体与签名说明
+
+- release 开启了 `isMinifyEnabled = true` 与 `isShrinkResources = true`，并配置了 [`app/proguard-rules.pro`](app/proguard-rules.pro) 保留 `kotlinx.serialization` 与数据模型；`material-icons-extended` 的未使用图标会被 R8 剔除，`classes.dex` 从约 17MB 降到约 1.1MB。
+- `abiFilters` 只保留 `arm64-v8a` 与 `x86_64`（两个平台各一个约 10KB 的 `libandroidx.graphics.path.so`）。
+- 本地签名信息在 `keystore.properties` 与 `keystore/shkmcode-release.jks`（已加入 `.gitignore`，不入库）。若 `keystore.properties` 不存在，release 会回退用 debug 签名。
+- 如需进一步缩小包体：将 `material-icons-extended` 替换为仅需要的图标/矢量资源，或使用 ABI / 语言 split。
 
 > 注意：本机 `JAVA_HOME` 默认指向 `.rea/jdk-25.0.5.1+2`（JDK 25 EA），Kotlin 编译器解析版本号
 > `25.0.5.1` 会抛 `IllegalArgumentException`，构建 ShkmCode 时必须显式使用 JDK 17。

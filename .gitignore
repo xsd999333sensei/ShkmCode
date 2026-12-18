@@ -8,3 +8,6 @@ local.properties
 *.apk
 *.aab
 !app/release/
+keystore.properties
+keystore/
+*.jks
