@@ -17,3 +17,9 @@
 - AndroidHarness（MIT）、antiGem（GPL-3.0）、DSHA（MIT）、RikkaHub、Operit2、Taplet、AndroidLiquidGlass、Dhizuku、No-Root-Android-Flash-TooL、MeowCode、opencode、deepseek-harness、rea、dsh-Go
 
 本项目整体遵循 GPL-3.0，详见根目录 `LICENSE` 与 `NOTICE`。
+
+## PiKit（设计参考）
+
+- 来源：https://github.com/nekooy/PiKit
+- 许可证：GPL-3.0
+- 说明：参考其 Pi 内核设计、供应商/模型发现、思考档位与简洁界面；未复制源码或运行时镜像

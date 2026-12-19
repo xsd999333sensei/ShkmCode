@@ -18,7 +18,7 @@
 
 **ShkmCode** 是一个面向 Android 手机的 AI 编程工作站。它基于开源项目 [AiCode](https://github.com/jieapi/aicode) 的完整代码库作为底座，按照 [Pi（pi.dev）](https://pi.dev/) 的极简可扩展哲学重新调整：**Pi 是发动机 Agent，ShkmCode 是移动端宿主外壳**，容器、终端、编辑器、文件与 Git 管理、MCP、逆向工具、液态玻璃 UI 全部整合在一个 APK 中。
 
-APK：`ShkmCode-v2.2.0-release.apk`（约 17MB，arm64-v8a）
+APK：`ShkmCode-v2.3.0-release.apk`（约 17MB，arm64-v8a）
 
 ## 功能特性
 
@@ -44,13 +44,13 @@ APK：`ShkmCode-v2.2.0-release.apk`（约 17MB，arm64-v8a）
 - **其他**：内置浏览器与 Agent 浏览器自动化、联网搜索/抓取、图像生成、技能、记忆、持久化会话与检查点、备份还原、MCP、插件系统、Token 统计
 
 ### UI
-- **液态玻璃（Liquid Glass）**：流动渐变光斑背景、玻璃顶栏/输入卡/弹层/侧栏/用户气泡/设置卡片/悬浮底栏
+- **液态玻璃（Liquid Glass）+ 星空流星**：流动渐变光斑、120 颗闪烁星星、银河斜带、错峰流星（拖尾+光点）背景，玻璃顶栏/输入卡/弹层/侧栏/用户气泡/设置卡片/悬浮底栏
 - **宽屏双栏**：平板/横屏默认左侧对话 + 右侧文件树（可拖动分隔条）；窄屏使用侧栏抽屉
 - Material 3 · 深色/浅色主题 · 多套配色与自定义背景
 
 ## 安装与首次使用
 
-1. 下载并安装 `ShkmCode-v2.2.0-release.apk`（Android 8.0+，arm64-v8a）。
+1. 下载并安装 `ShkmCode-v2.3.0-release.apk`（Android 8.0+，arm64-v8a）。
 2. 打开应用，同意协议后进入「设置 → 供应商与模型」：
    - 选择或新增供应商，填写 API Key / Base URL / 模型（支持「拉取模型」自动发现）。
 3. 首次进入「终端」会弹出容器初始化菜单：
@@ -131,10 +131,12 @@ website/                           官网演示
 - [Pi（pi.dev）](https://pi.dev/)：极简 Agent 设计哲学与容器内 CLI（MIT）
 - [REA](https://github.com/morluto/rea)：逆向工程 CLI / MCP 工具
 - [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass)：液态玻璃视觉参考
+- [PiKit](https://github.com/nekooy/PiKit)：Pi 路线 Android 设计参考（GPL-3.0，仅借鉴设计，未复制源码/运行时镜像）
 - 其他参考：AndroidHarness、antiGem、DSHA、RikkaHub、Operit2、Taplet、Dhizuku、No-Root-Android-Flash-TooL、MeowCode、opencode、deepseek-harness、dsh-Go
 
 ## 更新记录
 
+- **v2.3.0**：参考 PiKit 进一步优化移动端体验；液态玻璃背景升级为**星空 + 流星雨**（120 颗闪烁星星、亮星十字星芒、银河斜带、5 颗错峰流星拖尾/光点，帧时钟绘制不触发重组，浅色/深色自适应）；新增 `docs/PIKIT_REFERENCE.md` 记录可借鉴方向（Pi RPC、Work/Chat 双模式、模型目录/思考档位同步）
 - **v2.2.0**：宽屏左对话右文件布局；REA 全局场景与文档；内核/C++ 编译场景；Root 工具；精简供应商并新增 OpenCode Go / NVIDIA NIM；隐藏默认模型；去除防误触入口；Codex 流星思考动画（速度随思考档位）
 - **v2.1.0**：供应商对齐 Pi 大品牌；精简供应商 DIY 面板/子代理设置/Fast 模式；会话与文件显示修复；思考圆环动画；液态玻璃优化（透明设置背景、dense 侧栏）
 - **v2.0.0**：切换 Pi 路线（无权限弹窗/无子代理/无计划模式/无内置待办/无后台终端工具，Bash + tmux、TODO.md、MCP + Codemode 文档）

@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -23,10 +27,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 
 /**
  * 液态玻璃（Liquid Glass）UI 基础组件：参考 AndroidLiquidGlass / iOS 26 的玻璃材质语言，
@@ -37,9 +44,70 @@ import kotlin.math.sin
 @Composable
 internal fun liquidIsLight(): Boolean = MaterialTheme.colorScheme.background.luminance() > 0.5f
 
+/** 背景星空中的一颗星（归一化坐标 + 闪烁参数）。 */
+private data class StarSpec(
+    val x: Float,
+    val y: Float,
+    val radiusDp: Float,
+    val phase: Float,
+    val twinkleSpeed: Float,
+    val baseAlpha: Float,
+    val bright: Boolean,
+)
+
+/** 背景中的一颗流星（周期、延迟、起点与方向）。 */
+private data class MeteorSpec(
+    val periodSec: Float,
+    val offsetSec: Float,
+    val startX: Float,
+    val startY: Float,
+    val angleDeg: Float,
+    val tailRatio: Float,
+    val durationSec: Float,
+)
+
+private const val STAR_COUNT = 120
+private const val METEOR_COUNT = 5
+
+/** 固定种子生成归一化星空（避免每次重组位置跳动）。 */
+private fun generateStars(): List<StarSpec> {
+    val rnd = Random(0x5A41C0DE)
+    return List(STAR_COUNT) {
+        val bright = rnd.nextFloat() < 0.16f
+        StarSpec(
+            x = rnd.nextFloat(),
+            y = rnd.nextFloat(),
+            radiusDp = if (bright) 1.3f + rnd.nextFloat() * 0.9f else 0.5f + rnd.nextFloat() * 0.8f,
+            phase = rnd.nextFloat() * 6.2831853f,
+            twinkleSpeed = 0.6f + rnd.nextFloat() * 2.2f,
+            baseAlpha = if (bright) 0.75f + rnd.nextFloat() * 0.25f else 0.28f + rnd.nextFloat() * 0.5f,
+            bright = bright,
+        )
+    }
+}
+
+/** 固定种子生成流星雨轨迹（周期错开，形成持续但稀疏的流星）。 */
+private fun generateMeteors(): List<MeteorSpec> {
+    val rnd = Random(0x70696B69)
+    return List(METEOR_COUNT) {
+        MeteorSpec(
+            periodSec = 5.5f + it * 1.9f + rnd.nextFloat() * 2.2f,
+            offsetSec = it * 1.7f + rnd.nextFloat() * 2.4f,
+            startX = -0.12f + rnd.nextFloat() * 0.95f,
+            startY = -0.18f + rnd.nextFloat() * 0.55f,
+            angleDeg = 22f + rnd.nextFloat() * 34f,
+            tailRatio = 0.09f + rnd.nextFloat() * 0.06f,
+            durationSec = 0.9f + rnd.nextFloat() * 0.6f,
+        )
+    }
+}
+
 /**
- * 全局液态渐变背景：在页面底色上叠加缓慢流动的柔和光斑。
- * 页面/Scaffold 设为透明时透出，玻璃卡片后面的光斑会被半透明材质“折射”出层次。
+ * 全局液态渐变 + 星空流星背景：
+ * - 柔和流动的主题色光斑（液态玻璃的折射底色）
+ * - 确定性星空（闪烁、亮星十字星芒）
+ * - 5 颗错峰划过的流星（渐变拖尾 + 发光头部）
+ * 用帧时钟在绘制阶段更新，不触发重组；浅色主题自动降低星点对比度保持可读性。
  */
 @Composable
 fun LiquidBackdrop(modifier: Modifier = Modifier) {
@@ -48,45 +116,148 @@ fun LiquidBackdrop(modifier: Modifier = Modifier) {
     val primary = scheme.primary
     val secondary = scheme.secondary
     val tertiary = scheme.tertiary
-    val transition = rememberInfiniteTransition(label = "liquid-backdrop")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 18_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "liquid-phase",
-    )
+    val stars = remember { generateStars() }
+    val meteors = remember { generateMeteors() }
+    val timeSec = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        var startNs = 0L
+        while (true) {
+            withFrameNanos { now ->
+                if (startNs == 0L) startNs = now
+                timeSec.floatValue = (now - startNs) / 1_000_000_000f
+            }
+        }
+    }
     Canvas(modifier = modifier.fillMaxSize()) {
+        val t = timeSec.floatValue
         val w = size.width
         val h = size.height
+        val phase = ((sin(t * 0.055f) + 1f) * 0.5f).coerceIn(0f, 1f)
         val drift = sin(phase * Math.PI.toFloat())
         val alphaBoost = if (isLight) 1f else 0.85f
-        // 左上主光斑
+
+        // ── 1. 液态主题光斑 ──
         drawLiquidBlob(
             center = Offset(w * (0.12f + 0.10f * drift), h * (0.10f + 0.06f * phase)),
             radius = w * 0.62f,
             color = primary.copy(alpha = 0.20f * alphaBoost),
         )
-        // 右上副光斑
         drawLiquidBlob(
             center = Offset(w * (0.92f - 0.10f * drift), h * (0.30f + 0.10f * phase)),
             radius = w * 0.58f,
             color = secondary.copy(alpha = 0.16f * alphaBoost),
         )
-        // 底部暖色光斑
         drawLiquidBlob(
             center = Offset(w * (0.48f + 0.16f * drift), h * (0.94f - 0.08f * phase)),
             radius = w * 0.72f,
             color = tertiary.copy(alpha = 0.14f * alphaBoost),
         )
-        // 顶部高光
         drawLiquidBlob(
             center = Offset(w * 0.55f, h * 0.02f),
             radius = w * 0.50f,
             color = Color.White.copy(alpha = if (isLight) 0.35f else 0.06f),
         )
+
+        // ── 2. 银河/星云斜带 ──
+        drawRect(
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.Transparent,
+                    (if (isLight) primary else secondary).copy(alpha = if (isLight) 0.045f else 0.075f),
+                    (if (isLight) secondary else primary).copy(alpha = if (isLight) 0.035f else 0.055f),
+                    Color.Transparent,
+                ),
+                start = Offset(0f, 0f),
+                end = Offset(w, h),
+            )
+        )
+
+        // ── 3. 闪烁星空 ──
+        val starBaseColor = if (isLight) Color(0xFF2B4C8C) else Color.White
+        val starAccentColor = if (isLight) primary else secondary
+        for (star in stars) {
+            val twinkle = 0.55f + 0.45f * sin(t * star.twinkleSpeed + star.phase)
+            val alpha = (star.baseAlpha * twinkle * (if (isLight) 0.42f else 0.95f)).coerceIn(0f, 1f)
+            if (alpha <= 0.01f) continue
+            val center = Offset(star.x * w, star.y * h)
+            val radius = star.radiusDp.dp.toPx()
+            val color = if (star.bright) starAccentColor else starBaseColor
+            drawCircle(color = color.copy(alpha = alpha), radius = radius, center = center)
+            if (star.bright && !isLight) {
+                // 亮星十字星芒
+                val arm = radius * 2.8f
+                drawLine(
+                    color = color.copy(alpha = alpha * 0.55f),
+                    start = Offset(center.x - arm, center.y),
+                    end = Offset(center.x + arm, center.y),
+                    strokeWidth = radius * 0.5f,
+                    cap = StrokeCap.Round,
+                )
+                drawLine(
+                    color = color.copy(alpha = alpha * 0.55f),
+                    start = Offset(center.x, center.y - arm),
+                    end = Offset(center.x, center.y + arm),
+                    strokeWidth = radius * 0.5f,
+                    cap = StrokeCap.Round,
+                )
+                drawCircle(color = Color.White.copy(alpha = alpha * 0.35f), radius = radius * 1.8f, center = center)
+            }
+        }
+
+        // ── 4. 流星雨（拖尾 + 发光头部） ──
+        val meteorTailColor = primary
+        val meteorHeadColor = if (isLight) primary else Color.White
+        for (meteor in meteors) {
+            val raw = (t + meteor.offsetSec) / meteor.periodSec
+            val cyclePos = raw - kotlin.math.floor(raw)
+            val activeFraction = meteor.durationSec / meteor.periodSec
+            if (cyclePos > activeFraction) continue
+            val u = (cyclePos / activeFraction).coerceIn(0f, 1f)
+            val fade = sin(u * Math.PI.toFloat()).coerceIn(0f, 1f)
+            if (fade <= 0.02f) continue
+            val angle = Math.toRadians(meteor.angleDeg.toDouble())
+            val dirX = cos(angle).toFloat()
+            val dirY = sin(angle).toFloat()
+            val travel = (w + h) * 0.85f
+            val start = Offset(meteor.startX * w, meteor.startY * h)
+            val head = Offset(start.x + dirX * travel * u, start.y + dirY * travel * u)
+            val tailLen = w * meteor.tailRatio
+            val tail = Offset(head.x - dirX * tailLen, head.y - dirY * tailLen)
+            val tailAlpha = (if (isLight) 0.52f else 0.80f) * fade
+            val tailBrush = Brush.linearGradient(
+                colors = listOf(
+                    Color.Transparent,
+                    meteorTailColor.copy(alpha = tailAlpha * 0.35f),
+                    meteorTailColor.copy(alpha = tailAlpha * 0.85f),
+                    meteorHeadColor.copy(alpha = tailAlpha),
+                ),
+                start = tail,
+                end = head,
+            )
+            drawLine(
+                brush = tailBrush,
+                start = tail,
+                end = head,
+                strokeWidth = if (isLight) 1.8.dp.toPx() else 2.4.dp.toPx(),
+                cap = StrokeCap.Round,
+            )
+            // 头部光晕与亮核
+            drawCircle(
+                color = meteorTailColor.copy(alpha = tailAlpha * 0.30f),
+                radius = 7.dp.toPx(),
+                center = head,
+            )
+            drawCircle(
+                color = meteorHeadColor.copy(alpha = tailAlpha * 0.85f),
+                radius = 2.4.dp.toPx(),
+                center = head,
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = tailAlpha * 0.95f),
+                radius = 1.2.dp.toPx(),
+                center = head,
+            )
+        }
     }
 }
 
