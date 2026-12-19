@@ -42,3 +42,8 @@
 *.ttf    binary
 *.otf    binary
 *.ttc    binary
+
+# 容器脚本与资产始终以 LF 存储/检出（Windows 上 CRLF 会破坏 sh 语法）
+app/src/main/assets/aicode/** text eol=lf
+**/bin/aicode text eol=lf
+**/git-credential-aicode text eol=lf

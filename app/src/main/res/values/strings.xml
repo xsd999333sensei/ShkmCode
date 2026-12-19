@@ -2082,10 +2082,10 @@
     <string name="terminal_no_open_tabs">没有打开的终端标签</string>
     <string name="terminal_close_tab">关闭标签</string>
     <string name="terminal_cleaning_old_container">正在清理旧容器数据…\n已清理 %1$s 项</string>
-    <string name="terminal_extracting_env">正在解压环境…\n已处理 %1$s 个文件</string>
-    <string name="terminal_installing_packages">正在安装 python3 / git / pip / node / npm…\n%1$s</string>
+    <string name="terminal_extracting_env">正在解压容器镜像（Alpine Linux）…\n已处理 %1$s 个文件，首次进入请稍候</string>
+    <string name="terminal_installing_packages">正在安装基础软件包（python3 / git / pip / node / npm…）\n%1$s</string>
     <string name="terminal_preparing_env_failed">正在准备容器环境…\n%1$s</string>
-    <string name="terminal_preparing_env_first_run">正在准备容器环境…\n首次运行会解压容器，请稍候</string>
+    <string name="terminal_preparing_env_first_run">正在准备容器环境…\n解压完成后终端会自动弹出「基础软件安装」菜单</string>
 
     <!-- Terminal Settings & Themes -->
     <string name="terminal_settings_title">终端设置</string>

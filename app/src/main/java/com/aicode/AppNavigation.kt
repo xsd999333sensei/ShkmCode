@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
@@ -1263,6 +1264,8 @@ fun AppNavigation(
                     drawerShape = RectangleShape,
                     drawerContainerColor = Color.Transparent,
                     drawerTonalElevation = 0.dp,
+                    // 侧栏内容 ChatDrawerContent 自行处理状态栏/导航栏/IME insets；此处清零避免顶部双重内边距
+                    windowInsets = WindowInsets(0, 0, 0, 0),
                     modifier = Modifier.width(drawerWidth())
                 ) {
                     drawerBody(

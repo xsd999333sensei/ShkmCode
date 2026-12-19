@@ -174,7 +174,10 @@ class ContainerInstaller @Inject constructor(
             runCatching {
                 dest.parentFile?.mkdirs()
                 context.assets.open("aicode/provision.sh").use { input ->
-                    dest.outputStream().use { output -> input.copyTo(output) }
+                    // 兜底把 CRLF/CR 规整为 LF：Windows 检出/编辑产生的 \r 会让容器内 sh 报
+                    // "syntax error: unexpected word (expecting do)" 或 ": not found"。
+                    val normalized = input.readBytes().normalizeShellLineEndings()
+                    dest.outputStream().use { output -> output.write(normalized) }
                 }
                 if (!dest.setExecutable(true, false)) {
                     FileLogger.w(TAG, "setExecutable 返回 false: ${dest.absolutePath}")
@@ -202,6 +205,24 @@ class ContainerInstaller @Inject constructor(
         }
 
         /** 递归复制 assets 下某目录到 [destDir]（每次覆盖，支持子目录如 lib/scenarios/）；[executable] 时对每个文件赋可执行位。 */
+        /** 将脚本字节中的 CRLF/CR 统一成 LF，避免 Windows 行尾破坏容器内 sh 语法。 */
+        private fun ByteArray.normalizeShellLineEndings(): ByteArray {
+            if (none { it == 13.toByte() }) return this
+            val out = java.io.ByteArrayOutputStream(size)
+            var i = 0
+            while (i < size) {
+                val b = this[i]
+                if (b == 13.toByte()) {
+                    out.write(10)
+                    if (i + 1 < size && this[i + 1] == 10.toByte()) i++
+                } else {
+                    out.write(b.toInt())
+                }
+                i++
+            }
+            return out.toByteArray()
+        }
+
         private fun extractDirOverwrite(context: Context, assetDir: String, destDir: File, executable: Boolean) {
             val entries = context.assets.list(assetDir) ?: return
             destDir.mkdirs()
@@ -210,7 +231,11 @@ class ContainerInstaller @Inject constructor(
                 val dest = File(destDir, entry)
                 try {
                     context.assets.open(assetPath).use { input ->
-                        dest.outputStream().use { output -> input.copyTo(output) }
+                        val bytes = input.readBytes()
+                        val isScript = entry.endsWith(".sh") || !entry.contains('.')
+                        dest.outputStream().use { output ->
+                            output.write(if (isScript) bytes.normalizeShellLineEndings() else bytes)
+                        }
                     }
                     if (executable && !dest.setExecutable(true, false)) {
                         FileLogger.w(TAG, "setExecutable 返回 false: ${dest.absolutePath}")
