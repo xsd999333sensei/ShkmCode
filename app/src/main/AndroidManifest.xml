@@ -83,6 +83,21 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- 手机操控无障碍服务（phone 工具）：需用户在系统设置中手动开启，使用前应用内展示免责声明 -->
+        <service
+            android:name=".feature.agent.domain.phone.PhoneAccessibilityService"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/phone_control_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/phone_accessibility_service" />
+        </service>
+
         <service
             android:name=".feature.plugin.overlay.PluginOverlayService"
             android:enabled="true"

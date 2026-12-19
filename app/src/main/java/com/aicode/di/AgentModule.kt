@@ -39,6 +39,7 @@ import com.aicode.feature.agent.domain.tool.container.ExecuteCommandTool
 import com.aicode.feature.agent.domain.tool.container.TerminalSessionTool
 import com.aicode.feature.agent.domain.tool.explorer.ListFilesTool
 import com.aicode.feature.agent.domain.tool.explorer.SearchCodeTool
+import com.aicode.feature.agent.domain.tool.phone.PhoneControlTool
 import com.aicode.feature.agent.domain.tool.root.RootTool
 import com.aicode.feature.agent.domain.tool.shizuku.ShizukuTool
 import com.aicode.feature.agent.domain.tool.skill.LoadSkillTool
@@ -384,6 +385,7 @@ object AgentModule {
         executeCommandTool: ExecuteCommandTool,
         shizukuTool: ShizukuTool,
         rootTool: RootTool,
+        phoneControlTool: PhoneControlTool,
         terminalSessionTool: TerminalSessionTool,
         listFilesTool: ListFilesTool,
         searchCodeTool: SearchCodeTool,
@@ -410,6 +412,7 @@ object AgentModule {
             register("Bash", executeCommandTool)
             register("Shizuku", shizukuTool)
             register("Root", rootTool)
+            register("phone", phoneControlTool)
             // Pi 路线（极简内核）：不注册后台终端工具，长时/后台命令用 Bash + tmux 管理。
             // register("terminal", terminalSessionTool)
             register("list", listFilesTool)

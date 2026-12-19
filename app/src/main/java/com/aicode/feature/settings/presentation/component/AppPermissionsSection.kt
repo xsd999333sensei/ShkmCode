@@ -36,6 +36,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.aicode.R
 import com.aicode.core.theme.Spacing
+import com.aicode.feature.agent.domain.phone.PhoneAccessibilityService
 import com.aicode.feature.agent.domain.shizuku.ShizukuState
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.Activity
@@ -46,6 +47,7 @@ import compose.icons.feathericons.Monitor
 import compose.icons.feathericons.Power
 import compose.icons.feathericons.RefreshCw
 import compose.icons.feathericons.Shield
+import compose.icons.feathericons.Smartphone
 import compose.icons.feathericons.Sun
 import compose.icons.feathericons.Terminal
 import compose.icons.feathericons.Zap
@@ -71,8 +73,10 @@ internal fun AppPermissionsSection(
     var storageGranted by remember { mutableStateOf(checkStorageGranted(context)) }
     var batteryExempt by remember { mutableStateOf(isIgnoringBatteryOptimizations(context)) }
     var overlayAllowed by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    var phoneControlEnabled by remember { mutableStateOf(PhoneAccessibilityService.isRunning()) }
 
     var showStorageDeniedDialog by remember { mutableStateOf(false) }
+    var showPhoneControlDisclaimer by remember { mutableStateOf(false) }
 
     // 从系统权限设置页返回时刷新状态。
     LifecycleResumeEffect(Unit) {
@@ -80,6 +84,7 @@ internal fun AppPermissionsSection(
         storageGranted = checkStorageGranted(context)
         batteryExempt = isIgnoringBatteryOptimizations(context)
         overlayAllowed = Settings.canDrawOverlays(context)
+        phoneControlEnabled = PhoneAccessibilityService.isRunning()
         onRefreshShizuku()
         onPauseOrDispose { }
     }
@@ -194,6 +199,20 @@ internal fun AppPermissionsSection(
             )
             SettingsDivider()
             SettingsRow(
+                icon = FeatherIcons.Smartphone,
+                title = stringResource(R.string.settings_permission_phone_control),
+                subtitle = stringResource(R.string.settings_permission_phone_control_desc),
+                onClick = {
+                    if (phoneControlEnabled) {
+                        runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                    } else {
+                        showPhoneControlDisclaimer = true
+                    }
+                },
+                trailing = { PermissionStatusText(allowed = phoneControlEnabled) }
+            )
+            SettingsDivider()
+            SettingsRow(
                 icon = FeatherIcons.Power,
                 title = stringResource(R.string.settings_autostart_title),
                 subtitle = stringResource(R.string.settings_autostart_subtitle),
@@ -227,6 +246,25 @@ internal fun AppPermissionsSection(
             message = stringResource(R.string.settings_permission_storage_denied_desc),
             onGoToSettings = { OemAutoStartGuide.openAppDetails(context) },
             onDismiss = { showStorageDeniedDialog = false }
+        )
+    }
+
+    if (showPhoneControlDisclaimer) {
+        AlertDialog(
+            onDismissRequest = { showPhoneControlDisclaimer = false },
+            title = { Text(stringResource(R.string.phone_control_disclaimer_title)) },
+            text = { Text(stringResource(R.string.phone_control_disclaimer_message), style = MaterialTheme.typography.bodySmall) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showPhoneControlDisclaimer = false
+                    runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                }) { Text(stringResource(R.string.phone_control_disclaimer_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPhoneControlDisclaimer = false }) {
+                    Text(stringResource(R.string.phone_control_disclaimer_cancel))
+                }
+            }
         )
     }
 }

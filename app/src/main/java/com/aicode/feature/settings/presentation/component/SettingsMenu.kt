@@ -188,14 +188,7 @@ internal fun SettingsMenu(
                 icon = FeatherIcons.Package,
                 iconKey = "settings.plugins",
                 title = stringResource(SettingsSection.Plugins.titleRes),
-                onClick = { onOpen(SettingsSection.Plugins) },
-                trailing = {
-                    McpPill(
-                        text = stringResource(R.string.common_beta),
-                        textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        backgroundColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f)
-                    )
-                }
+                onClick = { onOpen(SettingsSection.Plugins) }
             )
             SettingsDivider()
             SettingsRow(

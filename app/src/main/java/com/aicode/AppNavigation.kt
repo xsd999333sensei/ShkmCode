@@ -292,6 +292,8 @@ fun AppNavigation(
     val browseState by agentViewModel.browseState.collectAsStateWithLifecycle()
     val browseClipboard by agentViewModel.browseClipboard.collectAsStateWithLifecycle()
     val pasteConflict by agentViewModel.pasteConflict.collectAsStateWithLifecycle()
+    // 切换项目/工作区时刷新侧栏文件树，保证项目名与文件列表同步更新
+    LaunchedEffect(currentWorkspace?.ref) { agentViewModel.refreshBrowse() }
     val filesPaneListState = rememberLazyListState()
     val filesPaneHScroll = rememberScrollState()
     val chatSearchQuery by agentViewModel.chatSearchQuery.collectAsStateWithLifecycle()
@@ -634,7 +636,7 @@ fun AppNavigation(
     val filesPane: @Composable (Modifier) -> Unit = { paneModifier ->
         Box(modifier = paneModifier) {
             FileBrowserTab(
-                workspaceName = currentWorkspace?.let { sidebarPreferences.alias(it.ref) ?: it.name }.orEmpty(),
+                workspaceName = currentWorkspace?.let { ws -> currentWorkspaceDisplayName(ws, sidebarPreferences) }.orEmpty(),
                 state = browseState,
                 listState = filesPaneListState,
                 hScroll = filesPaneHScroll,
@@ -722,7 +724,7 @@ fun AppNavigation(
             fileOpPaths = fileOpPaths,
             clipboard = browseClipboard,
             pasteConflict = pasteConflict,
-            workspaceName = currentWorkspace?.let { sidebarPreferences.alias(it.ref) ?: it.name }.orEmpty(),
+            workspaceName = currentWorkspace?.let { ws -> currentWorkspaceDisplayName(ws, sidebarPreferences) }.orEmpty(),
             onToggleExpand = { agentViewModel.toggleExpand(it) },
             onOpenFile = openTreeEntry,
             onRefreshBrowse = { agentViewModel.refreshBrowse() },
@@ -1554,6 +1556,19 @@ internal fun asChatFilePath(uri: String): String? {
 }
 
 /** 拆出可选的 `:行号` 后缀；无则行号为 0。 */
+/** 当前工作区的展示名：侧栏别名 → 工作区名 → 路径末级目录名，随切换工作区实时更新。 */
+private fun currentWorkspaceDisplayName(
+    workspace: com.aicode.feature.workspace.domain.model.Workspace,
+    prefs: com.aicode.feature.workspace.domain.model.WorkspaceSidebarPreferences,
+): String {
+    val alias = prefs.alias(workspace.ref)?.trim().orEmpty()
+    if (alias.isNotEmpty()) return alias
+    val name = workspace.name.trim()
+    if (name.isNotEmpty() && name != "工作区" && name != "Workspace") return name
+    val base = workspace.path.trimEnd('/').substringAfterLast('/').trim()
+    return base.ifEmpty { name.ifEmpty { "工作区" } }
+}
+
 internal fun splitPathAndLine(path: String): Pair<String, Int> {
     val cleaned = path.substringBefore('#').trim()
     val m = TRAILING_LINE.find(cleaned) ?: return cleaned to 0

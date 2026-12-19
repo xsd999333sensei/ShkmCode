@@ -18,7 +18,7 @@
 
 **ShkmCode** 是一个面向 Android 手机的 AI 编程工作站。它基于开源项目 [AiCode](https://github.com/jieapi/aicode) 的完整代码库作为底座，按照 [Pi（pi.dev）](https://pi.dev/) 的极简可扩展哲学重新调整：**Pi 是发动机 Agent，ShkmCode 是移动端宿主外壳**，容器、终端、编辑器、文件与 Git 管理、MCP、逆向工具、液态玻璃 UI 全部整合在一个 APK 中。
 
-APK：`ShkmCode-v2.4.2-release.apk`（约 17MB，arm64-v8a，Android 13–17）
+APK：`ShkmCode-v2.5.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## 功能特性
 
@@ -40,6 +40,7 @@ APK：`ShkmCode-v2.4.2-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 - **Git**：提交时间线、分支/差异、凭据管理、GitHub 快速登录、克隆/储藏/推送
 - **远程 SSH / SFTP 工作区**：sshj 终端、文件访问、端口转发、SFTP/FTP 同步
 - **逆向工具 REA**：全局安装 `rea-agents`，支持 APK/JS/ELF/PE 分析与 MCP 接入 Pi
+- **手机操控（无障碍服务，参考 DSH Go）**：`phone` 工具查看控件树、点击文字/坐标、输入文本、滑动、系统导航、启动应用；使用前必须在应用内确认免责声明，所有后果由使用者自行承担
 - **宿主设备工具**：`Shizuku` 工具（adb 权限），以及 **`Root` 工具**（su 完整设备权限：读写 `/data`、`/system`、`/sdcard` 等，修改系统设置/环境、管理应用数据与账号；未 root 自动提示改用 Shizuku）
 - **其他**：内置浏览器与 Agent 浏览器自动化、联网搜索/抓取、图像生成、技能、记忆、持久化会话与检查点、备份还原、MCP、插件系统、Token 统计
 
@@ -50,7 +51,7 @@ APK：`ShkmCode-v2.4.2-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## 安装与首次使用
 
-1. 下载并安装 `ShkmCode-v2.4.2-release.apk`（Android 13–17，arm64-v8a）。
+1. 下载并安装 `ShkmCode-v2.5.0-release.apk`（Android 13–17，arm64-v8a）。
 2. 打开应用，同意协议后进入「设置 → 供应商与模型」：
    - 选择或新增供应商，填写 API Key / Base URL / 模型（支持「拉取模型」自动发现）。
 3. 首次进入「终端」会弹出容器初始化菜单：
@@ -136,6 +137,7 @@ website/                           官网演示
 
 ## 更新记录
 
+- **v2.5.0**：侧栏文件页标题/标签随当前项目名实时更新并切换项目自动刷新文件树；Git 页修复未就绪时永久卡加载（无法打开）问题，点初始化/克隆自动准备容器并确保 git 已安装；移除「扩展与插件」Beta 标记；新增**手机操控**（参考 DSH Go）：无障碍服务 + `phone` 工具（dump/tap_text/tap_desc/tap_id/tap_xy/swipe/input_text/back/home/recents/open_app/list_apps），设置→应用权限内展示免责声明（使用后果自负）
 - **v2.4.2**：全新应用图标（深空渐变 + 星点流星背景 + 玻璃终端窗口 + 渐变 `>_` 提示符与星芒，支持圆形/主题图标 monochrome），移除旧 AiCode 遗留 webp 图标
 - **v2.4.1**：修复容器脚本 `provision.sh` / `env-common.sh` / `pi.sh` 因 Windows CRLF 行尾导致终端报 `syntax error: unexpected word (expecting do)` / `: not found`，初始化菜单与基础包安装恢复；提取脚本时强制把 CRLF 规整为 LF（运行时兜底）；终端启动前对 `provision.sh` 做 `sh -n` 语法校验；侧栏抽屉清除 ModalDrawerSheet 重复状态栏内边距修复顶部显示问题；终端容器镜像解压/基础安装提示文案优化
 - **v2.4.0**：支持 **Android 13（API 33）– Android 17（API 37）**（targetSdk 36，manifest `maxSdkVersion=37` 排除未发布的 Android 18）；Android 11+ 存储改用 `MANAGE_EXTERNAL_STORAGE` 引导授权；扇出侧栏宽度自适应窗口并收紧内边距修复显示不全；终端底部按键栏适配导航栏/IME 并新增 HOME/END/PGUP/PGDN/PASTE 与更大触控区；Git 页自动初始化容器并缺 git 时自动安装，返回页面自动刷新，修复无法初始化；插件 UI 去除子代理能力展示并对齐「扩展与插件」命名；星空流星背景按设备低内存/屏幕面积自适应数量与帧率并循环播放

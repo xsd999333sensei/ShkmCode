@@ -305,7 +305,8 @@ fun ChatDrawerContent(
             selected = selectedTab,
             labels = listOf(
                 stringResource(R.string.subagent_tab_sessions),
-                stringResource(R.string.drawer_tab_files)
+                if (workspaceName.isBlank()) stringResource(R.string.drawer_tab_files)
+                else "${stringResource(R.string.drawer_tab_files)} · $workspaceName"
             ),
             onSelect = { selectedTab = it },
             selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer

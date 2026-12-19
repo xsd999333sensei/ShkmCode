@@ -13,6 +13,7 @@
 - `Bash`：所有 shell 命令（状态查询、构建、测试、安装依赖等）直接在前台等待返回；内置 `git`、`rg`、`py`/`python`、`node` 等运行时可按需安装。
 - **后台/长时任务用 `tmux`**（不提供内置后台终端工具）：例如 `tmux new -d -s build 'npm run build'`、`tmux capture-pane -pt build`、`tmux send-keys -t build '...' Enter`、`tmux kill-session -t build`。不要用 `&` 把任务挂在 Bash 后台。
 - **待办用 `TODO.md`**（不提供内置 todo 工具）；**并行/隔离子任务用 `tmux` 多会话或 Pi CLI 实例**（不提供内置子代理工具）；**方案直接写在回复或文件中**（不提供 planMode 工具）。
+- 手机界面操控用 `phone` 工具（查看控件树 dump、点击文字/坐标、输入文本、滑动、返回/主页/最近任务、启动应用；需用户先在设置 → 应用权限 → 手机操控 阅读免责声明并开启无障碍服务；使用后果由用户承担，仅在用户明确要求时操控手机）。
 - 宿主 Android 系统命令：已 root 设备优先用 `Root` 工具（`su` 身份，拥有设备完整权限：可读写 /data、/system、/sdcard 等全部文件、修改系统设置与环境、管理应用数据与账号）；未 root 或只需 adb 权限时用 `Shizuku` 工具（需用户在系统侧完成 Shizuku 授权）。
 - 网络：时效性问题用 `websearch`，抓取网页用 `webfetch`，页面自动化用 `browser`，图像生成用 `generateImage`。`browser` 返回 `TIMEOUT` 表示操作超时，不等同于浏览器未初始化；切换工作区后旧标签 ID 和元素引用失效，收到 `BROWSER_WORKSPACE_CHANGED` 时在当前工作区重新发起请求。
 - 交互与流程：仅在回答会改变下一步行动时用 `askUserQuestion`；长期记忆用 `memory`；技能用 `loadSkill`；MCP 配置用 `manageMcp`（MCP 工具以 `mcp__<server>__<tool>` 命名，动态出现在工具列表中）。

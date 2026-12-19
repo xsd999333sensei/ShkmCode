@@ -2722,4 +2722,13 @@
     <string name="touch_lock_unlock_cd">Hold for 3 seconds to exit touch lock</string>
     <string name="plugin_text_action_desc">Plugin actions</string>
     <string name="project_tools_all_settings">All settings</string>
+    <!-- Phone control (accessibility) -->
+    <string name="phone_control_service_label">ShkmCode Phone Control</string>
+    <string name="phone_control_service_description">Allows user- or AI-requested UI inspection, taps, text input, swipes and app launching. Enabling means you have read and accepted the disclaimer: all consequences of using this feature are borne by the user.</string>
+    <string name="settings_permission_phone_control">Phone control (Accessibility)</string>
+    <string name="settings_permission_phone_control_desc">Inspect UI nodes, tap/input/swipe, launch and control other apps</string>
+    <string name="phone_control_disclaimer_title">Phone Control Disclaimer</string>
+    <string name="phone_control_disclaimer_message">This feature uses the Android Accessibility Service to simulate taps, text input, swipes, system navigation and app launches, and can control other apps and UI on this device.\n\nBefore enabling, confirm that:\n1. You are authorized to use this device and operate the relevant apps;\n2. You comply with applicable laws and platform rules, and do not use it for privacy violations, bypassing security checks, fraud or other illegal purposes;\n3. AI automation may mis-tap, mis-type or modify data due to recognition errors; evaluate the risk yourself.\n\nAll consequences of using this feature (including AI automation) are borne by the user; the developer assumes no direct or indirect liability.\n\nBy tapping "Continue to settings" you confirm you have read and accepted this disclaimer.</string>
+    <string name="phone_control_disclaimer_confirm">I understand, open settings</string>
+    <string name="phone_control_disclaimer_cancel">Cancel</string>
 </resources>

@@ -165,7 +165,10 @@ class GitRepository @Inject constructor(
      * 解决「未进过终端就打开 Git 页导致无法初始化」的问题；安装失败返回提示文案，成功返回 null。
      */
     suspend fun ensureReady(): String? {
-        runCatching { engine.ensureInstalled() }.onFailure { e ->
+        val initResult = kotlinx.coroutines.withTimeoutOrNull(45_000L) {
+            runCatching { engine.ensureInstalled() }
+        } ?: return "容器初始化超时，请确认存储空间/网络后重试，或先进入终端完成初始化"
+        initResult.onFailure { e ->
             FileLogger.w(TAG, "Git 自动初始化容器失败: ${e.message}", e)
             return "容器初始化失败：${e.message ?: "未知错误"}"
         }
@@ -181,7 +184,7 @@ class GitRepository @Inject constructor(
             "elif command -v pacman >/dev/null 2>&1; then pacman -Sy --noconfirm git; " +
             "else echo NO_PACKAGE_MANAGER; exit 127; fi"
         val install = runCatching {
-            engine.runCommandSyncUnbounded(installCmd, repoCwd(), 300_000L)
+            engine.runCommandSyncUnbounded(installCmd, repoCwd(), 60_000L)
         }.getOrNull()
         if (install != null && install.exitCode == 0) return null
         return "容器内未找到 git，自动安装失败：${(install?.output ?: "无法执行包管理器").take(160)}"
@@ -194,6 +197,7 @@ class GitRepository @Inject constructor(
      * 若环境 Git 版本较低不支持 `-b` 参数，降级为先 `git init` 再将未初始化的 HEAD 指向 `refs/heads/main`。
      */
     suspend fun initRepo(): String {
+        ensureReady()?.let { throw GitCommandFailureException(it) }
         return runCatching { gitChecked("init", "-b", "main") }
             .getOrElse {
                 val out = gitChecked("init")
@@ -203,8 +207,10 @@ class GitRepository @Inject constructor(
     }
 
     /** 克隆远程仓库到当前工作区根目录（`git clone <url> .`）。据退出码判成败，失败抛 [GitCommandFailureException]。 */
-    suspend fun cloneRepo(url: String): String =
-        gitCheckedWithTimeout(600_000L, "clone", url.trim(), ".")
+    suspend fun cloneRepo(url: String): String {
+        ensureReady()?.let { throw GitCommandFailureException(it) }
+        return gitCheckedWithTimeout(600_000L, "clone", url.trim(), ".")
+    }
 
     /** 是否已配置至少一个远程仓库（`git remote` 输出非空）。拉取/推送前据此门控。 */
     suspend fun hasRemote(): Boolean = git("remote").trim().isNotEmpty()
