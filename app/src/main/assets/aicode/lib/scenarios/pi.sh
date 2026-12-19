@@ -2,7 +2,7 @@
 # 场景：Pi 编码智能体（Node.js + npm + Pi CLI，https://pi.dev/）
 # Pi 是极简可扩展的终端 Agent：MCP + Codemode 内置，不内置子代理/计划模式/权限弹窗/待办，
 # 需要时通过 Pi 扩展、包或 tmux 自行组合。
-scenario_name_pi() { echo "Pi 编码智能体（Node.js + Pi CLI）"; }
+scenario_name_pi() { echo "Pi 编码智能体（内置 Agent · Node.js + Pi CLI · 推荐）"; }
 install_scenario_pi() {
     install_light_runtimes "node" || return $?
     echo ""
@@ -31,6 +31,11 @@ install_scenario_pi() {
         }
     done
     if command -v pi >/dev/null 2>&1; then
+        # 在容器 PATH 固定目录 /root/.aicode/bin 放一个包装脚本，任何新终端无需 source profile 也能直接运行 pi
+        PI_BIN="$(command -v pi)"
+        mkdir -p "$HOME/.aicode/bin"
+        printf '#!/bin/sh\nexec "%s" "$@"\n' "$PI_BIN" > "$HOME/.aicode/bin/pi"
+        chmod +x "$HOME/.aicode/bin/pi" 2>/dev/null || true
         echo ""
         echo "${C_GREEN}Pi CLI 已安装：$(pi --version 2>/dev/null || echo pi)${C_RESET}"
         echo "  使用：进入项目目录执行 ${C_BOLD}pi${C_RESET}；首次运行输入 ${C_BOLD}/login${C_RESET} 配置模型"

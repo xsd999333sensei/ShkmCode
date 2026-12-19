@@ -209,9 +209,11 @@ fun GitScreen(
                 }
                 state.notARepo -> NotARepoState(
                     busy = state.busy,
+                    notReadyHint = state.notReadyHint,
                     onInit = viewModel::initRepo,
                     onClone = viewModel::cloneRepo,
-                    onPickExisting = viewModel::showRepoPicker
+                    onPickExisting = viewModel::showRepoPicker,
+                    onRefresh = viewModel::refresh
                 )
                 else -> HorizontalPager(
                     state = pagerState,
@@ -475,9 +477,11 @@ internal fun EmptyState(text: String) {
 @Composable
 private fun NotARepoState(
     busy: Boolean,
+    notReadyHint: String? = null,
     onInit: () -> Unit,
     onClone: (String) -> Unit,
-    onPickExisting: () -> Unit
+    onPickExisting: () -> Unit,
+    onRefresh: () -> Unit = {}
 ) {
     var showCloneDialog by remember { mutableStateOf(false) }
 
@@ -502,7 +506,25 @@ private fun NotARepoState(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (busy) {
+            if (notReadyHint != null) {
+                Spacer(Modifier.height(Spacing.sm))
+                androidx.compose.material3.Surface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                ) {
+                    Text(
+                        text = notReadyHint,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm)
+                    )
+                }
+                OutlinedButton(onClick = onRefresh) {
+                    Icon(FeatherIcons.RefreshCw, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(Spacing.xs))
+                    Text("已安装环境，刷新")
+                }
+            } else if (busy) {
                 Spacer(Modifier.height(Spacing.sm))
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                 Text(

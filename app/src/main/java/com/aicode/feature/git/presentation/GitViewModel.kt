@@ -75,6 +75,8 @@ class GitViewModel @Inject constructor(
     data class GitUiState(
         val loading: Boolean = true,
         val notARepo: Boolean = false,
+        /** 非空时表示基础环境未就绪，Git 暂不可用（需先在终端完成基础环境安装）。 */
+        val notReadyHint: String? = null,
         val status: GitStatus? = null,
         val branches: List<GitBranch> = emptyList(),
         val commits: List<GitCommit> = emptyList(),
@@ -224,10 +226,18 @@ class GitViewModel @Inject constructor(
         _state.update { it.copy(loading = true, toast = null) }
         viewModelScope.launch {
             try {
-                // 容器未就绪时不阻塞页面：直接进入「未初始化」状态并显示提示，点「初始化仓库」会自动完成容器与 git 准备。
-                val notReady = repository.notReadyHint()
-                if (notReady != null) {
-                    _state.update { it.copy(loading = false, notARepo = true, repos = emptyList(), currentRepo = null, toast = notReady) }
+                // Git 依赖终端完成基础环境安装：未就绪时展示明确引导，不自动联网安装，也不卡在加载中。
+                repository.ensureReady()?.let { hint ->
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            notARepo = true,
+                            notReadyHint = hint,
+                            repos = emptyList(),
+                            currentRepo = null,
+                            toast = hint
+                        )
+                    }
                     return@launch
                 }
                 // 发现工作区里的 git 仓库（根 + 一层子目录），选中当前或默认仓库。
@@ -245,7 +255,7 @@ class GitViewModel @Inject constructor(
                 val snap = loadSnapshot(includeIdentity = true)
                 val commits = snap.graph.toGitCommits()
                 _state.update {
-                    it.copy(loading = false, notARepo = false, status = snap.status, commits = commits, graph = snap.graph, hasRemote = snap.hasRemote, hasIdentity = snap.hasIdentity, untrackedDirFiles = snap.untrackedDirFiles, branchesLoaded = false, branchesLoading = false, branches = emptyList(), tags = emptyList(), repos = repos, subdirs = subdirs, workspaceRoot = workspaceRoot, currentRepo = effectiveRepo)
+                    it.copy(loading = false, notARepo = false, notReadyHint = null, status = snap.status, commits = commits, graph = snap.graph, hasRemote = snap.hasRemote, hasIdentity = snap.hasIdentity, untrackedDirFiles = snap.untrackedDirFiles, branchesLoaded = false, branchesLoading = false, branches = emptyList(), tags = emptyList(), repos = repos, subdirs = subdirs, workspaceRoot = workspaceRoot, currentRepo = effectiveRepo)
                 }
                 // 页面已打开：后台拉取全量分支/标签，用户切到 BRANCHES tab 时无需再等。
                 loadBranches()
@@ -281,7 +291,7 @@ class GitViewModel @Inject constructor(
                 if (repository.isRepo()) {
                     val snap = loadSnapshot(includeIdentity = false)
                     val commits = snap.graph.toGitCommits()
-                    _state.update { it.copy(busy = false, status = snap.status, commits = commits, graph = snap.graph, hasRemote = snap.hasRemote, untrackedDirFiles = snap.untrackedDirFiles, notARepo = false, toast = msg) }
+                    _state.update { it.copy(busy = false, notReadyHint = null, status = snap.status, commits = commits, graph = snap.graph, hasRemote = snap.hasRemote, untrackedDirFiles = snap.untrackedDirFiles, notARepo = false, toast = msg) }
                     refreshBranchesIfLoaded()
                     onComplete?.invoke()
                 } else {

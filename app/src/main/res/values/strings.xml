@@ -455,6 +455,8 @@
     <string name="settings_permission_denied">未允许</string>
     <string name="settings_permission_notification_title">需要通知权限</string>
     <string name="settings_permission_notification_denied_desc">后台保活与 Agent 完成通知需要通知权限才能生效，当前无法弹出系统授权框，请在系统设置中手动开启</string>
+    <string name="settings_permission_notification">通知权限</string>
+    <string name="settings_permission_notification_desc">用于后台保活、Agent 完成与实时通知</string>
     <string name="settings_permission_storage_denied_desc">存储权限已被拒绝且无法再次申请，请在系统设置中手动开启</string>
     <!-- Settings category titles -->
     <string name="settings_category_ai">AI 配置</string>
@@ -465,7 +467,7 @@
     <string name="settings_category_help">帮助与关于</string>
     <string name="settings_category_background">后台运行</string>
     <string name="settings_category_system_permissions">系统权限</string>
-    <string name="settings_user_guide">使用手册（AiCode 文档）</string>
+    <string name="settings_user_guide">使用手册（ShkmCode 文档）</string>
 
     <!-- i18n: UI 文案 -->
     <!-- Common -->
@@ -666,11 +668,11 @@
     <string name="agent_model_not_selected">未选择</string>
     <!-- About -->
     <string name="about_version">版本</string>
-    <string name="about_github_repo">AiCode 上游仓库</string>
-    <string name="about_star_prompt">支持 AiCode 上游项目</string>
-    <string name="about_star_prompt_desc">在 GitHub 为 AiCode 点亮 Star</string>
+    <string name="about_github_repo">ShkmCode GitHub 仓库</string>
+    <string name="about_star_prompt">支持 ShkmCode</string>
+    <string name="about_star_prompt_desc">在 GitHub 为 ShkmCode 点亮 Star</string>
     <string name="about_license">开源许可证</string>
-    <string name="about_description">Pi 路线 · 容器隔离无权限弹窗 · Bash + tmux · MCP · Pi CLI（MCP+Codemode）· PRoot Linux</string>
+    <string name="about_description">内置 Pi 引擎（MCP + Codemode）· PRoot Linux 容器 · 终端 · 手机操控 · 液态玻璃 UI</string>
     <string name="about_check_update">检查更新</string>
     <string name="about_checking_update">正在检查版本…</string>
     <string name="about_up_to_date">已经是最新版本</string>
@@ -713,9 +715,9 @@
     <string name="sponsor_open_link">打开链接</string>
 
     <!-- Star Prompt -->
-    <string name="star_prompt_title">支持 AiCode 上游项目</string>
-    <string name="star_prompt_message">ShkmCode 基于开源项目 AiCode 构建。如果它帮到了你的日常开发，欢迎去 GitHub 为 AiCode 点亮 Star 支持原作者。</string>
-    <string name="star_prompt_action_star">前往 GitHub</string>
+    <string name="star_prompt_title">喜欢 ShkmCode 吗？</string>
+    <string name="star_prompt_message">ShkmCode 是完全开源免费的 Android 编程工作站，内置 Pi（MCP + Codemode）与 PRoot Linux 容器。如果它帮到了你的日常开发，欢迎去 GitHub 点亮 Star 支持项目。</string>
+    <string name="star_prompt_action_star">前往 GitHub 点 Star</string>
     <string name="star_prompt_action_later">下次一定</string>
     <string name="star_prompt_action_dismiss">不再提示</string>
     <string name="about_update_install">安装</string>
@@ -744,8 +746,8 @@
     <string name="agreement_notice_suffix">，了解使用规则与数据处理方式。\n\n点击“同意并继续”表示你已阅读并同意上述两份文件。</string>
     <string name="agreement_accept">同意并继续</string>
     <string name="agreement_decline">不同意</string>
-    <string name="agreement_terms_url">https://aicode.murk.top/terms</string>
-    <string name="agreement_privacy_url">https://aicode.murk.top/privacy</string>
+    <string name="agreement_terms_url">https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/TERMS.md</string>
+    <string name="agreement_privacy_url">https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/PRIVACY.md</string>
 
     <!-- Ask User Question -->
     <string name="ask_confirm_title">AI 需要你的确认</string>

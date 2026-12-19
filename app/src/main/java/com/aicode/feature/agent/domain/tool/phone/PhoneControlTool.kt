@@ -35,6 +35,8 @@ class PhoneControlTool @Inject constructor(
     @param:ApplicationContext private val context: Context
 ) : AgentTool() {
 
+    private data class LaunchAppEntry(val label: String, val pkg: String)
+
     private companion object {
         const val TAG = "PhoneControlTool"
         const val MAX_DUMP_NODES = 160
@@ -47,7 +49,7 @@ class PhoneControlTool @Inject constructor(
     override val description =
         "操控 Android 手机界面（需用户已阅读应用内免责声明并开启 ShkmCode 无障碍服务）：" +
             "action=dump 查看当前界面控件树；tap_text/tap_desc/tap_id 点击对应控件；tap_xy 按坐标点击；" +
-            "swipe 滑动；input_text 向焦点输入框输入文本；back/home/recents 系统导航；open_app 启动应用；" +
+            "swipe 滑动；input_text 向焦点输入框输入文本；back/home/recents 系统导航；open_app 启动应用（支持包名或应用名称，如 微信/com.tencent.mm）；" +
             "list_apps 列出可启动应用。仅用于用户明确授权的设备自动化与辅助操作；使用本功能产生的一切后果由使用者自行承担。"
 
     override val capabilities = setOf(ToolCapability.EXECUTE_COMMANDS)
@@ -74,7 +76,7 @@ class PhoneControlTool @Inject constructor(
         "x2" to ToolParameter("x2", ParameterType.INTEGER, "swipe 终点 X 坐标", required = false),
         "y2" to ToolParameter("y2", ParameterType.INTEGER, "swipe 终点 Y 坐标", required = false),
         "duration_ms" to ToolParameter("duration_ms", ParameterType.INTEGER, "swipe 持续时间（毫秒，默认 300）", required = false),
-        "package_name" to ToolParameter("package_name", ParameterType.STRING, "open_app 要启动的应用包名，或 list_apps 的过滤关键词", required = false),
+        "package_name" to ToolParameter("package_name", ParameterType.STRING, "open_app 要启动的应用包名或应用名称（如 微信），或 list_apps 的过滤关键词", required = false),
         "query" to ToolParameter("query", ParameterType.STRING, "id 查找匹配：控件 resource-id（可部分匹配）", required = false)
     )
 
@@ -301,15 +303,44 @@ class PhoneControlTool @Inject constructor(
         return if (ok) "已执行：$label" else "执行系统动作失败：$label"
     }
 
-    private fun openApp(service: PhoneAccessibilityService, pkg: String): String {
+    private fun openApp(service: PhoneAccessibilityService, query: String): String {
+        val input = query.trim()
+        if (input.isEmpty()) return "缺少应用包名或名称"
         val pm = context.packageManager
-        val intent = pm.getLaunchIntentForPackage(pkg) ?: pm.getLeanbackLaunchIntentForPackage(pkg)
-            ?: return "未找到可启动的应用：$pkg"
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        runCatching { service.startActivity(intent) }.onFailure {
+        fun launchForPackage(pkg: String): Intent? {
+            val intent = pm.getLaunchIntentForPackage(pkg) ?: pm.getLeanbackLaunchIntentForPackage(pkg) ?: return null
+            return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        }
+        var launchPackage = input
+        var launchIntent = launchForPackage(input)
+        var launchLabel = input
+        if (launchIntent == null) {
+            // 按应用名称查找（Android 11+ 需 QUERY_ALL_PACKAGES 才能看到微信等其它应用）
+            val activities = runCatching {
+                pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            }.getOrDefault(emptyList())
+            val entries = activities.mapNotNull { ri ->
+                val pkg = ri.activityInfo.packageName
+                val label = runCatching { ri.loadLabel(pm).toString() }.getOrDefault(pkg)
+                LaunchAppEntry(label, pkg)
+            }.distinctBy { it.pkg }
+            val exact = entries.firstOrNull { it.label.equals(input, true) || it.pkg.equals(input, true) }
+            val partial = entries.filter { it.label.contains(input, true) || it.pkg.contains(input, true) }
+            val chosen = exact ?: partial.singleOrNull() ?: run {
+                if (partial.size > 1) {
+                    return "找到多个匹配「$input」的应用：" + partial.take(8).joinToString("、") { "${it.label}(${it.pkg})" } + "。请使用更精确的名称或包名"
+                }
+                return "未找到可启动的应用：$input（已声明 QUERY_ALL_PACKAGES；若仍找不到请确认应用已安装并可用 list_apps 查看）"
+            }
+            launchIntent = launchForPackage(chosen.pkg)
+                ?: return "找到应用「${chosen.label}」(${chosen.pkg}) 但没有可启动的入口"
+            launchPackage = chosen.pkg
+            launchLabel = chosen.label
+        }
+        runCatching { service.startActivity(launchIntent) }.onFailure {
             return "启动应用失败：${it.message}"
         }
-        return "已启动应用：$pkg"
+        return "已启动应用：$launchLabel ($launchPackage)"
     }
 
     private fun listApps(filter: String): String {

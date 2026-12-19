@@ -74,6 +74,8 @@ internal fun AppPermissionsSection(
     var batteryExempt by remember { mutableStateOf(isIgnoringBatteryOptimizations(context)) }
     var overlayAllowed by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var phoneControlEnabled by remember { mutableStateOf(PhoneAccessibilityService.isRunning()) }
+    var notificationAllowed by remember { mutableStateOf(notificationsGranted(context)) }
+    var notificationRequested by remember { mutableStateOf(false) }
 
     var showStorageDeniedDialog by remember { mutableStateOf(false) }
     var showPhoneControlDisclaimer by remember { mutableStateOf(false) }
@@ -85,6 +87,7 @@ internal fun AppPermissionsSection(
         batteryExempt = isIgnoringBatteryOptimizations(context)
         overlayAllowed = Settings.canDrawOverlays(context)
         phoneControlEnabled = PhoneAccessibilityService.isRunning()
+        notificationAllowed = notificationsGranted(context)
         onRefreshShizuku()
         onPauseOrDispose { }
     }
@@ -98,6 +101,20 @@ internal fun AppPermissionsSection(
             !shouldShowRationale(context, it)
         }
         if (!storageGranted && permanentlyDenied) showStorageDeniedDialog = true
+    }
+
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        notificationAllowed = granted || notificationsGranted(context)
+        if (!notificationAllowed) {
+            runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                )
+            }
+        }
     }
 
     Column(
@@ -158,6 +175,28 @@ internal fun AppPermissionsSection(
                     }
                 },
                 trailing = { PermissionStatusText(allowed = storageGranted) }
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = FeatherIcons.Bell,
+                title = stringResource(R.string.settings_permission_notification),
+                subtitle = stringResource(R.string.settings_permission_notification_desc),
+                onClick = {
+                    if (!notificationAllowed) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationRequested) {
+                            notificationRequested = true
+                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                )
+                            }
+                        }
+                    }
+                },
+                trailing = { PermissionStatusText(allowed = notificationAllowed) }
             )
             SettingsDivider()
             SettingsRow(

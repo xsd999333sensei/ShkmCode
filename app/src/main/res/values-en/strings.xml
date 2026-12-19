@@ -456,6 +456,8 @@
     <string name="settings_permission_denied">Not allowed</string>
     <string name="settings_permission_notification_title">Notification permission required</string>
     <string name="settings_permission_notification_denied_desc">Background keepalive and agent completion notifications need the notification permission, but the system prompt cannot be shown. Please enable it manually in system settings</string>
+    <string name="settings_permission_notification">Notifications</string>
+    <string name="settings_permission_notification_desc">For background keep-alive, agent completion and live notifications</string>
     <string name="settings_permission_storage_denied_desc">Storage permission was denied and can no longer be requested. Please enable it manually in system settings</string>
     <!-- Settings category titles -->
     <string name="settings_category_ai">AI Configuration</string>
@@ -466,7 +468,7 @@
     <string name="settings_category_help">Help &amp; About</string>
     <string name="settings_category_background">Background</string>
     <string name="settings_category_system_permissions">System permissions</string>
-    <string name="settings_user_guide">User guide (AiCode docs)</string>
+    <string name="settings_user_guide">User guide (ShkmCode docs)</string>
 
     <!-- i18n: UI strings -->
     <!-- Common -->
@@ -667,11 +669,11 @@
     <string name="agent_model_not_selected">Not selected</string>
     <!-- About -->
     <string name="about_version">Version</string>
-    <string name="about_github_repo">AiCode Upstream Repo</string>
-    <string name="about_star_prompt">Support upstream AiCode</string>
-    <string name="about_star_prompt_desc">Star AiCode on GitHub</string>
+    <string name="about_github_repo">ShkmCode GitHub repo</string>
+    <string name="about_star_prompt">Support ShkmCode</string>
+    <string name="about_star_prompt_desc">Star ShkmCode on GitHub</string>
     <string name="about_license">Open Source License</string>
-    <string name="about_description">Pi-style Android coding workstation · container isolation, no permission prompts · Bash + tmux · MCP · Pi CLI (MCP+Codemode) · PRoot Linux</string>
+    <string name="about_description">Built-in Pi engine (MCP + Codemode) · PRoot Linux container · Terminal · Phone control · Liquid Glass UI</string>
     <string name="about_check_update">Check for updates</string>
     <string name="about_checking_update">Querying GitHub for the latest version…</string>
     <string name="about_up_to_date">Already up to date</string>
@@ -714,9 +716,9 @@
     <string name="sponsor_open_link">Open link</string>
 
     <!-- Star Prompt -->
-    <string name="star_prompt_title">Support upstream AiCode</string>
-    <string name="star_prompt_message">ShkmCode is built on the open-source AiCode project. If it has been helpful, please consider starring AiCode on GitHub to support its authors.</string>
-    <string name="star_prompt_action_star">Open GitHub</string>
+    <string name="star_prompt_title">Enjoying ShkmCode?</string>
+    <string name="star_prompt_message">ShkmCode is a free and open-source Android coding workstation with built-in Pi (MCP + Codemode) and a PRoot Linux container. If it has been helpful, please star it on GitHub.</string>
+    <string name="star_prompt_action_star">Star on GitHub</string>
     <string name="star_prompt_action_later">Maybe later</string>
     <string name="star_prompt_action_dismiss">Don\'t ask again</string>
     <string name="about_update_install">Install</string>
@@ -745,8 +747,8 @@
     <string name="agreement_notice_suffix">" to understand the usage rules and data handling practices.\n\nBy tapping “Agree and continue”, you confirm that you have read and agree to both documents."</string>
     <string name="agreement_accept">Agree and continue</string>
     <string name="agreement_decline">Disagree</string>
-    <string name="agreement_terms_url">https://aicode.murk.top/en/terms</string>
-    <string name="agreement_privacy_url">https://aicode.murk.top/en/privacy</string>
+    <string name="agreement_terms_url">https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/TERMS.md</string>
+    <string name="agreement_privacy_url">https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/PRIVACY.md</string>
 
     <!-- Ask User Question -->
     <string name="ask_confirm_title">AI needs your confirmation</string>

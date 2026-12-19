@@ -189,7 +189,7 @@ internal fun AboutSection(
                 onClick = { openUrl(context, GITHUB_REPO_URL) }
             )
             SettingsDivider()
-            // 支持 AiCode：手动唤起求 Star 弹窗
+            // 支持 ShkmCode：手动唤起求 Star 弹窗
             SettingsRow(
                 icon = FeatherIcons.Star,
                 title = stringResource(R.string.about_star_prompt),
@@ -489,6 +489,6 @@ private fun loadAppIconBitmap(context: Context): ImageBitmap? {
     }.getOrNull()
 }
 
-private const val GITHUB_REPO_URL = "https://github.com/jieapi/aicode"
-private const val LICENSE_URL = "https://github.com/jieapi/aicode/blob/main/LICENSE"
+private const val GITHUB_REPO_URL = "https://github.com/xsd999333sensei/ShkmCode"
+private const val LICENSE_URL = "https://github.com/xsd999333sensei/ShkmCode/blob/main/LICENSE"
 private const val ICON_PX_DP = 48

@@ -20,6 +20,10 @@ install_scenario_rea() {
         }
     done
     if command -v rea >/dev/null 2>&1; then
+        REA_BIN="$(command -v rea)"
+        mkdir -p "$HOME/.aicode/bin"
+        printf '#!/bin/sh\nexec "%s" "$@"\n' "$REA_BIN" > "$HOME/.aicode/bin/rea"
+        chmod +x "$HOME/.aicode/bin/rea" 2>/dev/null || true
         echo ""
         echo "${C_GREEN}REA 已安装：$(rea --version 2>/dev/null || echo rea)${C_RESET}"
         echo "  全局使用：rea --help / rea analyze-javascript-application <path> --json"

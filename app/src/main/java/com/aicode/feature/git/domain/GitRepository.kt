@@ -161,33 +161,21 @@ class GitRepository @Inject constructor(
     fun notReadyHint(): String? = engine.notReadyHint()
 
     /**
-     * Git 页自动准备：幂等解压/初始化容器（等价于首次进入终端），并确保容器内已安装 git。
-     * 解决「未进过终端就打开 Git 页导致无法初始化」的问题；安装失败返回提示文案，成功返回 null。
+     * Git 前置检查：Git 随终端初始化安装的基础环境一起提供，未安装基础环境时无法初始化仓库。
+     * 仅做只读检查并返回引导文案，不自动解压/不自动联网安装；成功（可执行 git）返回 null。
      */
     suspend fun ensureReady(): String? {
-        val initResult = kotlinx.coroutines.withTimeoutOrNull(45_000L) {
-            runCatching { engine.ensureInstalled() }
-        } ?: return "容器初始化超时，请确认存储空间/网络后重试，或先进入终端完成初始化"
-        initResult.onFailure { e ->
-            FileLogger.w(TAG, "Git 自动初始化容器失败: ${e.message}", e)
-            return "容器初始化失败：${e.message ?: "未知错误"}"
+        engine.notReadyHint()?.let {
+            return "Git 依赖容器基础环境：请先进入「终端」完成初始化（解压镜像 + 自动安装依赖），再返回 Git 使用。"
         }
-        engine.notReadyHint()?.let { return it }
+        if (!engine.isProvisioned()) {
+            return "Git 依赖终端基础环境：请先进入「终端」，在初始化菜单选择「1. 自动安装依赖」，或执行 aicode 安装基础软件后再使用 Git。"
+        }
         val check = runCatching {
             engine.runCommandSyncUnbounded("command -v git >/dev/null 2>&1 && git --version", repoCwd(), 20_000L)
         }.getOrNull()
         if (check != null && check.exitCode == 0) return null
-        val installCmd = "if command -v apk >/dev/null 2>&1; then apk add --no-cache git; " +
-            "elif command -v apt-get >/dev/null 2>&1; then apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git; " +
-            "elif command -v dnf >/dev/null 2>&1; then dnf install -y git; " +
-            "elif command -v yum >/dev/null 2>&1; then yum install -y git; " +
-            "elif command -v pacman >/dev/null 2>&1; then pacman -Sy --noconfirm git; " +
-            "else echo NO_PACKAGE_MANAGER; exit 127; fi"
-        val install = runCatching {
-            engine.runCommandSyncUnbounded(installCmd, repoCwd(), 60_000L)
-        }.getOrNull()
-        if (install != null && install.exitCode == 0) return null
-        return "容器内未找到 git，自动安装失败：${(install?.output ?: "无法执行包管理器").take(160)}"
+        return "容器内尚未安装 git：请在终端初始化菜单选择「1. 自动安装依赖」，或执行 aicode → 安装基础工具后再返回 Git。"
     }
 
     /**
