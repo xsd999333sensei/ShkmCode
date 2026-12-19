@@ -130,12 +130,26 @@ internal fun AppPermissionsSection(
                 subtitle = stringResource(R.string.settings_permission_storage_desc),
                 onClick = {
                     if (!storageGranted) {
-                        storageLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.READ_EXTERNAL_STORAGE,
-                                Manifest.permission.WRITE_EXTERNAL_STORAGE
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            // Android 11+ 读写共享存储需「所有文件访问权限」（MANAGE_EXTERNAL_STORAGE）
+                            runCatching {
+                                context.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                        Uri.parse("package:${context.packageName}")
+                                    )
+                                )
+                            }.onFailure {
+                                runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+                            }
+                        } else {
+                            storageLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                                )
                             )
-                        )
+                        }
                     }
                 },
                 trailing = { PermissionStatusText(allowed = storageGranted) }
@@ -435,8 +449,12 @@ private fun PermissionStatusText(allowed: Boolean) {
 }
 
 private fun checkStorageGranted(context: android.content.Context): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        android.os.Environment.isExternalStorageManager()
+    } else {
+        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+    }
 
 private fun isIgnoringBatteryOptimizations(context: android.content.Context): Boolean {
     val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as PowerManager

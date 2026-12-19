@@ -112,17 +112,13 @@ android {
 
     defaultConfig {
         applicationId = "com.shkmcode.app"
-        minSdk = 26
-        // 仍锁 targetSdk 28，但阻塞项已不是 PRoot：proot 全套改由 jniLibs 装到 nativeLibraryDir
-        // （见 sourceSets 与 packaging.jniLibs 注释），W^X 不再挡容器启动。升级前待解决：
-        //   1. 外部工作区（EXTERNAL_LOCAL）目前用 File API 直读 /storage/emulated/0，29+ 需改走
-        //      MANAGE_EXTERNAL_STORAGE；
-        //   2. TerminalKeepaliveService 的 dataSync 前台服务在 35 上有 24 小时内累计 6 小时上限，
-        //      保活需换 specialUse。
-        // 代价：不能上 Google Play。
-        targetSdk = 28
-        versionCode = 9
-        versionName = "2.3.0"
+        // ShkmCode 支持 Android 13（API 33）到 Android 17（API 37，manifest maxSdkVersion=37 排除尚未发布的 Android 18）
+        minSdk = 33
+        // targetSdk 36（Android 16）：Android 17 设备可直接运行；已声明 MANAGE_EXTERNAL_STORAGE
+        // 适配 Android 11+ 共享存储访问，以及前台服务权限。
+        targetSdk = 36
+        versionCode = 10
+        versionName = "2.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -227,6 +223,10 @@ android {
     }
 
     packaging {
+        // minSdk 33 下 AGP 默认把 dex 以不压缩方式存放（APK 多 ~7MB）；启用旧版压缩以保持 APK < 20MB
+        dex {
+            useLegacyPackaging = true
+        }
         jniLibs {
             // 必须 true：默认（false）下 .so 不解压、直接从 APK 映射，nativeLibraryDir 会是空目录，
             // execve libproot.so 得到 ENOENT。代价是安装后多占一份解压副本（proot 全套约 300KB）。

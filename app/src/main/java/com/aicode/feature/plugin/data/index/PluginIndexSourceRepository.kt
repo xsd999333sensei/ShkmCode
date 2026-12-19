@@ -33,7 +33,7 @@ data class PluginIndexSource(
 
 object PluginIndexDefaults {
     const val OFFICIAL_URL = "https://raw.githubusercontent.com/jieapi/AiCode-Plugins-Store/main/index.json"
-    const val OFFICIAL_NAME = "AiCode Plugins"
+    const val OFFICIAL_NAME = "ShkmCode 兼容插件"
     const val OFFICIAL_ID = "aicode.official"
 
     val official = PluginIndexSource(

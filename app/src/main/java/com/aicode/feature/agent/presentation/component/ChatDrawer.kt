@@ -296,8 +296,8 @@ fun ChatDrawerContent(
                     WindowInsetsSides.Horizontal + WindowInsetsSides.Top + WindowInsetsSides.Bottom
                 )
             )
-            .padding(horizontal = Spacing.lg)
-            .padding(bottom = imeInset + Spacing.xl),
+            .padding(horizontal = Spacing.md)
+            .padding(bottom = imeInset + Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
     ) {
         // 顶部 Tab 切换

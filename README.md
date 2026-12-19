@@ -18,7 +18,7 @@
 
 **ShkmCode** 是一个面向 Android 手机的 AI 编程工作站。它基于开源项目 [AiCode](https://github.com/jieapi/aicode) 的完整代码库作为底座，按照 [Pi（pi.dev）](https://pi.dev/) 的极简可扩展哲学重新调整：**Pi 是发动机 Agent，ShkmCode 是移动端宿主外壳**，容器、终端、编辑器、文件与 Git 管理、MCP、逆向工具、液态玻璃 UI 全部整合在一个 APK 中。
 
-APK：`ShkmCode-v2.3.0-release.apk`（约 17MB，arm64-v8a）
+APK：`ShkmCode-v2.4.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## 功能特性
 
@@ -50,7 +50,7 @@ APK：`ShkmCode-v2.3.0-release.apk`（约 17MB，arm64-v8a）
 
 ## 安装与首次使用
 
-1. 下载并安装 `ShkmCode-v2.3.0-release.apk`（Android 8.0+，arm64-v8a）。
+1. 下载并安装 `ShkmCode-v2.4.0-release.apk`（Android 13–17，arm64-v8a）。
 2. 打开应用，同意协议后进入「设置 → 供应商与模型」：
    - 选择或新增供应商，填写 API Key / Base URL / 模型（支持「拉取模型」自动发现）。
 3. 首次进入「终端」会弹出容器初始化菜单：
@@ -136,6 +136,7 @@ website/                           官网演示
 
 ## 更新记录
 
+- **v2.4.0**：支持 **Android 13（API 33）– Android 17（API 37）**（targetSdk 36，manifest `maxSdkVersion=37` 排除未发布的 Android 18）；Android 11+ 存储改用 `MANAGE_EXTERNAL_STORAGE` 引导授权；扇出侧栏宽度自适应窗口并收紧内边距修复显示不全；终端底部按键栏适配导航栏/IME 并新增 HOME/END/PGUP/PGDN/PASTE 与更大触控区；Git 页自动初始化容器并缺 git 时自动安装，返回页面自动刷新，修复无法初始化；插件 UI 去除子代理能力展示并对齐「扩展与插件」命名；星空流星背景按设备低内存/屏幕面积自适应数量与帧率并循环播放
 - **v2.3.0**：参考 PiKit 进一步优化移动端体验；液态玻璃背景升级为**星空 + 流星雨**（120 颗闪烁星星、亮星十字星芒、银河斜带、5 颗错峰流星拖尾/光点，帧时钟绘制不触发重组，浅色/深色自适应）；新增 `docs/PIKIT_REFERENCE.md` 记录可借鉴方向（Pi RPC、Work/Chat 双模式、模型目录/思考档位同步）
 - **v2.2.0**：宽屏左对话右文件布局；REA 全局场景与文档；内核/C++ 编译场景；Root 工具；精简供应商并新增 OpenCode Go / NVIDIA NIM；隐藏默认模型；去除防误触入口；Codex 流星思考动画（速度随思考档位）
 - **v2.1.0**：供应商对齐 Pi 大品牌；精简供应商 DIY 面板/子代理设置/Fast 模式；会话与文件显示修复；思考圆环动画；液态玻璃优化（透明设置背景、dense 侧栏）

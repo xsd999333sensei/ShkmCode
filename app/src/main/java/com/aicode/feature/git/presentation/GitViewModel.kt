@@ -220,15 +220,15 @@ class GitViewModel @Inject constructor(
     }
 
     fun refresh() {
-        if (_state.value.busy) return
-        // 容器未就绪时不执行 git 命令，直接提示用户去终端页完成初始化，避免误显示"非 Git 仓库"。
-        repository.notReadyHint()?.let { hint ->
-            _state.update { it.copy(loading = false, toast = hint) }
-            return
-        }
+        if (_state.value.busy || _state.value.loading) return
         _state.update { it.copy(loading = true, toast = null) }
         viewModelScope.launch {
             try {
+                // 容器/终端未初始化时自动完成初始化并确保 git 已安装（修复 Git 页无法初始化）。
+                repository.ensureReady()?.let { hint ->
+                    _state.update { it.copy(loading = false, toast = hint) }
+                    return@launch
+                }
                 // 发现工作区里的 git 仓库（根 + 一层子目录），选中当前或默认仓库。
                 val repos = repository.discoverRepos()
                 val subdirs = repository.listSubdirectories()

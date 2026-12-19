@@ -16,10 +16,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -191,7 +194,8 @@ fun TerminalScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .then(if (compactForIme) Modifier.statusBarsPadding() else Modifier)
-                .padding(bottom = rememberImeBottomInset())
+                .navigationBarsPadding()
+                .imePadding()
         ) {
             when (val state = prepareState) {
                 is TerminalViewModel.PrepareState.Loading -> StatusView(
@@ -570,6 +574,8 @@ private fun containerInitMessage(context: Context, state: ContainerInitState): S
 /** Termius 风格的现代化极客辅助按键栏。 */
 @Composable
 private fun ExtraKeysRow(viewModel: TerminalViewModel) {
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     Surface(
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 3.dp,
@@ -604,6 +610,16 @@ private fun ExtraKeysRow(viewModel: TerminalViewModel) {
             KeyChip("C-d") { viewModel.writeBytes(0x04) }
             KeyChip("C-z") { viewModel.writeBytes(0x1A) }
             KeyChip("C-l") { viewModel.writeBytes(0x0C) }
+            KeyChip("HOME") { viewModel.write("\u001b[H") }
+            KeyChip("END") { viewModel.write("\u001b[F") }
+            KeyChip("PGUP") { viewModel.write("\u001b[5~") }
+            KeyChip("PGDN") { viewModel.write("\u001b[6~") }
+            KeyChip("PASTE") {
+                runCatching {
+                    val text = clipboard.getText()?.text
+                    if (!text.isNullOrEmpty()) viewModel.write(text)
+                }
+            }
 
             // 常用编程与 shell 符号
             KeyChip("|") { viewModel.write("|") }
@@ -658,7 +674,8 @@ private fun KeyChip(
 
     Box(
         modifier = Modifier
-            .height(34.dp)
+            .height(36.dp)
+            .defaultMinSize(minWidth = 40.dp)
             .widthChip(label)
             .clip(RoundedCornerShape(6.dp))
             .background(bg)

@@ -2382,7 +2382,7 @@
     <string name="browser_ua_applied_toast">已切换浏览器标识并刷新页面</string>
 
     <!-- 插件 -->
-    <string name="settings_plugins">插件</string>
+    <string name="settings_plugins">扩展与插件</string>
     <string name="plugin_sessions_title">插件会话</string>
     <string name="plugin_sessions_refresh">刷新</string>
     <string name="plugin_sessions_empty">没有可用的插件会话</string>
@@ -2400,7 +2400,7 @@
     <string name="plugins_action_confirm_message">要执行「%1$s」吗？</string>
     <string name="plugins_import">导入插件</string>
     <string name="plugins_empty_title">还没有安装插件</string>
-    <string name="plugins_empty_hint">点右上角「＋」导入插件包（.zip）。插件可以为 AI 提供额外的技能和子代理。</string>
+    <string name="plugins_empty_hint">点右上角「＋」导入插件包（.zip）。插件可以为 AI 提供额外的技能、工具与页面扩展。</string>
     <string name="plugins_item_subtitle">v%1$s · %2$s</string>
     <string name="plugins_search_placeholder">搜索插件…</string>
     <string name="plugins_search_empty">未找到匹配的插件</string>
@@ -2604,7 +2604,7 @@
     <string name="plugin_action_no_editor">未找到发起动作的编辑器</string>
 
     <string name="plugins_enable">启用插件</string>
-    <string name="plugins_enable_hint">关闭后，它提供的技能、子代理、工具和页面都不再生效。</string>
+    <string name="plugins_enable_hint">关闭后，它提供的技能、工具和页面都不再生效。</string>
     <string name="plugins_hint_damaged">插件文件已损坏或丢失，无法启用。请卸载后重新导入。</string>
     <string name="plugins_hint_incompatible">这个插件与当前版本的 ShkmCode 不兼容，无法启用。</string>
     <string name="plugins_section_summary">简介</string>
@@ -2671,7 +2671,7 @@
     <string name="plugins_no_contents">没有可显示的内容</string>
     <string name="plugins_uninstall">卸载插件</string>
     <string name="plugins_uninstall_confirm_title">卸载插件？</string>
-    <string name="plugins_uninstall_confirm_message">将删除「%1$s」及其授权记录，它提供的技能和子代理会一并消失。</string>
+    <string name="plugins_uninstall_confirm_message">将删除「%1$s」及其授权记录，它提供的技能、工具和页面会一并消失。</string>
 
     <string name="plugins_error_archive_unreadable">无法读取这个文件，它不是有效的 ZIP 压缩包。</string>
     <string name="plugins_error_archive_too_large">压缩包过大。</string>

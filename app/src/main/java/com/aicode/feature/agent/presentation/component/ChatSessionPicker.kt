@@ -67,7 +67,7 @@ fun ChatSessionRow(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
-            .padding(horizontal = Spacing.lg, vertical = 8.dp),
+            .padding(horizontal = Spacing.sm, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (selectionMode) {

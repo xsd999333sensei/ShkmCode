@@ -161,6 +161,33 @@ class GitRepository @Inject constructor(
     fun notReadyHint(): String? = engine.notReadyHint()
 
     /**
+     * Git 页自动准备：幂等解压/初始化容器（等价于首次进入终端），并确保容器内已安装 git。
+     * 解决「未进过终端就打开 Git 页导致无法初始化」的问题；安装失败返回提示文案，成功返回 null。
+     */
+    suspend fun ensureReady(): String? {
+        runCatching { engine.ensureInstalled() }.onFailure { e ->
+            FileLogger.w(TAG, "Git 自动初始化容器失败: ${e.message}", e)
+            return "容器初始化失败：${e.message ?: "未知错误"}"
+        }
+        engine.notReadyHint()?.let { return it }
+        val check = runCatching {
+            engine.runCommandSyncUnbounded("command -v git >/dev/null 2>&1 && git --version", repoCwd(), 20_000L)
+        }.getOrNull()
+        if (check != null && check.exitCode == 0) return null
+        val installCmd = "if command -v apk >/dev/null 2>&1; then apk add --no-cache git; " +
+            "elif command -v apt-get >/dev/null 2>&1; then apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git; " +
+            "elif command -v dnf >/dev/null 2>&1; then dnf install -y git; " +
+            "elif command -v yum >/dev/null 2>&1; then yum install -y git; " +
+            "elif command -v pacman >/dev/null 2>&1; then pacman -Sy --noconfirm git; " +
+            "else echo NO_PACKAGE_MANAGER; exit 127; fi"
+        val install = runCatching {
+            engine.runCommandSyncUnbounded(installCmd, repoCwd(), 300_000L)
+        }.getOrNull()
+        if (install != null && install.exitCode == 0) return null
+        return "容器内未找到 git，自动安装失败：${(install?.output ?: "无法执行包管理器").take(160)}"
+    }
+
+    /**
      * 在当前工作区初始化 git 仓库。
      *
      * 默认分支优先使用现代标准的 `main`（Git 2.28+ 支持 `git init -b main`），

@@ -106,6 +106,8 @@ fun GitScreen(
     val scope = rememberCoroutineScope()
 
     // toast → Snackbar 一次性消费。
+    // 每次回到 Git 页重新刷新：覆盖「先去终端完成初始化再回来」时 ViewModel 仍停留在旧的失败态。
+    androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.refresh() }
     LaunchedEffect(state.toast) {
         state.toast?.let {
             snackbarHostState.showSnackbar(it)

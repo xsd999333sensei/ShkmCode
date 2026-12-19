@@ -62,9 +62,12 @@ fun readableContentMaxWidth(): Dp =
 
 /** 侧边栏宽度：随窗口档位切换。 */
 @Composable
-fun drawerWidth(): Dp =
-    if (currentWindowWidthClass() == WindowWidthClass.COMPACT) {
-        ContentWidth.drawerCompact
-    } else {
-        ContentWidth.drawerWide
+fun drawerWidth(): Dp {
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    return when (windowWidthClassOf(widthDp)) {
+        // 窄屏（含小屏/分屏）给聊天区留出至少 48dp 遮罩，避免侧栏内容被窗口右缘裁掉
+        WindowWidthClass.COMPACT -> minOf(ContentWidth.drawerCompact, (widthDp - 48).coerceAtLeast(240).dp)
+        WindowWidthClass.MEDIUM -> minOf(ContentWidth.drawerWide, (widthDp - 72).coerceAtLeast(300).dp)
+        WindowWidthClass.EXPANDED -> ContentWidth.drawerWide
     }
+}

@@ -11,7 +11,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import android.app.ActivityManager
+import android.content.Context
+import android.provider.Settings
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,13 +71,23 @@ private data class MeteorSpec(
     val durationSec: Float,
 )
 
-private const val STAR_COUNT = 120
-private const val METEOR_COUNT = 5
+/** 根据设备屏幕面积与低内存标记计算星空/流星数量，兼顾观感与中低端设备帧率。 */
+private fun starMeteorBudget(screenWidthDp: Int, screenHeightDp: Int, lowRam: Boolean): Pair<Int, Int> {
+    val area = screenWidthDp * screenHeightDp
+    return when {
+        lowRam -> 52 to 2
+        area < 360 * 640 -> 64 to 2
+        area < 400 * 800 -> 84 to 3
+        area < 600 * 1000 -> 120 to 5
+        area < 840 * 1200 -> 150 to 6
+        else -> 180 to 8
+    }
+}
 
-/** 固定种子生成归一化星空（避免每次重组位置跳动）。 */
-private fun generateStars(): List<StarSpec> {
+/** 固定种子生成归一化星空（避免每次重组位置跳动）；数量由设备屏幕面积/内存决定。 */
+private fun generateStars(count: Int): List<StarSpec> {
     val rnd = Random(0x5A41C0DE)
-    return List(STAR_COUNT) {
+    return List(count) {
         val bright = rnd.nextFloat() < 0.16f
         StarSpec(
             x = rnd.nextFloat(),
@@ -86,10 +101,10 @@ private fun generateStars(): List<StarSpec> {
     }
 }
 
-/** 固定种子生成流星雨轨迹（周期错开，形成持续但稀疏的流星）。 */
-private fun generateMeteors(): List<MeteorSpec> {
+/** 固定种子生成流星雨轨迹（周期错开，形成持续但稀疏的流星，按周期无限循环）。 */
+private fun generateMeteors(count: Int): List<MeteorSpec> {
     val rnd = Random(0x70696B69)
-    return List(METEOR_COUNT) {
+    return List(count) {
         MeteorSpec(
             periodSec = 5.5f + it * 1.9f + rnd.nextFloat() * 2.2f,
             offsetSec = it * 1.7f + rnd.nextFloat() * 2.4f,
@@ -116,15 +131,39 @@ fun LiquidBackdrop(modifier: Modifier = Modifier) {
     val primary = scheme.primary
     val secondary = scheme.secondary
     val tertiary = scheme.tertiary
-    val stars = remember { generateStars() }
-    val meteors = remember { generateMeteors() }
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val lowRam = remember {
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
+    }
+    val animationsEnabled = remember {
+        runCatching {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+        }.getOrDefault(true)
+    }
+    val (starCount, meteorCount) = remember(
+        configuration.screenWidthDp,
+        configuration.screenHeightDp,
+        lowRam
+    ) {
+        starMeteorBudget(configuration.screenWidthDp, configuration.screenHeightDp, lowRam)
+    }
+    val stars = remember(starCount) { generateStars(starCount) }
+    val meteors = remember(meteorCount) { generateMeteors(meteorCount) }
     val timeSec = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(animationsEnabled, lowRam) {
+        if (!animationsEnabled) return@LaunchedEffect
         var startNs = 0L
+        var lastEmitNs = 0L
+        val minFrameGapNs = if (lowRam) 32_000_000L else 0L
         while (true) {
             withFrameNanos { now ->
                 if (startNs == 0L) startNs = now
-                timeSec.floatValue = (now - startNs) / 1_000_000_000f
+                // 低内存设备约 30fps 刷新背景，普通设备跟随屏幕刷新率
+                if (now - lastEmitNs >= minFrameGapNs) {
+                    lastEmitNs = now
+                    timeSec.floatValue = (now - startNs) / 1_000_000_000f
+                }
             }
         }
     }
@@ -204,7 +243,8 @@ fun LiquidBackdrop(modifier: Modifier = Modifier) {
             }
         }
 
-        // ── 4. 流星雨（拖尾 + 发光头部） ──
+        // ── 4. 流星雨（拖尾 + 发光头部，按周期无限循环；关闭系统动画时隐藏） ──
+        if (!animationsEnabled) return@Canvas
         val meteorTailColor = primary
         val meteorHeadColor = if (isLight) primary else Color.White
         for (meteor in meteors) {

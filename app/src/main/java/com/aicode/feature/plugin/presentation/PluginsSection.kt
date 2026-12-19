@@ -772,7 +772,9 @@ internal fun pluginCapabilityGroups(content: PluginContent, languageTag: String)
     val permissionCategories = setOf(
         PluginContentCategory.MODEL_ACCESS,
         PluginContentCategory.SHIZUKU,
-        PluginContentCategory.OVERLAY
+        PluginContentCategory.OVERLAY,
+        // Pi 路线无内置子代理，插件贡献的子代理定义不再展示
+        PluginContentCategory.AGENTS
     )
     return pluginContentItems(content, languageTag)
         .filterNot { it.category in permissionCategories }
