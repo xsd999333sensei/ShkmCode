@@ -1,29 +1,34 @@
-# ShkmCode for Windows
+# ShkmCode for Windows（MiMo-Code 官方开源底座）
 
-ShkmCode 的 Windows 桌面端（Electron），以本机 **Pi CLI**（`pi --mode rpc`）为 Agent 内核；界面参考 **Xiaomi MiMo Desktop / MiMo-Code** 桌面体验（暖白纸面、浅灰侧栏、三色窗口圆点、圆角输入卡片、右侧文件/终端栏），但仅使用 Pi 作为后端，不包含 MiMo 引擎或模型绑定。
+按“全部重启写、先全部使用小米模型桌面端开源、先照着官方写，后面再改 Pi”的要求，Windows 端已完全重写为：
 
-> 说明：Xiaomi MiMo Desktop 本身闭源，MiMo-Code 仓库开源的是其终端引擎；本目录是在参考其界面与交互后，使用现有的 Pi RPC 后端重新实现的桌面端，未复制 MiMo 代码。
+**Electron 外壳 + xterm.js + node-pty + 官方开源 `XiaomiMiMo/MiMo-Code` v0.1.18 Windows 二进制（`mimo.exe`）**
+
+界面就是官方 MiMo-Code 完整 TUI（会话、模型与供应商登录、主题、插件、MCP、技能、记忆、任务等全部由官方二进制提供），没有自定义仿制 UI；后续再把后端切换为 Pi。
 
 ## 功能
 
-- **MiMo Desktop 风格界面**：暖白纸面（默认）/ Pi Dark / 跟随系统；三色无边框标题栏、浅灰侧栏、白色右侧文件/终端面板、圆角大输入框、橙色「思考等级」胶囊与模型选择
-- **会话持久化与最近任务**：Pi 会话通过独立 `--session-dir` + `--session-id` 保存，侧栏「最近」显示历史任务；点击即可用 `get_messages` 回放完整对话（含思考/工具/结果）并继续对话；支持本地搜索
-- **模型与思考等级切换**：底部输入栏模型胶囊列出 Pi 可用模型，点击发送 `set_model` 切换；思考胶囊列出模型支持的 `off/minimal/low/medium/high/xhigh/max`，点击发送 `set_thinking_level`
-- **对话**：通过 Pi RPC 协议流式显示助手文本、思考过程（折叠）、工具调用卡片（参数/输出/耗时/错误）、系统重试与上下文压缩状态；支持流式期间追加 steer 指令与中止
-- **插件页**：调用 Pi `get_commands` 列出扩展命令、提示词模板与技能（点击填入 `/命令`）；提供 Pi 配置目录入口
-- **右侧文件 / 终端面板**：浏览工作区目录、打开文本文件查看/编辑/保存（1MB 限制，防止越出工作区）；Markdown 文件默认以文档排版预览（类似 MiMo 研究报告栏），可一键切换「编辑」/「预览」；在工作区目录下运行命令并流式查看输出，支持终止与清空
-- **设置**：Pi 连接状态/版本/配置目录一键打开、主题切换、免责声明与文档链接
-- **欢迎页建议卡片**：一键把探索项目、检查修复、实现新功能提示词填入输入框
-- 工作区路径、主题偏好、最近会话标题本地记忆（localStorage）
-- **启动优化**：窗口 `ready-to-show` 即刻显示；首屏绘制完成后的下一帧才异步启动 Pi 并拉取历史，不阻塞界面；移除首屏不必要的 `pi --version` 子进程探测
+- **官方 MiMo-Code TUI**：直接运行官方 v0.1.18 发行版 `mimo.exe`，完整保留官方界面、配色（`#0a0a0a` + `#FF6A00` 橙）、快捷键与交互
+- **工作目录**：标题栏显示当前工作目录，点击可切换目录并重启 MiMo-Code；也可点「重启」重新启动
+- **终端承载**：xterm.js + node-pty（Windows ConPTY），支持窗口缩放自适应、滚动回看、鼠标事件、中文/UTF-8 渲染
+- **复制粘贴**：`Ctrl+Shift+C` 复制选中内容、`Ctrl+Shift+V` 粘贴、`Ctrl+Shift+A` 全选（右键选择也受支持）
+- **窗口**：无边框三色圆点标题栏（关闭 / 最小化 / 最大化），单实例锁，窗口关闭自动结束 `mimo.exe`
+- **单文件安装器**：NSIS 一键安装 EXE，安装后从快捷方式启动约 1–2 秒
+- 本地记忆上次工作目录（localStorage）
 
-## 前置条件
+## 前置与文件
 
-1. Windows 10/11 x64
-2. 已安装 **Pi CLI** 并确保 `pi` 在 PATH 中（`pi --version` 可运行）
-   - 安装：`npm install -g @earendil-works/pi-coding-agent` 或 https://pi.dev
-   - 模型登录/配置沿用 Pi：在命令行运行 `pi` 后输入 `/login`，或编辑 `%USERPROFILE%\.pi\agent\`（`settings.json` / `mcp.json`）
-   - 启用 Codemode：`settings.json` 加入 `{"defaultTools":["+codemode"]}`
+官方 `mimo.exe`（约 130MB）来自：
+`https://github.com/XiaomiMiMo/MiMo-Code/releases/download/v0.1.18/mimocode-windows-x64.zip`
+
+仓库不直接提交 130MB 二进制（`.gitignore` 忽略 `resources/mimo.exe`），拉取源码后执行一次：
+
+```powershell
+cd windows
+powershell -ExecutionPolicy Bypass -File scripts/fetch-mimo.ps1
+```
+
+（本机已有 `resources/mimo.exe` 时脚本会跳过下载。）
 
 ## 开发运行
 
@@ -33,7 +38,7 @@ npm install
 npm start
 ```
 
-## 打包（单文件安装器，类似小米桌面端）
+## 打包（单文件安装器）
 
 ```bash
 cd windows
@@ -41,14 +46,19 @@ npm install
 npm run dist
 ```
 
-产物：`windows/dist-installer/ShkmCode-Setup-0.3.0-x64.exe`（单个 NSIS 安装器 EXE，约 115MB）。双击后一键安装到当前用户目录（默认 `%LOCALAPPDATA%\Programs\shkmcode-windows`），创建桌面与开始菜单快捷方式；之后从快捷方式启动只需约 1–2 秒，不会再像便携版那样每次启动都解压 100MB+ 到临时目录。
+产物：`windows/dist-installer/ShkmCode-Setup-0.4.0-x64.exe`（单个 NSIS 安装器 EXE，一键安装到当前用户目录并创建桌面/开始菜单快捷方式）。
 
-> 早期版本使用 electron-builder portable 单文件，每次启动都要自解压，冷启动约 20–30 秒；v0.3.0 改为与小米桌面端一致的「单个安装器 EXE + 安装目录」模式。代码签名未配置，Windows 可能弹出 SmartScreen 未知发布者提示；选择「更多信息 → 仍要运行」即可。
+> 未配置代码签名，SmartScreen 可能提示未知发布者，选择「更多信息 → 仍要运行」即可。
 
 ## 架构说明
 
-- `main.js`：Electron 主进程 —— 启动/停止 Pi RPC 子进程（`pi --mode rpc --session-id <id>`，会话目录为 `userData/pi-sessions`，严格校验 sessionId；按 LF 切分 JSONL）、文件读写 IPC、终端命令流式 IPC、外部链接打开、自定义窗口控制
-- `preload.js`：`contextBridge` 暴露受限 API（`contextIsolation` 开启，`nodeIntegration` 关闭；窗口控制、Pi、文件、终端 IPC）
-- `renderer/`：纯 HTML/CSS/JS 界面，无前端构建步骤；包含三色自定义标题栏、轻量 Markdown 渲染（安全转义）、流式消息/思考/工具卡片状态机、模型/思考等级菜单、会话列表与历史回放、插件列表、文件/终端右侧面板、Pi Dark 星空流星 Canvas
-- 参考 Xiaomi MiMo Desktop / MiMo-Code 的界面与交互（暖白主题、布局、组件形态），后端完全使用 Pi；未复制 MiMo-Code 源码
-- 与 Android 端一致：开源 GPL-3.0；上游 AiCode/Termux/Pi/PiKit 来源在仓库 `LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md` 与 README 中标注
+- `main.js`：Electron 主进程 —— 创建无边框窗口；通过 `node-pty` 在指定工作目录启动官方 `mimo.exe`；转发 PTY 输入输出与窗口缩放；选择目录、窗口控制、单实例锁
+- `preload.js`：`contextBridge` 暴露受限 API（PTY、目录选择、窗口控制）
+- `renderer/`：xterm.js 终端页面 + 细窄标题栏（品牌 / 工作目录 / 重启）；`renderer/vendor/` 内置 xterm.js、addon-fit 与 CSS
+- `resources/mimo.exe`：官方 MiMo-Code v0.1.18 Windows x64 二进制（MIT，见 `resources/MIMOCODE_LICENSE`）
+- `resources/MIMOCODE_LICENSE`、`THIRD_PARTY_NOTICES.md`：上游许可与第三方声明
+- `scripts/fetch-mimo.ps1`：下载/解压官方二进制；`scripts/make-icon.ps1`：生成应用图标
+
+## 后续（Pi）
+
+当前阶段按官方开源 MiMo-Code 原样运行；下一步再把 `main.js` 中启动 `mimo.exe` 的 PTY 目标替换/桥接为 Pi，并按需调整 UI。旧的 v0.3.0 自研仿 MiMo 桌面 UI 已从 `windows/` 移除（保留在 Git 历史 `5dfd122`）。

@@ -76,17 +76,16 @@ APK：`ShkmCode-v2.8.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## Windows 桌面端（windows/）
 
-ShkmCode 同时提供 Windows 桌面端（Electron，`windows/` 目录），以本机 **Pi CLI**（`pi --mode rpc`）为 Agent 内核；界面参考 **Xiaomi MiMo Desktop / MiMo-Code**（暖白纸面、浅灰侧栏、三色标题栏、圆角输入卡片、右侧文件/终端栏），后端完全为 Pi：
+Windows 端已按“先全部使用官方开源 MiMo-Code、后续再接 Pi”的要求完全重写：
 
-- 流式对话（助手文本 / 思考折叠 / 工具调用卡片），支持追加 steer 与停止
-- Pi 会话持久化（独立 `--session-id`）与侧栏「最近任务」历史回放、本地搜索
-- 底部模型/思考等级切换（`set_model` / `set_thinking_level`）
-- 插件页列出 Pi 扩展命令 / 提示词模板 / 技能（`get_commands`）
-- 工作区文件浏览与文本编辑保存（Markdown 支持文档预览/编辑切换）；工作区内终端命令流式执行
-- Pi 状态/配置目录/主题设置（MiMo 纸白 / Pi Dark / 跟随系统）与免责声明
+- 基于官方开源 **XiaomiMiMo/MiMo-Code v0.1.18** Windows 二进制（`mimo.exe`，MIT）
+- Electron + xterm.js + node-pty（ConPTY）承载官方完整 TUI（会话、模型/供应商登录、主题、插件、MCP、技能等全部由官方提供）
+- 标题栏可切换工作目录、重启 MiMo-Code；支持 `Ctrl+Shift+C/V/A`；无边框三色圆点窗口
+- 单个 NSIS 安装器 EXE（安装后启动约 1–2 秒），类似小米桌面端安装方式
+- 后续再替换/桥接为 Pi；旧的自研仿桌面 UI（v0.3.0）保留在 Git 历史
 
-前置：本机已安装 Pi CLI 并加入 PATH（`pi --version` 可用，模型配置沿用 `%USERPROFILE%\.pi\agent`）。  
-构建/运行：`cd windows && npm install && npm start`；打包单文件便携 EXE：`npm run dist`（产物 `windows/dist-installer/ShkmCode-Setup-0.3.0-x64.exe`：单个安装器 EXE，约 115MB，一键安装后从快捷方式启动约 1–2 秒，类似小米桌面端）。详见 [windows/README.md](windows/README.md)。
+前置：拉取源码后执行 `cd windows && powershell -ExecutionPolicy Bypass -File scripts/fetch-mimo.ps1` 获取官方 `mimo.exe`（仓库不提交 130MB 二进制）。  
+构建/运行：`cd windows && npm install && npm start`；打包单文件安装器：`npm run dist`（产物 `windows/dist-installer/ShkmCode-Setup-0.4.0-x64.exe`）。详见 [windows/README.md](windows/README.md)。
 
 ## 构建
 

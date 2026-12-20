@@ -69,3 +69,5 @@ windows/*.zip
 
 windows/dist-single/
 windows/dist-installer/
+
+windows/resources/mimo.exe

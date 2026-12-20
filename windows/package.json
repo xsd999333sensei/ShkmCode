@@ -1,8 +1,8 @@
 {
   "name": "shkmcode-windows",
   "productName": "ShkmCode",
-  "version": "0.3.0",
-  "description": "ShkmCode for Windows — Pi-powered AI coding workstation (MiMo Desktop-style UI)",
+  "version": "0.4.0",
+  "description": "ShkmCode for Windows — 以官方开源 MiMo-Code TUI 为底座（后续再接 Pi）",
   "main": "main.js",
   "author": "ShkmCode",
   "license": "GPL-3.0",
@@ -12,7 +12,9 @@
   },
   "devDependencies": {
     "electron": "44.9.3",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "@xterm/xterm": "^6.0.0",
+    "@xterm/addon-fit": "^0.11.0"
   },
   "build": {
     "appId": "com.shkmcode.windows",
@@ -53,6 +55,23 @@
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "installerHeaderIcon": "assets/icon.ico"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "resources/mimo.exe",
+        "to": "mimo.exe"
+      },
+      {
+        "from": "resources/MIMOCODE_LICENSE",
+        "to": "MIMOCODE_LICENSE"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**/*"
+    ],
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "node-pty": "1.1.0"
   }
 }

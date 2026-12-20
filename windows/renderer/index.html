@@ -1,16 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ShkmCode</title>
+  <title>MiMoCode</title>
+  <link rel="stylesheet" href="vendor/xterm.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <canvas id="backdrop" aria-hidden="true"></canvas>
-
-  <!-- 无边框自定义标题栏（参考 Xiaomi MiMo Desktop 的左上角三色窗口按钮） -->
   <div class="titlebar">
     <div class="titlebar-left">
       <div class="traffic-lights" aria-label="窗口控制">
@@ -18,242 +16,30 @@
         <button class="tl tl-min" id="winMin" title="最小化" aria-label="最小化"></button>
         <button class="tl tl-max" id="winMax" title="最大化 / 还原" aria-label="最大化"></button>
       </div>
-      <button class="tb-icon" id="sidebarToggle" title="收起 / 展开侧栏" aria-label="切换侧栏"><svg class="icon-svg" viewBox="0 0 16 16"><rect x="1.8" y="2.5" width="12.4" height="11" rx="2.2"/><line x1="6.1" y1="2.7" x2="6.1" y2="13.3"/></svg></button>
-      <button class="tb-icon" id="tbBack" title="回到对话" aria-label="回到对话"><svg class="icon-svg" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button>
+      <span class="brand">MiMoCode</span>
+      <span class="brand-sub">官方开源内核 v0.1.18</span>
     </div>
-    <div class="titlebar-status" id="titlebarStatus">Pi · 未连接</div>
+    <button class="cwd-btn" id="pickFolder" title="切换工作目录（重启 MiMoCode）">
+      <svg class="icon-svg" viewBox="0 0 16 16"><path d="M2 4.2a1.4 1.4 0 0 1 1.4-1.4h3l1.4 1.6h4.8A1.4 1.4 0 0 1 14 5.8v6A1.4 1.4 0 0 1 12.6 13.2H3.4A1.4 1.4 0 0 1 2 11.8V4.2Z"/></svg>
+      <span id="workspaceLabel">…</span>
+    </button>
     <div class="titlebar-right">
-      <span class="tb-badge">ShkmCode Desktop</span>
+      <button class="tb-btn" id="restartBtn" title="重启 MiMoCode">
+        <svg class="icon-svg" viewBox="0 0 16 16"><path d="M12.8 8a4.8 4.8 0 1 1-1.5-3.5"/><path d="M12.9 2.7v2.8h-2.8"/></svg>
+        <span>重启</span>
+      </button>
     </div>
   </div>
-
-  <div class="app">
-    <!-- 左侧栏 -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-head">
-        <div class="brand-name">ShkmCode</div>
-        <div class="sidebar-head-actions">
-          <button class="tb-icon" id="searchBtn" title="搜索任务（本地会话标题）" aria-label="搜索任务"><svg class="icon-svg" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><line x1="10.2" y1="10.2" x2="13.4" y2="13.4"/></svg></button>
-          <button class="tb-icon" id="bellBtn" title="状态提示" aria-label="状态"><svg class="icon-svg" viewBox="0 0 16 16"><path d="M4 11.2h8l-1-1.6V6.8a3 3 0 0 0-6 0v2.8l-1 1.6Z"/><path d="M6.6 12.8a1.5 1.5 0 0 0 2.8 0"/></svg></button>
-        </div>
-      </div>
-
-      <div class="search-wrap hidden" id="searchWrap">
-        <input id="searchInput" type="text" placeholder="搜索最近任务…" spellcheck="false" />
-      </div>
-
-      <nav class="side-nav" aria-label="主导航">
-        <button id="newChat" class="side-link side-primary"><span class="side-ico"><svg class="icon-svg" viewBox="0 0 16 16"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span><span>新建任务</span></button>
-        <button class="side-link nav-item" data-tab="plugins"><span class="side-ico"><svg class="icon-svg" viewBox="0 0 16 16"><rect x="2.2" y="2.2" width="5" height="5" rx="1.2"/><rect x="8.8" y="2.2" width="5" height="5" rx="1.2"/><rect x="2.2" y="8.8" width="5" height="5" rx="1.2"/><path d="M8.8 11.3h5M11.3 8.8v5"/></svg></span><span>插件</span><span id="pluginCount" class="side-count"></span></button>
-        <button class="side-link nav-item" data-tab="files"><span class="side-ico"><svg class="icon-svg" viewBox="0 0 16 16"><path d="M2 4.2a1.4 1.4 0 0 1 1.4-1.4h3l1.4 1.6h4.8A1.4 1.4 0 0 1 14 5.8v6A1.4 1.4 0 0 1 12.6 13.2H3.4A1.4 1.4 0 0 1 2 11.8V4.2Z"/></svg></span><span>文件</span></button>
-        <button class="side-link nav-item" data-tab="terminal"><span class="side-ico"><svg class="icon-svg" viewBox="0 0 16 16"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="2"/><path d="m4.2 6 2.2 2-2.2 2M8.2 10h3.2"/></svg></span><span>终端</span></button>
-      </nav>
-
-      <div class="side-section">
-        <div class="side-section-title">项目 <span class="caret">⌄</span></div>
-        <button class="side-project" id="pickWorkspace" title="选择工作区文件夹">
-          <span class="side-ico"><svg class="icon-svg" viewBox="0 0 16 16"><path d="M2 4.2a1.4 1.4 0 0 1 1.4-1.4h3l1.4 1.6h4.8A1.4 1.4 0 0 1 14 5.8v6A1.4 1.4 0 0 1 12.6 13.2H3.4A1.4 1.4 0 0 1 2 11.8V4.2Z"/></svg></span>
-          <span id="projectName" class="project-name">未选择项目</span>
-          <span id="workspacePath" class="hidden"></span>
-        </button>
-        <div id="recentWorkspaces" class="recent-list"></div>
-      </div>
-
-      <div class="side-section recent-section">
-        <div class="side-section-title">最近 <span class="caret">⌄</span></div>
-        <div id="sessionList" class="session-list"></div>
-      </div>
-
-      <div class="sidebar-foot">
-        <button class="profile-card" id="settingsCard" title="设置">
-          <span class="avatar">π</span>
-          <span class="profile-text">
-            <strong>ShkmCode 探索者</strong>
-            <small id="piStatusText">正在连接 Pi…</small>
-          </span>
-          <span class="dot" id="piDot"></span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- 主区域 -->
-    <main class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <div class="task-title-wrap">
-            <span id="tabTitle" class="task-title">新任务</span>
-            <span id="taskSubtitle" class="task-sub"></span>
-          </div>
-        </div>
-        <div class="topbar-actions">
-          <span class="pi-pill" title="Pi RPC 连接状态">
-            <span class="dot" id="titlePiDot"></span>
-            <span id="titlePiStatus">连接中…</span>
-          </span>
-          <button id="toggleRightPane" class="topbar-icon" title="切换右侧文件 / 终端面板" aria-label="切换右侧面板"><svg class="icon-svg" viewBox="0 0 16 16"><rect x="1.8" y="2.5" width="12.4" height="11" rx="2.2"/><line x1="9.9" y1="2.7" x2="9.9" y2="13.3"/></svg></button>
-          <button id="restartPi" class="topbar-icon" title="重启 Pi" aria-label="重启 Pi"><svg class="icon-svg" viewBox="0 0 16 16"><path d="M12.8 8a4.8 4.8 0 1 1-1.5-3.5"/><path d="M12.9 2.7v2.8h-2.8"/></svg></button>
-        </div>
-      </header>
-
-      <div class="workspace-split" id="workspaceSplit">
-        <div class="center-pane">
-          <!-- 对话 -->
-          <section id="view-chat" class="view active">
-            <div id="messages" class="messages" aria-live="polite"></div>
-            <div class="composer-wrap">
-              <div id="thinkingMenu" class="menu menu-up menu-left hidden"></div>
-              <div id="modelMenu" class="menu menu-up menu-right hidden"></div>
-              <div class="composer">
-                <textarea id="input" rows="2" placeholder="继续探索，或提出新的目标…"></textarea>
-                <div class="composer-row">
-                  <div class="composer-left">
-                    <button class="comp-icon" id="pickWorkspacePlus" title="选择工作区文件夹" aria-label="选择工作区">＋</button>
-                    <button id="thinkingChip" class="mode-pill" title="切换思考等级（Pi 路线：工具自动放行，无权限弹窗）">
-                      <span class="shield-ico">✓</span>
-                      <span>思考</span>
-                      <span id="thinkingInfo" class="chip-val">—</span>
-                      <span class="chip-caret">⌄</span>
-                    </button>
-                  </div>
-                  <div class="composer-right">
-                    <button id="modelChip" class="model-chip" title="切换模型">
-                      <span id="modelInfo">选择模型</span>
-                      <span class="chip-caret">⌄</span>
-                    </button>
-                    <button id="stopBtn" class="send-btn stop hidden" title="停止" aria-label="停止">■</button>
-                    <button id="sendBtn" class="send-btn" title="发送（Enter）" aria-label="发送">↑</button>
-                  </div>
-                </div>
-              </div>
-              <div class="composer-caption">
-                <span id="captionModel" class="caption-left">Pi · ShkmCode</span>
-                <span id="busyHint" class="caption-right"></span>
-              </div>
-            </div>
-          </section>
-
-          <!-- 插件（Pi commands / skills / prompt templates） -->
-          <section id="view-plugins" class="view">
-            <div class="page-scroll">
-              <div class="page-head">
-                <div>
-                  <h2>插件与扩展</h2>
-                  <p class="page-desc">来自 Pi 的扩展命令、提示词模板与技能（<code>get_commands</code>）。点击条目可将 <code>/命令</code> 填入输入框。</p>
-                </div>
-                <button id="pluginsRefresh" class="btn btn-small">刷新</button>
-              </div>
-              <div id="pluginList" class="plugin-list"></div>
-              <div class="card">
-                <div class="card-title">Pi 扩展配置</div>
-                <p class="muted small">Pi 的扩展、技能、提示词模板与包安装在 <code>~/.pi/agent</code>。可在终端运行 <code>pi</code> 管理 packages，或打开配置目录后按 Pi 文档配置。Windows 端通过 <code>pi --mode rpc</code> 连接当前工作区。</p>
-                <div class="row gap">
-                  <button id="setOpenConfigPlugins" class="btn btn-small">打开 Pi 配置目录</button>
-                  <button class="btn btn-small" data-open-url="https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/PIKIT_REFERENCE.md">PiKit 参考</button>
-                  <button class="btn btn-small" data-open-url="https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/PI_ROUTE.md">Pi 路线说明</button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 设置 -->
-          <section id="view-settings" class="view">
-            <div class="page-scroll">
-              <h2>ShkmCode for Windows</h2>
-              <div class="card">
-                <div class="card-title">Pi 引擎</div>
-                <div class="kv"><span>连接状态</span><span id="setPiConn">—</span></div>
-                <div class="kv"><span>Pi 版本</span><span id="setPiVersion">—</span></div>
-                <div class="kv"><span>配置目录</span><span id="setPiConfig" class="mono-wrap">—</span></div>
-                <div class="row gap">
-                  <button id="setOpenConfig" class="btn btn-small">打开 Pi 配置目录</button>
-                  <button id="setRestartPi" class="btn btn-small">重启 Pi</button>
-                  <button id="setRefreshStatus" class="btn btn-small">刷新状态</button>
-                </div>
-                <p class="muted small">Windows 端通过本机 Pi CLI（<code>pi --mode rpc --session-id …</code>）驱动对话，会话保存在应用数据目录的 <code>pi-sessions</code>；模型登录/供应商配置沿用 Pi 的 <code>~/.pi/agent</code>。首次使用可在命令行运行 <code>pi</code> 后输入 <code>/login</code> 配置模型。</p>
-              </div>
-
-              <div class="card">
-                <div class="card-title">外观</div>
-                <div class="kv"><span>主题</span><span id="setTheme">—</span></div>
-                <div class="row gap">
-                  <button class="btn btn-small" data-theme-set="light">MiMo 纸白（默认）</button>
-                  <button class="btn btn-small" data-theme-set="dark">Pi Dark</button>
-                  <button class="btn btn-small" data-theme-set="system">跟随系统</button>
-                </div>
-              </div>
-
-              <div class="card">
-                <div class="card-title">免责声明与安全边界</div>
-                <p class="muted small">ShkmCode 通过本机 Pi CLI 与终端、文件系统交互，AI 可能在你的授权下读写文件、执行命令。请勿在不可信环境中无人值守运行，使用前请确认工作区与模型配置安全。手机操控、Root、Shizuku 等功能在 Windows 端不适用；相关风险由使用者自行承担。详细见仓库 <code>docs/TERMS.md</code>、<code>docs/PRIVACY.md</code>。</p>
-              </div>
-
-              <div class="card">
-                <div class="card-title">关于</div>
-                <div class="kv"><span>版本</span><span id="setAppVersion">—</span></div>
-                <div class="kv"><span>平台</span><span id="setPlatform">—</span></div>
-                <p class="muted small">界面参考 Xiaomi MiMo Desktop / MiMo-Code 桌面体验改写，底层使用 Pi Agent 运行时；ShkmCode 与小米无关。</p>
-                <div class="row gap">
-                  <button class="btn btn-small" data-open-url="https://github.com/xsd999333sensei/ShkmCode">GitHub 仓库</button>
-                  <button class="btn btn-small" data-open-url="https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/USER_GUIDE.md">使用手册</button>
-                  <button class="btn btn-small" data-open-url="https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/README.md">文档索引</button>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <!-- 右侧文件 / 终端面板（类似 MiMo 桌面端右侧产物/研究报告栏） -->
-        <aside id="rightPane" class="right-pane">
-          <div class="right-head">
-            <div class="right-tabs">
-              <button class="right-tab active" data-right="files">文件</button>
-              <button class="right-tab" data-right="terminal">终端</button>
-            </div>
-            <button id="closeRightPane" class="topbar-icon" title="收起右侧面板" aria-label="收起右侧面板"><svg class="icon-svg" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
-          </div>
-
-          <section id="view-files" class="view right-view">
-            <div class="view-toolbar">
-              <button id="filesUp" class="btn btn-small">↑ 上一级</button>
-              <span id="filePath" class="path-text">/</span>
-              <div class="spacer"></div>
-              <button id="filesRefresh" class="btn btn-small">刷新</button>
-            </div>
-            <div class="files-layout">
-              <div id="fileList" class="file-list"></div>
-              <div id="fileEditor" class="file-editor hidden">
-                <div class="view-toolbar">
-                  <span id="editorName" class="path-text"></span>
-                  <div class="spacer"></div>
-                  <button id="togglePreview" class="btn btn-small hidden">编辑</button>
-                  <button id="saveFile" class="btn btn-primary btn-small">保存</button>
-                  <button id="closeEditor" class="btn btn-small">关闭</button>
-                </div>
-                <div id="filePreview" class="file-preview hidden"></div>
-                <textarea id="fileContent" spellcheck="false"></textarea>
-              </div>
-            </div>
-          </section>
-
-          <section id="view-terminal" class="view right-view">
-            <div class="view-toolbar">
-              <span class="path-text">终端 · <span id="termCwd"></span></span>
-              <div class="spacer"></div>
-              <button id="termKill" class="btn btn-small btn-danger">■ 终止</button>
-              <button id="termClear" class="btn btn-small">清空</button>
-            </div>
-            <div id="termOut" class="term-out"></div>
-            <div class="term-input-row">
-              <span class="term-prompt">$</span>
-              <input id="termInput" type="text" placeholder="输入命令并回车运行（在工作区目录下执行）" spellcheck="false" />
-              <button id="termRun" class="btn btn-primary btn-small">运行</button>
-            </div>
-          </section>
-        </aside>
-      </div>
-    </main>
+  <div id="terminalWrap" class="terminal-wrap"></div>
+  <div id="overlay" class="overlay hidden">
+    <div class="overlay-card">
+      <div class="overlay-title" id="overlayTitle">正在启动 MiMoCode…</div>
+      <div class="overlay-desc" id="overlayDesc"></div>
+      <button class="overlay-btn hidden" id="overlayRetry">重新启动</button>
+    </div>
   </div>
-  <div id="toast" class="toast hidden"></div>
+  <script src="vendor/xterm.js"></script>
+  <script src="vendor/addon-fit.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
