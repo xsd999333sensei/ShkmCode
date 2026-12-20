@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShkmCode</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">π</span>
+        <div class="brand-text">
+          <span class="brand-name">ShkmCode</span>
+          <span class="brand-sub">Windows · Pi Agent</span>
+        </div>
+      </div>
+
+      <div class="workspace-card">
+        <div class="label">工作区</div>
+        <div id="workspacePath" class="workspace-path">未选择文件夹</div>
+        <button id="pickWorkspace" class="btn btn-small">选择文件夹…</button>
+      </div>
+
+      <button id="newChat" class="btn btn-primary btn-block">＋ 新对话</button>
+
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-tab="chat"><span class="nav-ico">◈</span>对话</button>
+        <button class="nav-item" data-tab="files"><span class="nav-ico">▤</span>文件</button>
+        <button class="nav-item" data-tab="terminal"><span class="nav-ico">▸_</span>终端</button>
+        <button class="nav-item" data-tab="settings"><span class="nav-ico">⚙</span>设置</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="piBadge" class="status-line" title="Pi RPC 连接状态">
+          <span class="dot" id="piDot"></span>
+          <span id="piStatusText">正在连接 Pi…</span>
+        </div>
+        <button id="themeToggle" class="btn btn-small btn-ghost">◐ 主题</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span id="tabTitle">对话</span>
+          <span id="modelInfo" class="muted small"></span>
+        </div>
+        <div class="topbar-actions">
+          <button id="restartPi" class="btn btn-small">重启 Pi</button>
+        </div>
+      </header>
+
+      <section id="view-chat" class="view active">
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div class="composer">
+          <textarea id="input" rows="3" placeholder="Give Pi a goal…（Enter 发送 · Shift+Enter 换行）"></textarea>
+          <div class="composer-foot">
+            <span id="busyHint" class="muted small"></span>
+            <div class="composer-actions">
+              <button id="stopBtn" class="btn btn-small btn-danger hidden">■ 停止</button>
+              <button id="sendBtn" class="btn btn-primary">↑ 发送</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-files" class="view">
+        <div class="view-toolbar">
+          <button id="filesUp" class="btn btn-small">↑ 上一级</button>
+          <span id="filePath" class="path-text">/</span>
+          <button id="filesRefresh" class="btn btn-small">刷新</button>
+        </div>
+        <div class="files-layout">
+          <div id="fileList" class="file-list"></div>
+          <div id="fileEditor" class="file-editor hidden">
+            <div class="view-toolbar">
+              <span id="editorName" class="path-text"></span>
+              <div class="spacer"></div>
+              <button id="saveFile" class="btn btn-primary btn-small">保存</button>
+              <button id="closeEditor" class="btn btn-small">关闭</button>
+            </div>
+            <textarea id="fileContent" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-terminal" class="view">
+        <div class="view-toolbar">
+          <span class="path-text">终端 · <span id="termCwd"></span></span>
+          <div class="spacer"></div>
+          <button id="termKill" class="btn btn-small btn-danger">■ 终止</button>
+          <button id="termClear" class="btn btn-small">清空</button>
+        </div>
+        <div id="termOut" class="term-out"></div>
+        <div class="term-input-row">
+          <span class="term-prompt">$</span>
+          <input id="termInput" type="text" placeholder="输入命令并回车运行（在工作区目录下执行）" spellcheck="false" />
+          <button id="termRun" class="btn btn-primary btn-small">运行</button>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <div class="settings-scroll">
+          <h2>ShkmCode for Windows</h2>
+          <div class="card">
+            <div class="card-title">Pi 引擎</div>
+            <div class="kv"><span>连接状态</span><span id="setPiConn">—</span></div>
+            <div class="kv"><span>Pi 版本</span><span id="setPiVersion">—</span></div>
+            <div class="kv"><span>配置目录</span><span id="setPiConfig" class="mono-wrap">—</span></div>
+            <div class="row gap">
+              <button id="setOpenConfig" class="btn btn-small">打开 Pi 配置目录</button>
+              <button id="setRestartPi" class="btn btn-small">重启 Pi</button>
+              <button id="setRefreshStatus" class="btn btn-small">刷新状态</button>
+            </div>
+            <p class="muted small">Windows 端通过本机已安装的 Pi CLI（<code>pi --mode rpc --no-session</code>）驱动对话，模型登录/供应商配置沿用 Pi 的 <code>~/.pi/agent</code>。首次使用可在命令行运行 <code>pi</code> 后输入 <code>/login</code> 配置模型，或在 <code>~/.pi/agent/settings.json</code> 配置默认模型与工具（如 <code>{"defaultTools":["+codemode"]}</code> 启用 Codemode）。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">外观</div>
+            <div class="kv"><span>主题</span><span id="setTheme">—</span></div>
+            <div class="row gap">
+              <button class="btn btn-small" data-theme-set="dark">Pi Dark</button>
+              <button class="btn btn-small" data-theme-set="light">Pi Light</button>
+              <button class="btn btn-small" data-theme-set="system">跟随系统</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">免责声明与安全边界</div>
+            <p class="muted small">ShkmCode 通过本机 Pi CLI 与终端、文件系统交互，AI 可能在你的授权下读写文件、执行命令。请勿在不可信环境中无人值守运行，使用前请确认工作区与模型配置安全。手机操控、Root、Shizuku 等功能在 Windows 端不适用；相关 Risks 由使用者自行承担。详细见仓库 <code>docs/TERMS.md</code>、<code>docs/PRIVACY.md</code>。</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">关于</div>
+            <div class="kv"><span>版本</span><span id="setAppVersion">—</span></div>
+            <div class="kv"><span>平台</span><span id="setPlatform">—</span></div>
+            <div class="row gap">
+              <button class="btn btn-small" data-open-url="https://github.com/xsd999333sensei/ShkmCode">GitHub 仓库</button>
+              <button class="btn btn-small" data-open-url="https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/USER_GUIDE.md">使用手册</button>
+              <button class="btn btn-small" data-open-url="https://github.com/xsd999333sensei/ShkmCode/blob/main/docs/README.md">文档索引</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

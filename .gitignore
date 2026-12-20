@@ -61,3 +61,8 @@ keystore/
 app/keystore/
 app/keystore.properties
 *.jks
+
+# Windows desktop
+windows/node_modules/
+windows/dist/
+windows/*.zip
