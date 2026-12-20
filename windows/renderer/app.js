@@ -30,6 +30,7 @@
     toolCards: new Map(),
     fileRel: '',
     editingFile: null,
+    previewing: false,
     activeShellId: null,
     termStreams: new Map(),
     models: [],
@@ -58,6 +59,8 @@
     els.fileEditor = $('#fileEditor');
     els.editorName = $('#editorName');
     els.fileContent = $('#fileContent');
+    els.filePreview = $('#filePreview');
+    els.togglePreview = $('#togglePreview');
     els.termCwd = $('#termCwd');
     els.termOut = $('#termOut');
     els.termInput = $('#termInput');
@@ -1091,6 +1094,24 @@
     els.fileList.append(row);
   }
 
+  function isMarkdownFile(rel) {
+    return /\.(md|markdown|mdx)$/i.test(rel || '');
+  }
+
+  function renderFilePreview() {
+    if (!els.filePreview) return;
+    const raw = els.fileContent ? els.fileContent.value : '';
+    els.filePreview.innerHTML = isMarkdownFile(state.editingFile) ? renderMarkdown(raw) : '';
+  }
+
+  function setPreviewMode(preview) {
+    state.previewing = !!preview && isMarkdownFile(state.editingFile);
+    if (els.filePreview) els.filePreview.classList.toggle('hidden', !state.previewing);
+    if (els.fileContent) els.fileContent.classList.toggle('hidden', state.previewing);
+    if (els.togglePreview) els.togglePreview.textContent = state.previewing ? '编辑' : '预览';
+    if (state.previewing) renderFilePreview();
+  }
+
   async function openFile(rel) {
     const res = await api.files.read(state.workspace, rel);
     if (!res || !res.ok) { toast('打开失败：' + ((res && res.error) || '未知错误')); return; }
@@ -1098,6 +1119,9 @@
     els.editorName.textContent = rel;
     els.fileContent.value = res.content;
     els.fileEditor.classList.remove('hidden');
+    const md = isMarkdownFile(rel);
+    if (els.togglePreview) els.togglePreview.classList.toggle('hidden', !md);
+    setPreviewMode(md);
   }
 
   async function saveFile() {
@@ -1368,6 +1392,18 @@
     $('#closeEditor').addEventListener('click', () => {
       els.fileEditor.classList.add('hidden');
       state.editingFile = null;
+      state.previewing = false;
+      if (els.filePreview) els.filePreview.innerHTML = '';
+    });
+    $('#togglePreview')?.addEventListener('click', () => setPreviewMode(!state.previewing));
+    $('#filePreview')?.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy]');
+      if (copyBtn) {
+        navigator.clipboard.writeText(decodeURIComponent(copyBtn.getAttribute('data-copy') || '')).then(() => toast('已复制')).catch(() => toast('复制失败'));
+        return;
+      }
+      const link = e.target.closest('[data-href]');
+      if (link) api.openExternal(link.getAttribute('data-href'));
     });
 
     // 终端
@@ -1443,15 +1479,23 @@
     ensureWelcome();
     autoResizeInput();
     refreshAppInfo();
-    refreshSettingsStatus();
+    setBusyUI();
+    if (state.rightOpen) selectRightTab(state.rightTab);
+    // 先完成首屏绘制，再在下一帧启动 Pi，避免冷启动等待 Pi 进程/历史消息阻塞界面显示
+    const bootPi = async () => {
+      if (state.workspace) {
+        await startPi(false);
+      } else {
+        setPiStatus('off', '未选择工作区');
+        setRightOpen(false);
+      }
+    };
     if (state.workspace) {
-      await startPi(false);
-      if (state.rightOpen) selectRightTab(state.rightTab);
+      requestAnimationFrame(() => { setTimeout(bootPi, 0); });
     } else {
       setPiStatus('off', '未选择工作区');
       setRightOpen(false);
     }
-    setBusyUI();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

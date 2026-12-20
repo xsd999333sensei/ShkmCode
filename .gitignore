@@ -68,3 +68,4 @@ windows/dist/
 windows/*.zip
 
 windows/dist-single/
+windows/dist-installer/

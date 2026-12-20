@@ -1,14 +1,14 @@
 {
   "name": "shkmcode-windows",
   "productName": "ShkmCode",
-  "version": "0.2.0",
-  "description": "ShkmCode for Windows — Pi-powered AI coding workstation (MiMo Desktop-inspired UI)",
+  "version": "0.3.0",
+  "description": "ShkmCode for Windows — Pi-powered AI coding workstation (MiMo Desktop-style UI)",
   "main": "main.js",
   "author": "ShkmCode",
   "license": "GPL-3.0",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win portable --x64"
+    "dist": "electron-builder --win nsis --x64"
   },
   "devDependencies": {
     "electron": "44.9.3",
@@ -19,7 +19,7 @@
     "productName": "ShkmCode",
     "copyright": "ShkmCode · GPL-3.0",
     "directories": {
-      "output": "dist-single",
+      "output": "dist-installer",
       "buildResources": "assets"
     },
     "files": [
@@ -32,18 +32,27 @@
     "win": {
       "target": [
         {
-          "target": "portable",
+          "target": "nsis",
           "arch": [
             "x64"
           ]
         }
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "ShkmCode-${version}-win-x64.exe"
+      "artifactName": "ShkmCode-Setup-${version}-x64.exe"
     },
-    "portable": {
-      "artifactName": "ShkmCode-${version}-win-x64.exe",
-      "requestExecutionLevel": "user"
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "ShkmCode-Setup-${version}-x64.exe",
+      "shortcutName": "ShkmCode",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico"
     }
   }
 }

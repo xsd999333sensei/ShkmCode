@@ -17,7 +17,8 @@ function createWindow() {
     minWidth: 960,
     minHeight: 620,
     frame: false,
-    backgroundColor: '#0E0E10',
+    show: false,
+    backgroundColor: '#FAF8F4',
     autoHideMenuBar: true,
     title: 'ShkmCode',
     icon: path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
@@ -28,6 +29,7 @@ function createWindow() {
       sandbox: false
     }
   });
+  mainWindow.once('ready-to-show', () => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show(); });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   const notifyMax = () => sendToRenderer('win:maximized', mainWindow ? mainWindow.isMaximized() : false);
   mainWindow.on('maximize', notifyMax);
@@ -262,10 +264,23 @@ ipcMain.handle('win:toggleMaximize', () => {
 ipcMain.handle('win:close', () => { if (mainWindow) mainWindow.close(); return true; });
 ipcMain.handle('win:isMaximized', () => (mainWindow ? mainWindow.isMaximized() : false));
 
-app.whenReady().then(() => {
-  createWindow();
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
-});
+if (process.platform === 'win32') app.setAppUserModelId('com.shkmcode.windows');
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  });
+  app.whenReady().then(() => {
+    createWindow();
+    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  });
+}
 
 app.on('window-all-closed', () => {
   stopPi();

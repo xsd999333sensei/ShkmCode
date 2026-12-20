@@ -82,11 +82,11 @@ ShkmCode 同时提供 Windows 桌面端（Electron，`windows/` 目录），以�
 - Pi 会话持久化（独立 `--session-id`）与侧栏「最近任务」历史回放、本地搜索
 - 底部模型/思考等级切换（`set_model` / `set_thinking_level`）
 - 插件页列出 Pi 扩展命令 / 提示词模板 / 技能（`get_commands`）
-- 工作区文件浏览与文本编辑保存；工作区内终端命令流式执行
+- 工作区文件浏览与文本编辑保存（Markdown 支持文档预览/编辑切换）；工作区内终端命令流式执行
 - Pi 状态/配置目录/主题设置（MiMo 纸白 / Pi Dark / 跟随系统）与免责声明
 
 前置：本机已安装 Pi CLI 并加入 PATH（`pi --version` 可用，模型配置沿用 `%USERPROFILE%\.pi\agent`）。  
-构建/运行：`cd windows && npm install && npm start`；打包单文件便携 EXE：`npm run dist`（产物 `windows/dist-single/ShkmCode-0.2.0-win-x64.exe`，单文件约 105MB，无需附带文件夹）。详见 [windows/README.md](windows/README.md)。
+构建/运行：`cd windows && npm install && npm start`；打包单文件便携 EXE：`npm run dist`（产物 `windows/dist-installer/ShkmCode-Setup-0.3.0-x64.exe`：单个安装器 EXE，约 115MB，一键安装后从快捷方式启动约 1–2 秒，类似小米桌面端）。详见 [windows/README.md](windows/README.md)。
 
 ## 构建
 
