@@ -19,7 +19,7 @@ contextBridge.exposeInMainWorld('shkm', {
   openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
 
   pi: {
-    start: (cwd) => ipcRenderer.invoke('pi:start', cwd),
+    start: (cwd, sessionId) => ipcRenderer.invoke('pi:start', cwd, sessionId),
     send: (payload) => ipcRenderer.invoke('pi:send', payload),
     stop: () => ipcRenderer.invoke('pi:stop'),
     status: () => ipcRenderer.invoke('pi:status'),

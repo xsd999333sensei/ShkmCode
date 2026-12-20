@@ -5,10 +5,23 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const api = window.shkm;
 
+  function genSessionId() {
+    return 'shkm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
   const state = {
     workspace: localStorage.getItem('shkm.workspace') || '',
-    theme: localStorage.getItem('shkm.theme') || 'system',
+    theme: localStorage.getItem('shkm.theme.v2') || 'light',
     tab: 'chat',
+    mainTab: 'chat',
+    rightTab: 'files',
+    rightOpen: true,
+    sessionId: localStorage.getItem('shkm.session') || genSessionId(),
+    sessionTitle: '',
+    sessions: (() => { try { const a = JSON.parse(localStorage.getItem('shkm.sessions') || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } })(),
+    commands: [],
+    loadingHistory: false,
+    searchQuery: '',
     piConnected: false,
     piStarting: false,
     busy: false,
@@ -57,6 +70,20 @@
     els.thinkingMenu = $('#thinkingMenu');
     els.recentWorkspaces = $('#recentWorkspaces');
     els.titlebarStatus = $('#titlebarStatus');
+    els.sidebar = $('#sidebar');
+    els.titlePiStatus = $('#titlePiStatus');
+    els.titlePiDot = $('#titlePiDot');
+    els.tabTitle = $('#tabTitle');
+    els.taskSubtitle = $('#taskSubtitle');
+    els.sessionList = $('#sessionList');
+    els.searchWrap = $('#searchWrap');
+    els.searchInput = $('#searchInput');
+    els.pluginList = $('#pluginList');
+    els.pluginCount = $('#pluginCount');
+    els.rightPane = $('#rightPane');
+    els.toggleRightPane = $('#toggleRightPane');
+    els.captionModel = $('#captionModel');
+    els.projectName = $('#projectName');
   }
 
   function toast(message, ms = 3200) {
@@ -169,7 +196,7 @@
   function applyTheme() {
     const resolved = resolvedTheme();
     document.documentElement.setAttribute('data-theme', resolved);
-    const label = state.theme === 'system' ? `跟随系统（${resolved === 'dark' ? 'Pi Dark' : 'Pi Light'}）` : (resolved === 'dark' ? 'Pi Dark' : 'Pi Light');
+    const label = state.theme === 'system' ? `跟随系统（${resolved === 'dark' ? 'Pi Dark' : 'MiMo 纸白'}）` : (resolved === 'dark' ? 'Pi Dark' : 'MiMo 纸白（默认）');
     const st = $('#setTheme');
     if (st) st.textContent = label;
     Starfield.refreshPalette();
@@ -177,7 +204,7 @@
 
   function setTheme(theme) {
     state.theme = theme;
-    localStorage.setItem('shkm.theme', theme);
+    localStorage.setItem('shkm.theme.v2', theme);
     applyTheme();
   }
 
@@ -304,7 +331,9 @@
 
     function loop(now) {
       if (!startNs) startNs = now;
-      draw((now - startNs) / 1000);
+      if (document.documentElement.getAttribute('data-theme') === 'dark') {
+        draw((now - startNs) / 1000);
+      }
       raf = requestAnimationFrame(loop);
     }
 
@@ -323,10 +352,11 @@
   // ── 状态显示 ──────────────────────────────────────────────────────────
   function setPiStatus(mode, text) {
     state.piConnected = mode === 'on' || mode === 'busy';
+    const dotCls = 'dot' + (mode === 'on' ? ' on' : mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : '');
     if (els.piStatusText) els.piStatusText.textContent = text;
-    if (els.piDot) {
-      els.piDot.className = 'dot' + (mode === 'on' ? ' on' : mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : '');
-    }
+    if (els.piDot) els.piDot.className = dotCls;
+    if (els.titlePiDot) els.titlePiDot.className = dotCls;
+    if (els.titlePiStatus) els.titlePiStatus.textContent = text || 'Pi';
     const conn = $('#setPiConn');
     if (conn) conn.textContent = mode === 'err' ? '未连接/错误' : (state.piConnected ? '已连接' : '连接中');
     if (els.titlebarStatus) {
@@ -336,21 +366,29 @@
 
   function setBusyUI() {
     if (els.stopBtn) els.stopBtn.classList.toggle('hidden', !state.busy);
-    if (els.sendBtn) els.sendBtn.textContent = state.busy ? '↪ 追加' : '↑ 发送';
-    if (els.busyHint) els.busyHint.textContent = state.busy ? 'Pi 正在工作…（可输入追加指令或点停止）' : '';
-    const dot = els.piDot;
-    if (dot) {
-      if (state.busy) dot.className = 'dot busy';
-      else if (!state.piConnected) dot.className = 'dot err';
-      else dot.className = 'dot on';
+    if (els.sendBtn) {
+      els.sendBtn.textContent = state.busy ? '↪' : '↑';
+      els.sendBtn.title = state.busy ? '追加指令（steer）' : '发送（Enter）';
+      els.sendBtn.setAttribute('aria-label', state.busy ? '追加指令' : '发送');
     }
+    if (els.busyHint) els.busyHint.textContent = state.busy ? 'Pi 正在工作…（可追加指令或停止）' : '';
+    const dotCls = 'dot' + (state.busy ? ' busy' : (!state.piConnected ? ' err' : ' on'));
+    if (els.piDot) els.piDot.className = dotCls;
+    if (els.titlePiDot) els.titlePiDot.className = dotCls;
   }
 
   function ensureWelcome() {
     if (els.messages.children.length > 0) return;
     const w = document.createElement('div');
     w.className = 'welcome';
-    w.innerHTML = '<h1>ShkmCode</h1><div>Pi-powered AI coding workstation for Windows</div><div class="small" style="margin-top:8px">选择工作区后，给 Pi 一个目标：它可以检查文件、运行命令、编辑内容并完成多步骤任务。<br>Enter 发送 · Shift+Enter 换行</div>';
+    w.innerHTML = `<div class="welcome-eyebrow">SHKMCODE · PI AGENT</div>
+      <h1>今天想让 Pi 完成什么？</h1>
+      <p class="welcome-sub">选择工作区后，给 Pi 一个目标：它可以检查文件、运行命令、编辑内容并完成多步骤任务。模型、工具与扩展均来自本机 Pi。</p>
+      <div class="suggest-list">
+        <button class="suggest-card" data-prompt="请浏览当前工作区，概述项目结构、技术栈和关键入口文件。"><span class="suggest-ico">⌕</span><span class="suggest-text"><strong>探索当前项目</strong><small>浏览目录结构，总结技术栈与关键入口</small></span><span class="suggest-arrow">↗</span></button>
+        <button class="suggest-card" data-prompt="请检查当前项目，运行测试或构建，定位并修复发现的问题。"><span class="suggest-ico">⚙</span><span class="suggest-text"><strong>检查并修复问题</strong><small>运行测试或构建，定位错误并给出修复</small></span><span class="suggest-arrow">↗</span></button>
+        <button class="suggest-card" data-prompt="请帮我实现一个新功能："><span class="suggest-ico">✦</span><span class="suggest-text"><strong>实现一个新功能</strong><small>描述需求，Pi 会读写文件并执行命令</small></span><span class="suggest-arrow">↗</span></button>
+      </div>`;
     els.messages.append(w);
   }
 
@@ -487,9 +525,14 @@
   }
 
   function updateModelChips() {
+    const label = modelLabel(state.currentModel);
     if (els.modelInfo) {
-      els.modelInfo.textContent = modelLabel(state.currentModel);
-      els.modelInfo.title = modelLabel(state.currentModel);
+      els.modelInfo.textContent = label;
+      els.modelInfo.title = label;
+    }
+    if (els.captionModel) {
+      els.captionModel.textContent = state.currentModel ? label : 'Pi · ShkmCode';
+      els.captionModel.title = label;
     }
     if (els.thinkingInfo) {
       const levels = state.thinkingLevels || [];
@@ -577,6 +620,206 @@
     state.recent = list;
     localStorage.setItem('shkm.recent', JSON.stringify(list));
     renderRecentWorkspaces();
+  }
+
+  // ── 会话（Pi --session-id 持久化 + 侧栏最近任务） ─────────────────────
+  function workspaceName(path) {
+    if (!path) return '未选择项目';
+    const parts = String(path).split(/[\\/]/).filter(Boolean);
+    return parts[parts.length - 1] || path;
+  }
+
+  function loadSessions() {
+    try {
+      const arr = JSON.parse(localStorage.getItem('shkm.sessions') || '[]');
+      state.sessions = Array.isArray(arr) ? arr.filter((s) => s && s.id) : [];
+    } catch { state.sessions = []; }
+    const current = state.sessions.find((s) => s.id === state.sessionId);
+    state.sessionTitle = current ? (current.title || '新任务') : '';
+  }
+
+  function saveSessions() {
+    state.sessions.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    state.sessions = state.sessions.slice(0, 40);
+    localStorage.setItem('shkm.sessions', JSON.stringify(state.sessions));
+  }
+
+  function currentSession() {
+    return state.sessions.find((s) => s.id === state.sessionId);
+  }
+
+  function upsertSession() {
+    if (!state.workspace) return;
+    let entry = currentSession();
+    if (!entry) {
+      entry = { id: state.sessionId, title: state.sessionTitle || '新任务', updated: Date.now(), workspace: state.workspace };
+      state.sessions.unshift(entry);
+    } else {
+      entry.title = state.sessionTitle || entry.title || '新任务';
+      entry.updated = Date.now();
+      entry.workspace = state.workspace;
+    }
+    saveSessions();
+    renderSessions();
+  }
+
+  function updateTopbarTitle() {
+    if (!els.tabTitle) return;
+    if (state.mainTab === 'plugins') els.tabTitle.textContent = '插件与扩展';
+    else if (state.mainTab === 'settings') els.tabTitle.textContent = '设置';
+    else els.tabTitle.textContent = state.sessionTitle || '新任务';
+    if (els.taskSubtitle) els.taskSubtitle.textContent = state.workspace ? workspaceName(state.workspace) : '';
+  }
+
+  function renderSessions() {
+    if (!els.sessionList) return;
+    els.sessionList.innerHTML = '';
+    const q = (state.searchQuery || '').trim().toLowerCase();
+    const list = state.sessions
+      .filter((s) => !q || String(s.title || '').toLowerCase().includes(q) || String(s.workspace || '').toLowerCase().includes(q))
+      .slice(0, 20);
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'session-empty';
+      empty.textContent = q ? '没有匹配的任务' : '暂无最近任务';
+      els.sessionList.append(empty);
+      return;
+    }
+    for (const item of list) {
+      const btn = document.createElement('button');
+      btn.className = 'session-item' + (item.id === state.sessionId ? ' active' : '');
+      btn.title = `${item.title || '新任务'} · ${item.workspace || ''}`;
+      btn.innerHTML = '<span class="session-dot"></span><span class="session-title"></span>';
+      $('.session-title', btn).textContent = item.title || '新任务';
+      btn.addEventListener('click', () => openSession(item));
+      els.sessionList.append(btn);
+    }
+  }
+
+  async function openSession(item) {
+    if (!item) return;
+    if (item.id === state.sessionId && (!item.workspace || item.workspace === state.workspace)) {
+      setCenterView('chat');
+      return;
+    }
+    state.sessionId = item.id;
+    state.sessionTitle = item.title || '新任务';
+    localStorage.setItem('shkm.session', state.sessionId);
+    if (item.workspace && item.workspace !== state.workspace) {
+      state.workspace = item.workspace;
+      localStorage.setItem('shkm.workspace', state.workspace);
+      rememberWorkspace(state.workspace);
+      state.fileRel = '';
+      state.editingFile = null;
+      if (els.fileEditor) els.fileEditor.classList.add('hidden');
+      updateWorkspaceUI();
+    }
+    updateTopbarTitle();
+    renderSessions();
+    clearTranscript();
+    setCenterView('chat');
+    if (state.workspace) await restartPi();
+  }
+
+  // ── 历史消息回放 ─────────────────────────────────────────────────────
+  function messageText(content) {
+    if (!content) return '';
+    if (typeof content === 'string') return content;
+    if (Array.isArray(content)) {
+      return content.map((b) => {
+        if (!b) return '';
+        if (typeof b === 'string') return b;
+        if (b.type === 'text' && typeof b.text === 'string') return b.text;
+        return '';
+      }).filter(Boolean).join('\n');
+    }
+    return '';
+  }
+
+  function renderHistory(messages) {
+    clearTranscript();
+    let count = 0;
+    for (const msg of messages || []) {
+      if (!msg) continue;
+      if (msg.role === 'user') {
+        const text = messageText(msg.content);
+        if (text) { addUserMessage(text); count++; }
+      } else if (msg.role === 'assistant') {
+        const blocks = Array.isArray(msg.content) ? msg.content : [];
+        const thoughts = blocks.filter((b) => b && b.type === 'thinking' && !b.redacted && b.thinking).map((b) => b.thinking);
+        const texts = blocks.filter((b) => b && b.type === 'text' && b.text).map((b) => b.text);
+        if (thoughts.length || texts.length) {
+          const wrap = document.createElement('div');
+          wrap.className = 'msg msg-assistant';
+          if (thoughts.length) {
+            const d = document.createElement('details');
+            d.className = 'thinking';
+            d.innerHTML = '<summary>思考过程</summary><pre></pre>';
+            $('pre', d).textContent = thoughts.join('\n');
+            wrap.append(d);
+          }
+          if (texts.length) {
+            const c = document.createElement('div');
+            c.className = 'content';
+            c.innerHTML = renderMarkdown(texts.join(''));
+            wrap.append(c);
+          }
+          els.messages.append(wrap);
+          count++;
+        }
+        for (const b of blocks) {
+          if (b && b.type === 'toolCall') addToolCard(b.id, b.name, b.arguments);
+        }
+        if (msg.stopReason === 'error' || msg.stopReason === 'aborted') {
+          const err = document.createElement('div');
+          err.className = 'msg-error';
+          err.textContent = msg.stopReason === 'aborted' ? '已中止' : (msg.errorMessage || '模型请求失败');
+          els.messages.append(err);
+        }
+      } else if (msg.role === 'toolResult') {
+        finishToolCard(msg.toolCallId, msg.content, msg.isError, null);
+      } else if (msg.role === 'custom' || msg.role === 'branchSummary' || msg.role === 'compactionSummary') {
+        const t = messageText(msg.content || msg.summary);
+        if (t) addSystemMessage(t.slice(0, 800));
+      }
+    }
+    if (!count && state.toolCards.size === 0) ensureWelcome();
+    else scrollBottom();
+  }
+
+  // ── 插件（Pi get_commands） ──────────────────────────────────────────
+  const SOURCE_LABELS = { extension: '扩展命令', prompt: '提示词模板', skill: '技能', command: '命令' };
+
+  function renderPlugins() {
+    if (!els.pluginList) return;
+    const cmds = state.commands || [];
+    if (els.pluginCount) els.pluginCount.textContent = cmds.length ? String(cmds.length) : '';
+    els.pluginList.innerHTML = '';
+    if (!cmds.length) {
+      const empty = document.createElement('div');
+      empty.className = 'plugin-empty';
+      empty.textContent = '尚未获取到 Pi 命令 / 技能 / 提示词模板。连接 Pi 后点击右上角「刷新」，或在 ~/.pi/agent 安装 Pi 扩展与技能。';
+      els.pluginList.append(empty);
+      return;
+    }
+    for (const cmd of cmds) {
+      const item = document.createElement('button');
+      item.className = 'plugin-item';
+      const name = '/' + (cmd.name || '');
+      item.innerHTML = '<span class="suggest-ico">⌘</span><span class="plugin-info"><span class="plugin-name"></span><span class="plugin-desc"></span></span><span class="plugin-tag"></span>';
+      $('.plugin-name', item).textContent = name;
+      $('.plugin-desc', item).textContent = cmd.description || '（无描述）';
+      $('.plugin-tag', item).textContent = SOURCE_LABELS[cmd.source] || cmd.source || '命令';
+      item.title = `填入 ${name}`;
+      item.addEventListener('click', () => {
+        switchTab('chat');
+        els.input.value = '/' + cmd.name + ' ';
+        els.input.focus();
+        autoResizeInput();
+        toast(`已填入 /${cmd.name}`);
+      });
+      els.pluginList.append(item);
+    }
   }
 
   // ── Pi RPC 事件处理 ───────────────────────────────────────────────────
@@ -680,6 +923,21 @@
     if (rec.command === 'set_thinking_level' && rec.success) {
       return;
     }
+    if (rec.command === 'get_commands') {
+      if (rec.success) {
+        const list = (rec.data && rec.data.commands) || [];
+        state.commands = Array.isArray(list) ? list : [];
+        renderPlugins();
+      }
+      return;
+    }
+    if (rec.command === 'get_messages') {
+      if (rec.success && state.loadingHistory) {
+        state.loadingHistory = false;
+        renderHistory((rec.data && rec.data.messages) || []);
+      }
+      return;
+    }
     if (rec.success === false) {
       const message = rec.error || `Pi 命令失败：${rec.command || '未知'}`;
       if (rec.command === 'prompt' || rec.command === 'steer' || rec.command === 'follow_up') {
@@ -702,18 +960,22 @@
     setBusyUI();
     setPiStatus('off', '正在启动 Pi…');
     try {
-      const res = await api.pi.start(state.workspace);
+      const res = await api.pi.start(state.workspace, state.sessionId);
       if (!res || !res.ok) {
+        state.loadingHistory = false;
         setPiStatus('err', 'Pi 启动失败');
         addSystemMessage(`Pi 启动失败：${(res && res.error) || '未知错误'}`, 'msg-error');
         return false;
       }
       state.piConnected = true;
+      state.loadingHistory = true;
       setPiStatus('on', 'Pi 已连接');
       try {
         await api.pi.send({ id: nextId(), type: 'get_state' });
+        await api.pi.send({ id: nextId(), type: 'get_messages' });
         await api.pi.send({ id: nextId(), type: 'get_available_models' });
         await api.pi.send({ id: nextId(), type: 'get_available_thinking_levels' });
+        await api.pi.send({ id: nextId(), type: 'get_commands' });
       } catch {}
       return true;
     } catch (err) {
@@ -735,6 +997,12 @@
     if (!state.piConnected && !state.piStarting) {
       const started = await startPi(false);
       if (!started) return;
+    }
+    if (!state.sessionTitle) {
+      const t = text.replace(/\s+/g, ' ').trim();
+      state.sessionTitle = t.length > 26 ? t.slice(0, 26) + '…' : t;
+      upsertSession();
+      updateTopbarTitle();
     }
     if (state.busy) {
       addUserMessage('↪ ' + text);
@@ -762,18 +1030,24 @@
   }
 
   async function newChat() {
-    if (state.piConnected) {
-      await api.pi.send({ id: nextId(), type: 'new_session' });
-    }
+    state.sessionId = genSessionId();
+    state.sessionTitle = '';
+    localStorage.setItem('shkm.session', state.sessionId);
     state.busy = false;
     setBusyUI();
     clearTranscript();
+    setCenterView('chat');
+    updateTopbarTitle();
+    renderSessions();
+    if (!state.workspace) { toast('请先选择工作区文件夹'); setPiStatus('off', '未选择工作区'); return; }
+    await restartPi();
+    els.input.focus();
   }
 
   function autoResizeInput() {
     if (!els.input) return;
     els.input.style.height = 'auto';
-    els.input.style.height = Math.min(190, Math.max(64, els.input.scrollHeight)) + 'px';
+    els.input.style.height = Math.min(180, Math.max(36, els.input.scrollHeight)) + 'px';
   }
 
   // ── 文件浏览 ──────────────────────────────────────────────────────────
@@ -884,36 +1158,97 @@
     if (cfg) cfg.textContent = info.piConfigDir;
   }
 
+  function updateNavActive() {
+    $$('.nav-item').forEach((b) => {
+      const tab = b.dataset.tab;
+      let active = false;
+      if (tab === 'plugins' || tab === 'settings') active = state.mainTab === tab;
+      else if (tab === 'files' || tab === 'terminal') active = state.rightOpen && state.rightTab === tab && state.mainTab === 'chat';
+      b.classList.toggle('active', active);
+    });
+  }
+
+  function setCenterView(name) {
+    state.mainTab = name;
+    state.tab = name;
+    $$('.center-pane .view').forEach((v) => {
+      const isRight = v.classList.contains('right-view');
+      if (!isRight) v.classList.toggle('active', v.id === 'view-' + name);
+    });
+    updateNavActive();
+    updateTopbarTitle();
+  }
+
+  function selectRightTab(name) {
+    state.rightTab = name;
+    $$('.right-tab').forEach((b) => b.classList.toggle('active', b.dataset.right === name));
+    $$('.right-view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+    if (name === 'files') {
+      if (state.workspace) loadDir(state.fileRel);
+      else if (els.fileList) els.fileList.innerHTML = '<div class="file-row"><span class="muted">请选择工作区文件夹</span></div>';
+    }
+    if (name === 'terminal' && els.termCwd) els.termCwd.textContent = state.workspace || '未选择工作区';
+    updateNavActive();
+  }
+
+  function setRightOpen(open) {
+    state.rightOpen = !!open;
+    if (els.rightPane) els.rightPane.classList.toggle('hidden-pane', !state.rightOpen);
+    if (els.toggleRightPane) els.toggleRightPane.classList.toggle('active', state.rightOpen);
+    if (state.rightOpen) selectRightTab(state.rightTab);
+    updateNavActive();
+  }
+
   function switchTab(tab) {
-    state.tab = tab;
-    $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-    $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + tab));
-    if (els.tabTitle) els.tabTitle.textContent = TAB_TITLES[tab] || tab;
-    if (tab === 'files') { if (state.workspace) loadDir(state.fileRel); else toast('请先选择工作区文件夹'); }
-    if (tab === 'terminal') els.termCwd.textContent = state.workspace || '未选择工作区';
+    if (tab === 'files' || tab === 'terminal') {
+      if (state.mainTab !== 'chat') setCenterView('chat');
+      state.rightTab = tab;
+      setRightOpen(true);
+      selectRightTab(tab);
+      if (!state.workspace) toast('请先选择工作区文件夹');
+      return;
+    }
+    setCenterView(tab);
+    if (tab === 'plugins') {
+      renderPlugins();
+      if (state.piConnected) api.pi.send({ id: nextId(), type: 'get_commands' });
+    }
     if (tab === 'settings') { refreshSettingsStatus(); refreshAppInfo(); }
   }
 
   function updateWorkspaceUI() {
-    if (els.workspacePath) els.workspacePath.textContent = state.workspace || '未选择文件夹';
+    const name = workspaceName(state.workspace);
+    if (els.projectName) els.projectName.textContent = name;
+    if (els.workspacePath) els.workspacePath.textContent = state.workspace || '';
+    const pick = $('#pickWorkspace');
+    if (pick) pick.title = state.workspace ? `工作区：${state.workspace}（点击切换）` : '选择工作区文件夹';
     if (els.termCwd) els.termCwd.textContent = state.workspace || '未选择工作区';
+    updateTopbarTitle();
   }
 
   async function applyWorkspace(path) {
     if (!path) return;
+    const changed = path !== state.workspace;
     state.workspace = path;
     localStorage.setItem('shkm.workspace', path);
     rememberWorkspace(path);
+    if (changed) {
+      state.sessionId = genSessionId();
+      state.sessionTitle = '';
+      localStorage.setItem('shkm.session', state.sessionId);
+    }
     updateWorkspaceUI();
+    renderSessions();
     state.fileRel = '';
     state.editingFile = null;
     if (els.fileEditor) els.fileEditor.classList.add('hidden');
     clearTranscript();
+    setCenterView('chat');
     state.piConnected = false;
     state.busy = false;
     setBusyUI();
     await startPi(true);
-    if (state.tab === 'files') loadDir('');
+    if (state.rightOpen && state.rightTab === 'files') loadDir('');
   }
 
   async function restartPi() {
@@ -927,33 +1262,65 @@
   }
 
   function bindEvents() {
-    // 自定义标题栏窗口控制
+    // 自定义标题栏窗口控制（三色圆点：关闭 / 最小化 / 最大化）
     $('#winMin')?.addEventListener('click', () => api.window.minimize());
     $('#winMax')?.addEventListener('click', () => api.window.toggleMaximize());
     $('#winClose')?.addEventListener('click', () => api.window.close());
     api.window.onMaximized((max) => {
       const btn = $('#winMax');
-      if (btn) btn.textContent = max ? '❐' : '□';
+      if (btn) { btn.title = max ? '还原' : '最大化'; btn.setAttribute('aria-label', btn.title); }
     });
+    $('#sidebarToggle')?.addEventListener('click', () => {
+      els.sidebar?.classList.toggle('collapsed');
+    });
+    $('#tbBack')?.addEventListener('click', () => switchTab('chat'));
 
     // 模型/思考等级选择
     els.modelChip?.addEventListener('click', (e) => { e.stopPropagation(); toggleModelMenu(); });
     els.thinkingChip?.addEventListener('click', (e) => { e.stopPropagation(); toggleThinkingMenu(); });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.menu') && !e.target.closest('.chip')) hideMenus();
+      if (!e.target.closest('.menu') && !e.target.closest('.model-chip') && !e.target.closest('.mode-pill')) hideMenus();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideMenus(); });
 
     // 侧栏
-    $('#pickWorkspace').addEventListener('click', async () => {
+    const pickFolder = async () => {
       const path = await api.pickFolder();
       if (path) await applyWorkspace(path);
-    });
+    };
+    $('#pickWorkspace').addEventListener('click', pickFolder);
+    $('#pickWorkspacePlus')?.addEventListener('click', pickFolder);
     $('#newChat').addEventListener('click', newChat);
     $$('.nav-item').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-    $('#themeToggle').addEventListener('click', () => {
-      const order = ['dark', 'light', 'system'];
-      setTheme(order[(order.indexOf(state.theme) + 1) % order.length]);
+    $('#settingsCard')?.addEventListener('click', () => switchTab('settings'));
+    $('#searchBtn')?.addEventListener('click', () => {
+      els.searchWrap?.classList.toggle('hidden');
+      if (els.searchWrap && !els.searchWrap.classList.contains('hidden')) els.searchInput?.focus();
+      else { state.searchQuery = ''; if (els.searchInput) els.searchInput.value = ''; renderSessions(); }
+    });
+    els.searchInput?.addEventListener('input', () => {
+      state.searchQuery = els.searchInput.value || '';
+      renderSessions();
+    });
+    $('#bellBtn')?.addEventListener('click', () => {
+      toast(state.piConnected ? `Pi 已连接 · ${state.sessionTitle || '新任务'}` : 'Pi 尚未连接');
+    });
+
+    // 右侧面板
+    $('#toggleRightPane')?.addEventListener('click', () => setRightOpen(!state.rightOpen));
+    $('#closeRightPane')?.addEventListener('click', () => setRightOpen(false));
+    $$('.right-tab').forEach((b) => b.addEventListener('click', () => {
+      state.rightTab = b.dataset.right;
+      setRightOpen(true);
+      selectRightTab(state.rightTab);
+    }));
+    $('#pluginsRefresh')?.addEventListener('click', () => {
+      if (state.piConnected) api.pi.send({ id: nextId(), type: 'get_commands' });
+      renderPlugins();
+    });
+    $('#setOpenConfigPlugins')?.addEventListener('click', async () => {
+      const dir = await api.pi.openConfigDir();
+      toast('已打开：' + dir);
     });
 
     // 对话
@@ -968,8 +1335,15 @@
     });
     $('#restartPi').addEventListener('click', restartPi);
 
-    // 消息区点击（复制代码 / 打开链接）
+    // 消息区点击（建议卡片 / 复制代码 / 打开链接）
     els.messages.addEventListener('click', (e) => {
+      const suggest = e.target.closest('.suggest-card');
+      if (suggest) {
+        els.input.value = suggest.getAttribute('data-prompt') || '';
+        els.input.focus();
+        autoResizeInput();
+        return;
+      }
       const copyBtn = e.target.closest('[data-copy]');
       if (copyBtn) {
         const text = decodeURIComponent(copyBtn.getAttribute('data-copy') || '');
@@ -1054,21 +1428,28 @@
 
   async function init() {
     cacheEls();
+    loadSessions();
     bindEvents();
     bindIpc();
     applyTheme();
     Starfield.start();
     updateWorkspaceUI();
     renderRecentWorkspaces();
+    renderSessions();
+    renderPlugins();
     updateModelChips();
+    setCenterView('chat');
+    setRightOpen(window.innerWidth >= 1080);
     ensureWelcome();
     autoResizeInput();
     refreshAppInfo();
     refreshSettingsStatus();
     if (state.workspace) {
       await startPi(false);
+      if (state.rightOpen) selectRightTab(state.rightTab);
     } else {
       setPiStatus('off', '未选择工作区');
+      setRightOpen(false);
     }
     setBusyUI();
   }

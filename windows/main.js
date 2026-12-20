@@ -53,12 +53,15 @@ function stopPi() {
   piState.proc = null;
   piState.buffer = '';
   if (proc) {
+    // 主动停止旧进程时移除监听，避免旧进程的 close 事件把新会话误判为断开
+    try { proc.removeAllListeners(); } catch {}
+    try { proc.stdout && proc.stdout.removeAllListeners(); proc.stderr && proc.stderr.removeAllListeners(); proc.stdin && proc.stdin.removeAllListeners(); } catch {}
     try { proc.stdin.end(); } catch {}
     setTimeout(() => { try { if (!proc.killed) proc.kill(); } catch {} }, 800);
   }
 }
 
-function startPi(cwd) {
+function startPi(cwd, sessionId) {
   stopPi();
   piState.cwd = cwd || os.homedir();
   piState.buffer = '';
@@ -66,13 +69,22 @@ function startPi(cwd) {
     throw new Error(`工作区不存在: ${piState.cwd}`);
   }
   const isWin = process.platform === 'win32';
-  // 固定命令，避免 shell 注入；Pi 自行读取 ~/.pi/agent 配置
-  const command = 'pi --mode rpc --no-session';
+  // 使用独立会话目录保存 Pi 会话（用于侧栏「最近」任务恢复）；严格校验 sessionId 避免 shell 注入
+  const env = { ...process.env };
+  const safeSessionId = typeof sessionId === 'string' && /^[A-Za-z0-9._-]{1,96}$/.test(sessionId) ? sessionId : '';
+  let command = 'pi --mode rpc --no-session';
+  if (safeSessionId) {
+    const sessionDir = path.join(app.getPath('userData'), 'pi-sessions');
+    try { fs.mkdirSync(sessionDir, { recursive: true }); } catch {}
+    env.PI_CODING_AGENT_SESSION_DIR = sessionDir;
+    command = `pi --mode rpc --session-id ${safeSessionId}`;
+  }
+  piState.sessionId = safeSessionId || '';
   const proc = isWin
     ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', command], {
-        cwd: piState.cwd, env: process.env, windowsHide: true
+        cwd: piState.cwd, env, windowsHide: true
       })
-    : spawn('/bin/sh', ['-lc', command], { cwd: piState.cwd, env: process.env });
+    : spawn('/bin/sh', ['-lc', command], { cwd: piState.cwd, env });
   piState.proc = proc;
   proc.stdout.setEncoding('utf8');
   proc.stdout.on('data', (chunk) => {
@@ -138,8 +150,8 @@ ipcMain.handle('dialog:pickFolder', async () => {
   return result.filePaths[0];
 });
 
-ipcMain.handle('pi:start', (_evt, cwd) => {
-  try { return startPi(cwd); }
+ipcMain.handle('pi:start', (_evt, cwd, sessionId) => {
+  try { return startPi(cwd, sessionId); }
   catch (err) { return { ok: false, error: err.message }; }
 });
 

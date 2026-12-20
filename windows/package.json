@@ -1,8 +1,8 @@
 {
   "name": "shkmcode-windows",
   "productName": "ShkmCode",
-  "version": "0.1.0",
-  "description": "ShkmCode for Windows — Pi-powered AI coding workstation",
+  "version": "0.2.0",
+  "description": "ShkmCode for Windows — Pi-powered AI coding workstation (MiMo Desktop-inspired UI)",
   "main": "main.js",
   "author": "ShkmCode",
   "license": "GPL-3.0",

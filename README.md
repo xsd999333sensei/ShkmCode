@@ -76,16 +76,17 @@ APK：`ShkmCode-v2.8.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## Windows 桌面端（windows/）
 
-ShkmCode 同时提供 Windows 桌面端（Electron，`windows/` 目录），以本机 **Pi CLI**（`pi --mode rpc --no-session`）为 Agent 内核：
+ShkmCode 同时提供 Windows 桌面端（Electron，`windows/` 目录），以本机 **Pi CLI**（`pi --mode rpc`）为 Agent 内核；界面参考 **Xiaomi MiMo Desktop / MiMo-Code**（暖白纸面、浅灰侧栏、三色标题栏、圆角输入卡片、右侧文件/终端栏），后端完全为 Pi：
 
 - 流式对话（助手文本 / 思考折叠 / 工具调用卡片），支持追加 steer 与停止
-- 工作区文件浏览与文本编辑保存
-- 工作区内终端命令流式执行
-- Pi 状态/配置目录/主题设置（Pi Dark / Pi Light / 跟随系统）与免责声明
-- Pi 风格等宽字体、配色与星空流星 Canvas 背景
+- Pi 会话持久化（独立 `--session-id`）与侧栏「最近任务」历史回放、本地搜索
+- 底部模型/思考等级切换（`set_model` / `set_thinking_level`）
+- 插件页列出 Pi 扩展命令 / 提示词模板 / 技能（`get_commands`）
+- 工作区文件浏览与文本编辑保存；工作区内终端命令流式执行
+- Pi 状态/配置目录/主题设置（MiMo 纸白 / Pi Dark / 跟随系统）与免责声明
 
 前置：本机已安装 Pi CLI 并加入 PATH（`pi --version` 可用，模型配置沿用 `%USERPROFILE%\.pi\agent`）。  
-构建/运行：`cd windows && npm install && npm start`；打包单文件便携 EXE：`npm run dist`（产物 `windows/dist-single/ShkmCode-0.1.0-win-x64.exe`，单文件约 105MB，无需附带文件夹）。详见 [windows/README.md](windows/README.md)。
+构建/运行：`cd windows && npm install && npm start`；打包单文件便携 EXE：`npm run dist`（产物 `windows/dist-single/ShkmCode-0.2.0-win-x64.exe`，单文件约 105MB，无需附带文件夹）。详见 [windows/README.md](windows/README.md)。
 
 ## 构建
 
