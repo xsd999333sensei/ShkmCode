@@ -7,11 +7,24 @@
 - License: MIT (`DSH_LICENSE.txt`)
 - Copyright: DeepSeek AI / Hangzhou DeepSeek Artificial Intelligence Co., Ltd.
 
-ShkmCode Windows 端当前直接以官方开源 DeepSeek Harness 桌面端（完整 UI / 运行时）为底座，
-仅重命名主程序并重新封装安装器；后续再按计划改造为 Pi 后端。
+Windows 端保留官方 DeepSeek Harness 完整 UI/框架/插件系统，仅通过自定义 provider（`pi-local`）
+将模型与 Agent 调用切换到本机 Pi。
 
-## Electron / Chromium / 第三方依赖
+## Pi coding agent (@earendil-works/pi-coding-agent)
 
-官方 DeepSeek Harness 发行包内已包含 Electron、Chromium 及其依赖的许可文件
+- Source: https://github.com/earendil-works/pi / https://pi.dev
+- Version: 1.10.0
+- License: MIT
+- 随安装包打包在 `pi-runtime/pi-coding-agent/`，由 `bridge/server.js` 通过
+  `pi --mode rpc --session-id <id>` 调用，执行模型/工具循环。
+
+## ShkmCode Pi Bridge / Launcher
+
+- `bridge/server.js`、`bridge/ensure-config.js`：ShkmCode 自有代码，GPL-3.0（与仓库一致）
+- `launcher/ShkmCode.cs`：ShkmCode 自有启动器，GPL-3.0
+
+## Electron / Chromium / 其他依赖
+
+官方 DeepSeek Harness 发行包内已包含 Electron、Chromium 及依赖的许可文件
 （`LICENSE.electron.txt`、`LICENSES.chromium.html`、`THIRD_PARTY_NOTICES.md` 等），
 安装目录中一并保留。

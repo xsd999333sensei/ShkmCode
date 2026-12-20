@@ -76,14 +76,16 @@ APK：`ShkmCode-v2.8.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## Windows 桌面端（windows/）
 
-Windows 端已按“使用 DeepSeek Harness 的 UI 界面等写，重写”的要求切换为官方开源 **DeepSeek Harness** 桌面端底座：
+Windows 端使用官方开源 **DeepSeek Harness** 桌面端完整 UI/框架（MIT），只把模型/Agent 调用替换为 Pi：
 
-- 基于官方开源 `deepseek-ai/deepseek-harness` v0.3.0-rc.4 Windows 桌面端（MIT）完整 UI + 运行时
-- 保留官方全部界面与功能：工作区/会话侧栏、插件、插件市场、自动化任务、上下文洞察、对话输入框、权限/模型/思考档位等
-- 主程序重命名为 `ShkmCode.exe`，使用 NSIS 重新封装为 ShkmCode 单文件安装器
-- 后续再按计划改造为 Pi 后端；之前的 MiMo-Code TUI 外壳（v0.4.0）与自研仿桌面 UI（v0.3.0）保留在 Git 历史
+- 官方 DSH 界面/框架/插件系统全部保留（侧栏、会话、插件市场、自动化任务、上下文洞察、设置等）
+- 本地 Pi 桥接 `bridge/server.js`（127.0.0.1:17321）实现 OpenAI 兼容 `/v1/chat/completions`，实际调用 `pi --mode rpc`，流式转发 Pi 文本回复；标题生成在本地处理
+- `bridge/ensure-config.js` 自动在 `~/.dsh` 注册 `pi-local` provider 并把 DSH 默认模型设为 `Pi Agent`
+- 内置 Pi coding agent v1.10.0 运行时；模型登录/供应商沿用 `%USERPROFILE%\.pi\agent`
+- `ShkmCode.exe` C# 启动器负责启动桥接 → 启动 DeepSeek Harness UI → 退出时清理桥接
+- 单文件 NSIS 安装器 `ShkmCode-Setup-0.6.0-x64.exe`（约 420MB），安装到 `%LOCALAPPDATA%\Programs\ShkmCode`
 
-准备/打包：`cd windows && powershell -ExecutionPolicy Bypass -File scripts/fetch-dsh.ps1`，再执行 `scripts/build-installer.ps1`；产物 `windows/dist-installer/ShkmCode-Setup-0.5.0-x64.exe`（约 271MB 单文件安装器）。详见 [windows/README.md](windows/README.md)。
+准备/打包：`cd windows && powershell -ExecutionPolicy Bypass -File scripts/fetch-dsh.ps1`，再执行 `scripts/build-installer.ps1`。详见 [windows/README.md](windows/README.md)。
 
 ## 构建
 

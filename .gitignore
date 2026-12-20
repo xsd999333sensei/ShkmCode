@@ -73,3 +73,5 @@ windows/dist-installer/
 windows/resources/mimo.exe
 
 windows/dsh-app/
+
+windows/payload/

@@ -2,22 +2,21 @@
 !include "MUI2.nsh"
 
 !define PRODUCT_NAME "ShkmCode"
-!define PRODUCT_VERSION "0.5.0"
+!define PRODUCT_VERSION "0.6.0"
 !define PRODUCT_PUBLISHER "ShkmCode"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShkmCode"
 
 Name "${PRODUCT_NAME}"
 OutFile "..\dist-installer\ShkmCode-Setup-${PRODUCT_VERSION}-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\ShkmCode"
-InstallDirRegKey HKCU "Software\ShkmCode" "InstallDir"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor /SOLID zlib
 
-!define MUI_ICON "..\dsh-app\resources\tray.ico"
-!define MUI_UNICON "..\dsh-app\resources\tray.ico"
+!define MUI_ICON "..\payload\dsh-app\resources\tray.ico"
+!define MUI_UNICON "..\payload\dsh-app\resources\tray.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\ShkmCode.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "启动 ShkmCode（DeepSeek Harness UI）"
+!define MUI_FINISHPAGE_RUN_TEXT "启动 ShkmCode（DeepSeek Harness UI + Pi）"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -30,7 +29,7 @@ SetCompressor /SOLID lzma
 
 Section "ShkmCode" SecMain
   SetOutPath "$INSTDIR"
-  File /r "..\dsh-app\*.*"
+  File /r "..\payload\*.*"
   WriteUninstaller "$INSTDIR\Uninstall ShkmCode.exe"
   WriteRegStr HKCU "Software\ShkmCode" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${PRODUCT_NAME}"
