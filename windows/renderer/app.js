@@ -18,7 +18,12 @@
     fileRel: '',
     editingFile: null,
     activeShellId: null,
-    termStreams: new Map()
+    termStreams: new Map(),
+    models: [],
+    thinkingLevels: [],
+    currentModel: null,
+    currentThinking: '',
+    recent: (() => { try { return JSON.parse(localStorage.getItem('shkm.recent') || '[]'); } catch { return []; } })()
   };
 
   const els = {};
@@ -44,6 +49,14 @@
     els.termOut = $('#termOut');
     els.termInput = $('#termInput');
     els.toast = $('#toast');
+    els.modelChip = $('#modelChip');
+    els.modelInfo = $('#modelInfo');
+    els.thinkingChip = $('#thinkingChip');
+    els.thinkingInfo = $('#thinkingInfo');
+    els.modelMenu = $('#modelMenu');
+    els.thinkingMenu = $('#thinkingMenu');
+    els.recentWorkspaces = $('#recentWorkspaces');
+    els.titlebarStatus = $('#titlebarStatus');
   }
 
   function toast(message, ms = 3200) {
@@ -316,6 +329,9 @@
     }
     const conn = $('#setPiConn');
     if (conn) conn.textContent = mode === 'err' ? '未连接/错误' : (state.piConnected ? '已连接' : '连接中');
+    if (els.titlebarStatus) {
+      els.titlebarStatus.textContent = text ? `Pi · ${text}` : 'Pi';
+    }
   }
 
   function setBusyUI() {
@@ -463,6 +479,106 @@
     scrollBottom();
   }
 
+  function modelLabel(m) {
+    if (!m) return '选择模型';
+    const name = m.name || m.id || m.modelId || '';
+    const provider = m.provider || '';
+    return provider ? `${provider}/${name}` : name;
+  }
+
+  function updateModelChips() {
+    if (els.modelInfo) {
+      els.modelInfo.textContent = modelLabel(state.currentModel);
+      els.modelInfo.title = modelLabel(state.currentModel);
+    }
+    if (els.thinkingInfo) {
+      const levels = state.thinkingLevels || [];
+      const canThink = !levels.length || !(levels.length === 1 && levels[0] === 'off');
+      els.thinkingInfo.textContent = canThink ? (state.currentThinking || 'medium') : 'off';
+    }
+  }
+
+  function hideMenus() {
+    if (els.modelMenu) els.modelMenu.classList.add('hidden');
+    if (els.thinkingMenu) els.thinkingMenu.classList.add('hidden');
+  }
+
+  function toggleModelMenu() {
+    if (!els.modelMenu) return;
+    if (!els.modelMenu.classList.contains('hidden')) { hideMenus(); return; }
+    hideMenus();
+    els.modelMenu.innerHTML = '';
+    const list = state.models || [];
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'menu-empty';
+      empty.textContent = '未获取到可用模型（请检查 Pi 模型配置）';
+      els.modelMenu.append(empty);
+    } else {
+      const current = state.currentModel || {};
+      for (const m of list) {
+        const item = document.createElement('div');
+        item.className = 'menu-item' + ((current.provider === m.provider && (current.id || current.modelId) === (m.id || m.modelId)) ? ' active' : '');
+        item.textContent = modelLabel(m);
+        item.title = modelLabel(m);
+        item.addEventListener('click', async () => {
+          hideMenus();
+          await api.pi.send({ id: nextId(), type: 'set_model', provider: m.provider, modelId: m.id || m.modelId });
+          await api.pi.send({ id: nextId(), type: 'get_state' });
+          await api.pi.send({ id: nextId(), type: 'get_available_thinking_levels' });
+        });
+        els.modelMenu.append(item);
+      }
+    }
+    els.modelMenu.classList.remove('hidden');
+  }
+
+  function toggleThinkingMenu() {
+    if (!els.thinkingMenu) return;
+    if (!els.thinkingMenu.classList.contains('hidden')) { hideMenus(); return; }
+    hideMenus();
+    els.thinkingMenu.innerHTML = '';
+    const levels = (state.thinkingLevels && state.thinkingLevels.length) ? state.thinkingLevels : ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
+    for (const level of levels) {
+      const item = document.createElement('div');
+      item.className = 'menu-item' + (level === state.currentThinking ? ' active' : '');
+      item.textContent = level;
+      item.addEventListener('click', async () => {
+        hideMenus();
+        state.currentThinking = level;
+        updateModelChips();
+        await api.pi.send({ id: nextId(), type: 'set_thinking_level', level });
+      });
+      els.thinkingMenu.append(item);
+    }
+    els.thinkingMenu.classList.remove('hidden');
+  }
+
+  function renderRecentWorkspaces() {
+    if (!els.recentWorkspaces) return;
+    els.recentWorkspaces.innerHTML = '';
+    const items = (state.recent || []).slice(0, 5);
+    for (const p of items) {
+      if (!p || p === state.workspace) continue;
+      const parts = p.split(/[\\/]/).filter(Boolean);
+      const name = parts[parts.length - 1] || p;
+      const el = document.createElement('div');
+      el.className = 'recent-item';
+      el.textContent = '↺ ' + name;
+      el.title = p;
+      el.addEventListener('click', () => applyWorkspace(p));
+      els.recentWorkspaces.append(el);
+    }
+  }
+
+  function rememberWorkspace(path) {
+    if (!path) return;
+    const list = [path, ...(state.recent || []).filter((p) => p !== path)].slice(0, 8);
+    state.recent = list;
+    localStorage.setItem('shkm.recent', JSON.stringify(list));
+    renderRecentWorkspaces();
+  }
+
   // ── Pi RPC 事件处理 ───────────────────────────────────────────────────
   function handlePiRecord(rec) {
     if (!rec || typeof rec !== 'object') return;
@@ -523,6 +639,9 @@
         if (rec.errorMessage) addSystemMessage(`上下文压缩失败：${rec.errorMessage}`, 'msg-error');
         else addSystemMessage('上下文压缩完成');
         break;
+      case 'thinking_level_changed':
+        if (rec.level) { state.currentThinking = rec.level; updateModelChips(); }
+        break;
       case 'extension_error':
         addSystemMessage(`扩展错误：${rec.error || ''}`, 'msg-error');
         break;
@@ -537,14 +656,28 @@
   function handlePiResponse(rec) {
     if (rec.command === 'get_state' && rec.success && rec.data) {
       const data = rec.data;
-      const m = data.model || {};
-      const name = m.name || m.id || m.modelId || '';
-      const provider = m.provider || '';
-      const parts = [];
-      if (provider || name) parts.push(`${provider ? provider + '/' : ''}${name}`);
-      if (data.thinkingLevel) parts.push(`thinking ${data.thinkingLevel}`);
-      if (els.modelInfo) els.modelInfo.textContent = parts.join(' · ');
+      if (data.model) state.currentModel = data.model;
+      if (data.thinkingLevel) state.currentThinking = data.thinkingLevel;
+      updateModelChips();
       if (rec.success) setPiStatus(state.busy ? 'busy' : 'on', state.busy ? 'Pi 正在工作…' : 'Pi 已连接');
+      return;
+    }
+    if (rec.command === 'get_available_models' && rec.success) {
+      const list = (rec.data && rec.data.models) || [];
+      state.models = Array.isArray(list) ? list : [];
+      return;
+    }
+    if (rec.command === 'get_available_thinking_levels' && rec.success) {
+      const levels = (rec.data && rec.data.levels) || [];
+      state.thinkingLevels = Array.isArray(levels) ? levels : [];
+      updateModelChips();
+      return;
+    }
+    if (rec.command === 'set_model' && rec.success) {
+      if (rec.data) { state.currentModel = rec.data; updateModelChips(); }
+      return;
+    }
+    if (rec.command === 'set_thinking_level' && rec.success) {
       return;
     }
     if (rec.success === false) {
@@ -577,7 +710,11 @@
       }
       state.piConnected = true;
       setPiStatus('on', 'Pi 已连接');
-      try { await api.pi.send({ id: nextId(), type: 'get_state' }); } catch {}
+      try {
+        await api.pi.send({ id: nextId(), type: 'get_state' });
+        await api.pi.send({ id: nextId(), type: 'get_available_models' });
+        await api.pi.send({ id: nextId(), type: 'get_available_thinking_levels' });
+      } catch {}
       return true;
     } catch (err) {
       setPiStatus('err', 'Pi 启动异常');
@@ -766,6 +903,7 @@
     if (!path) return;
     state.workspace = path;
     localStorage.setItem('shkm.workspace', path);
+    rememberWorkspace(path);
     updateWorkspaceUI();
     state.fileRel = '';
     state.editingFile = null;
@@ -789,6 +927,23 @@
   }
 
   function bindEvents() {
+    // 自定义标题栏窗口控制
+    $('#winMin')?.addEventListener('click', () => api.window.minimize());
+    $('#winMax')?.addEventListener('click', () => api.window.toggleMaximize());
+    $('#winClose')?.addEventListener('click', () => api.window.close());
+    api.window.onMaximized((max) => {
+      const btn = $('#winMax');
+      if (btn) btn.textContent = max ? '❐' : '□';
+    });
+
+    // 模型/思考等级选择
+    els.modelChip?.addEventListener('click', (e) => { e.stopPropagation(); toggleModelMenu(); });
+    els.thinkingChip?.addEventListener('click', (e) => { e.stopPropagation(); toggleThinkingMenu(); });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.menu') && !e.target.closest('.chip')) hideMenus();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideMenus(); });
+
     // 侧栏
     $('#pickWorkspace').addEventListener('click', async () => {
       const path = await api.pickFolder();
@@ -904,6 +1059,8 @@
     applyTheme();
     Starfield.start();
     updateWorkspaceUI();
+    renderRecentWorkspaces();
+    updateModelChips();
     ensureWelcome();
     autoResizeInput();
     refreshAppInfo();

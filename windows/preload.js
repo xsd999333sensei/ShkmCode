@@ -8,6 +8,13 @@ function subscribe(channel, handler) {
 
 contextBridge.exposeInMainWorld('shkm', {
   appInfo: () => ipcRenderer.invoke('app:info'),
+  window: {
+    minimize: () => ipcRenderer.invoke('win:minimize'),
+    toggleMaximize: () => ipcRenderer.invoke('win:toggleMaximize'),
+    close: () => ipcRenderer.invoke('win:close'),
+    isMaximized: () => ipcRenderer.invoke('win:isMaximized'),
+    onMaximized: (cb) => subscribe('win:maximized', cb)
+  },
   pickFolder: () => ipcRenderer.invoke('dialog:pickFolder'),
   openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
 

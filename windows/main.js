@@ -16,9 +16,11 @@ function createWindow() {
     height: 880,
     minWidth: 960,
     minHeight: 620,
+    frame: false,
     backgroundColor: '#0E0E10',
     autoHideMenuBar: true,
     title: 'ShkmCode',
+    icon: path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -27,6 +29,11 @@ function createWindow() {
     }
   });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  const notifyMax = () => sendToRenderer('win:maximized', mainWindow ? mainWindow.isMaximized() : false);
+  mainWindow.on('maximize', notifyMax);
+  mainWindow.on('unmaximize', notifyMax);
+  mainWindow.on('enter-full-screen', notifyMax);
+  mainWindow.on('leave-full-screen', notifyMax);
   if (process.env.SHKMCODE_SMOKE === '1') {
     setTimeout(() => { try { app.quit(); } catch {} }, 2500);
   }
@@ -233,6 +240,15 @@ ipcMain.handle('app:openExternal', (_evt, url) => {
   if (typeof url === 'string' && /^https?:\/\//i.test(url)) shell.openExternal(url);
   return true;
 });
+
+ipcMain.handle('win:minimize', () => { if (mainWindow) mainWindow.minimize(); return true; });
+ipcMain.handle('win:toggleMaximize', () => {
+  if (!mainWindow) return false;
+  if (mainWindow.isMaximized()) mainWindow.unmaximize(); else mainWindow.maximize();
+  return mainWindow.isMaximized();
+});
+ipcMain.handle('win:close', () => { if (mainWindow) mainWindow.close(); return true; });
+ipcMain.handle('win:isMaximized', () => (mainWindow ? mainWindow.isMaximized() : false));
 
 app.whenReady().then(() => {
   createWindow();

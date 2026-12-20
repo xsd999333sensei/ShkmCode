@@ -66,3 +66,5 @@ app/keystore.properties
 windows/node_modules/
 windows/dist/
 windows/*.zip
+
+windows/dist-single/

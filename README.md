@@ -85,7 +85,7 @@ ShkmCode 同时提供 Windows 桌面端（Electron，`windows/` 目录），以�
 - Pi 风格等宽字体、配色与星空流星 Canvas 背景
 
 前置：本机已安装 Pi CLI 并加入 PATH（`pi --version` 可用，模型配置沿用 `%USERPROFILE%\.pi\agent`）。  
-构建/运行：`cd windows && npm install && npm start`；打包便携版：`npm run pack`（产物 `windows/dist/ShkmCode-win32-x64/ShkmCode.exe` 与 `ShkmCode-Windows-x64-portable.zip`）。详见 [windows/README.md](windows/README.md)。
+构建/运行：`cd windows && npm install && npm start`；打包单文件便携 EXE：`npm run dist`（产物 `windows/dist-single/ShkmCode-0.1.0-win-x64.exe`，单文件约 105MB，无需附带文件夹）。详见 [windows/README.md](windows/README.md)。
 
 ## 构建
 

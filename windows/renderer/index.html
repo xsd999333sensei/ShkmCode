@@ -9,20 +9,26 @@
 </head>
 <body>
   <canvas id="backdrop" aria-hidden="true"></canvas>
+  <div class="titlebar">
+    <div class="titlebar-left">
+      <span class="tb-logo">&gt;_</span>
+      <span class="tb-name">ShkmCode</span>
+      <span class="tb-badge">Windows</span>
+    </div>
+    <div class="titlebar-status" id="titlebarStatus">Pi · 未连接</div>
+    <div class="titlebar-controls">
+      <button class="win-btn" id="winMin" title="最小化" aria-label="最小化">─</button>
+      <button class="win-btn" id="winMax" title="最大化" aria-label="最大化">□</button>
+      <button class="win-btn win-close" id="winClose" title="关闭" aria-label="关闭">✕</button>
+    </div>
+  </div>
   <div class="app">
     <aside class="sidebar">
-      <div class="brand">
-        <span class="brand-mark">π</span>
-        <div class="brand-text">
-          <span class="brand-name">ShkmCode</span>
-          <span class="brand-sub">Windows · Pi Agent</span>
-        </div>
-      </div>
-
       <div class="workspace-card">
         <div class="label">工作区</div>
         <div id="workspacePath" class="workspace-path">未选择文件夹</div>
         <button id="pickWorkspace" class="btn btn-small">选择文件夹…</button>
+        <div id="recentWorkspaces" class="recent-list"></div>
       </div>
 
       <button id="newChat" class="btn btn-primary btn-block">＋ 新对话</button>
@@ -47,7 +53,10 @@
       <header class="topbar">
         <div class="topbar-left">
           <span id="tabTitle">对话</span>
-          <span id="modelInfo" class="muted small"></span>
+          <button id="modelChip" class="chip" title="切换模型"><span id="modelInfo">选择模型</span><span class="chip-caret">▾</span></button>
+          <button id="thinkingChip" class="chip" title="切换思考等级">thinking <span id="thinkingInfo" class="chip-val">—</span><span class="chip-caret">▾</span></button>
+          <div id="modelMenu" class="menu hidden"></div>
+          <div id="thinkingMenu" class="menu hidden"></div>
         </div>
         <div class="topbar-actions">
           <button id="restartPi" class="btn btn-small">重启 Pi</button>
