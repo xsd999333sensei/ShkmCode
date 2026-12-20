@@ -1,27 +1,17 @@
 # Third-Party Notices
 
-## MiMo-Code
+## DeepSeek Harness (dsh)
 
-- Source: https://github.com/XiaomiMiMo/MiMo-Code
-- Version: v0.1.18 (official Windows x64 release binary, embedded as `mimo.exe`)
-- License: MIT (`resources/MIMOCODE_LICENSE`)
-- Copyright: Copyright (c) 2026 MiMo Code, Xiaomi Corporation; Copyright (c) 2025 opencode
+- Source: https://github.com/deepseek-ai/deepseek-harness
+- Version: 0.3.0-rc.4 (official Windows x64 desktop build, MIT)
+- License: MIT (`DSH_LICENSE.txt`)
+- Copyright: DeepSeek AI / Hangzhou DeepSeek Artificial Intelligence Co., Ltd.
 
-ShkmCode Windows 端当前以官方开源 MiMo-Code TUI 作为底座运行；后续再按计划接入 Pi。
+ShkmCode Windows 端当前直接以官方开源 DeepSeek Harness 桌面端（完整 UI / 运行时）为底座，
+仅重命名主程序并重新封装安装器；后续再按计划改造为 Pi 后端。
 
-## xterm.js / @xterm/addon-fit
+## Electron / Chromium / 第三方依赖
 
-- Source: https://github.com/xtermjs/xterm.js
-- License: MIT
-- 文件位于 `renderer/vendor/`，用于在 Electron 中承载 MiMo-Code TUI。
-
-## node-pty
-
-- Source: https://github.com/microsoft/node-pty
-- License: MIT
-- 用于在 Windows 上通过 ConPTY 驱动官方 MiMo-Code 终端界面。
-
-## Electron / electron-builder
-
-- Electron: MIT
-- electron-builder: MIT
+官方 DeepSeek Harness 发行包内已包含 Electron、Chromium 及其依赖的许可文件
+（`LICENSE.electron.txt`、`LICENSES.chromium.html`、`THIRD_PARTY_NOTICES.md` 等），
+安装目录中一并保留。

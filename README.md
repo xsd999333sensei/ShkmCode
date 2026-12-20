@@ -76,16 +76,14 @@ APK：`ShkmCode-v2.8.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## Windows 桌面端（windows/）
 
-Windows 端已按“先全部使用官方开源 MiMo-Code、后续再接 Pi”的要求完全重写：
+Windows 端已按“使用 DeepSeek Harness 的 UI 界面等写，重写”的要求切换为官方开源 **DeepSeek Harness** 桌面端底座：
 
-- 基于官方开源 **XiaomiMiMo/MiMo-Code v0.1.18** Windows 二进制（`mimo.exe`，MIT）
-- Electron + xterm.js + node-pty（ConPTY）承载官方完整 TUI（会话、模型/供应商登录、主题、插件、MCP、技能等全部由官方提供）
-- 标题栏可切换工作目录、重启 MiMo-Code；支持 `Ctrl+Shift+C/V/A`；无边框三色圆点窗口
-- 单个 NSIS 安装器 EXE（安装后启动约 1–2 秒），类似小米桌面端安装方式
-- 后续再替换/桥接为 Pi；旧的自研仿桌面 UI（v0.3.0）保留在 Git 历史
+- 基于官方开源 `deepseek-ai/deepseek-harness` v0.3.0-rc.4 Windows 桌面端（MIT）完整 UI + 运行时
+- 保留官方全部界面与功能：工作区/会话侧栏、插件、插件市场、自动化任务、上下文洞察、对话输入框、权限/模型/思考档位等
+- 主程序重命名为 `ShkmCode.exe`，使用 NSIS 重新封装为 ShkmCode 单文件安装器
+- 后续再按计划改造为 Pi 后端；之前的 MiMo-Code TUI 外壳（v0.4.0）与自研仿桌面 UI（v0.3.0）保留在 Git 历史
 
-前置：拉取源码后执行 `cd windows && powershell -ExecutionPolicy Bypass -File scripts/fetch-mimo.ps1` 获取官方 `mimo.exe`（仓库不提交 130MB 二进制）。  
-构建/运行：`cd windows && npm install && npm start`；打包单文件安装器：`npm run dist`（产物 `windows/dist-installer/ShkmCode-Setup-0.4.0-x64.exe`）。详见 [windows/README.md](windows/README.md)。
+准备/打包：`cd windows && powershell -ExecutionPolicy Bypass -File scripts/fetch-dsh.ps1`，再执行 `scripts/build-installer.ps1`；产物 `windows/dist-installer/ShkmCode-Setup-0.5.0-x64.exe`（约 271MB 单文件安装器）。详见 [windows/README.md](windows/README.md)。
 
 ## 构建
 
