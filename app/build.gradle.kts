@@ -117,8 +117,8 @@ android {
         // targetSdk 36（Android 16）：Android 17 设备可直接运行；已声明 MANAGE_EXTERNAL_STORAGE
         // 适配 Android 11+ 共享存储访问，以及前台服务权限。
         targetSdk = 36
-        versionCode = 16
-        versionName = "2.7.1"
+        versionCode = 17
+        versionName = "2.8.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

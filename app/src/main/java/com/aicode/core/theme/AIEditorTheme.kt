@@ -14,6 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -139,13 +140,23 @@ object StorageUsagePalette {
 }
 
 private val AppTypography = Typography().run {
+    // Pi 风格：全界面等宽字体（终端/编码器质感），中文由系统等宽回退字体渲染
     copy(
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
-        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
-        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        bodyLarge = bodyLarge.copy(lineHeight = 24.sp),
-        bodyMedium = bodyMedium.copy(lineHeight = 21.sp),
-        labelLarge = labelLarge.copy(fontWeight = FontWeight.Medium, letterSpacing = 0.sp)
+        displayLarge = displayLarge.copy(fontFamily = FontFamily.Monospace),
+        displayMedium = displayMedium.copy(fontFamily = FontFamily.Monospace),
+        displaySmall = displaySmall.copy(fontFamily = FontFamily.Monospace),
+        headlineLarge = headlineLarge.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
+        headlineMedium = headlineMedium.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
+        headlineSmall = headlineSmall.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+        titleLarge = titleLarge.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+        titleMedium = titleMedium.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
+        titleSmall = titleSmall.copy(fontFamily = FontFamily.Monospace),
+        bodyLarge = bodyLarge.copy(fontFamily = FontFamily.Monospace, lineHeight = 24.sp),
+        bodyMedium = bodyMedium.copy(fontFamily = FontFamily.Monospace, lineHeight = 21.sp),
+        bodySmall = bodySmall.copy(fontFamily = FontFamily.Monospace),
+        labelLarge = labelLarge.copy(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, letterSpacing = 0.sp),
+        labelMedium = labelMedium.copy(fontFamily = FontFamily.Monospace),
+        labelSmall = labelSmall.copy(fontFamily = FontFamily.Monospace)
     )
 }
 

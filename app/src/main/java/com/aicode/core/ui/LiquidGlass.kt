@@ -179,22 +179,22 @@ fun LiquidBackdrop(modifier: Modifier = Modifier) {
         drawLiquidBlob(
             center = Offset(w * (0.12f + 0.10f * drift), h * (0.10f + 0.06f * phase)),
             radius = w * 0.62f,
-            color = primary.copy(alpha = 0.20f * alphaBoost),
+            color = primary.copy(alpha = 0.14f * alphaBoost),
         )
         drawLiquidBlob(
             center = Offset(w * (0.92f - 0.10f * drift), h * (0.30f + 0.10f * phase)),
             radius = w * 0.58f,
-            color = secondary.copy(alpha = 0.16f * alphaBoost),
+            color = secondary.copy(alpha = 0.11f * alphaBoost),
         )
         drawLiquidBlob(
             center = Offset(w * (0.48f + 0.16f * drift), h * (0.94f - 0.08f * phase)),
             radius = w * 0.72f,
-            color = tertiary.copy(alpha = 0.14f * alphaBoost),
+            color = tertiary.copy(alpha = 0.09f * alphaBoost),
         )
         drawLiquidBlob(
             center = Offset(w * 0.55f, h * 0.02f),
             radius = w * 0.50f,
-            color = Color.White.copy(alpha = if (isLight) 0.35f else 0.06f),
+            color = Color.White.copy(alpha = if (isLight) 0.25f else 0.04f),
         )
 
         // ── 2. 银河/星云斜带 ──
@@ -216,7 +216,7 @@ fun LiquidBackdrop(modifier: Modifier = Modifier) {
         val starAccentColor = if (isLight) primary else secondary
         for (star in stars) {
             val twinkle = 0.55f + 0.45f * sin(t * star.twinkleSpeed + star.phase)
-            val alpha = (star.baseAlpha * twinkle * (if (isLight) 0.42f else 0.95f)).coerceIn(0f, 1f)
+            val alpha = (star.baseAlpha * twinkle * (if (isLight) 0.35f else 1.0f)).coerceIn(0f, 1f)
             if (alpha <= 0.01f) continue
             val center = Offset(star.x * w, star.y * h)
             val radius = star.radiusDp.dp.toPx()

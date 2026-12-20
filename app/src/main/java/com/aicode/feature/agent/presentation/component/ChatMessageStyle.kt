@@ -85,13 +85,13 @@ internal object ChatStyle {
     val rowIconSize = 16.dp
 }
 
-/** 用户消息底色：浅色主题下即主题容器色（默认蓝即参考图那种淡蓝），深色下自动变深。 */
+/** 用户消息底色：Pi 风格蓝色消息背景（secondaryContainer，浅色淡蓝灰 / 深色深蓝灰）。 */
 @Composable
-internal fun chatUserBubbleColor(): Color = MaterialTheme.colorScheme.primaryContainer
+internal fun chatUserBubbleColor(): Color = MaterialTheme.colorScheme.secondaryContainer
 
-/** 用户消息文字：压在浅药丸上的深色文字，不再用白字反白。 */
+/** 用户消息文字：与 Pi 的 userMessageText 对应，保证对比度。 */
 @Composable
-internal fun chatUserBubbleTextColor(): Color = MaterialTheme.colorScheme.onPrimaryContainer
+internal fun chatUserBubbleTextColor(): Color = MaterialTheme.colorScheme.onSecondaryContainer
 
 /** 1px 细线：扁平风格里唯一的分组手段。 */
 @Composable
