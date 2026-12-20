@@ -57,7 +57,7 @@ class ContainerRuntimeTest {
     @Test
     fun resolveEffectiveRuntime_withoutTawcrootBinaryOrQ_fallsBackToProot() {
         val rootfs = tempFolder.newFolder("rootfs")
-        val aicodeDir = tempFolder.newFolder("aicode")
+        val aicodeDir = tempFolder.newFolder("shkmcode")
         val nativeDir = tempFolder.newFolder("native")
         val prootBin = File(nativeDir, "libproot.so").apply { writeText("") }
         val loader = File(nativeDir, "libproot-loader.so").apply { writeText("") }

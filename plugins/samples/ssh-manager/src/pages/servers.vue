@@ -190,10 +190,10 @@ export default defineComponent({
       mounted: function () {
         var self = this;
         this.load().then(function () { return self.refreshStatus(); });
-        if (window.aicode && aicode.ui && aicode.ui.onBack) {
+        if (window.shkmcode && aicode.ui && aicode.ui.onBack) {
           aicode.ui.onBack(this.handleBack);
         }
-        if (window.aicode && aicode.events) {
+        if (window.shkmcode && aicode.events) {
           aicode.events.on(function (event) {
             if (!event || event.name !== 'ssh.status' || !event.payload) return;
             var payload = event.payload;

@@ -136,7 +136,7 @@ export default defineComponent({
       this.$emit('open-sheet');
     },
     toast: function (message: string) {
-      if (window.aicode && aicode.toast) aicode.toast(message);
+      if (window.shkmcode && aicode.toast) aicode.toast(message);
     }
   }
 });

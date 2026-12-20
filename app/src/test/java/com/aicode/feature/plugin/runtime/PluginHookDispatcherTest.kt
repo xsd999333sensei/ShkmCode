@@ -174,7 +174,7 @@ class PluginHookDispatcherTest {
     )
 
     private fun token(pluginId: String, opaqueId: String) =
-        "{{AICODE_REDACT:$pluginId:$opaqueId}}"
+        "{{SHKMCODE_REDACT:$pluginId:$opaqueId}}"
 
     @Test
     fun chatDisplaySinglePluginAppliesReplacementsAndIgnoresLogs() = runBlocking {

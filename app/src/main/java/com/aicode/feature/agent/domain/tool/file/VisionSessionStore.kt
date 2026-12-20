@@ -14,7 +14,7 @@ import javax.inject.Singleton
 
 /**
  * 识图会话的落盘存储：每个会话一个 JSON 文件，内容为发给识图模型的完整消息历史（含图片 base64），
- * 目录 `~/.aicode/vision-sessions/`，风格同 ToolOutputStore。会话数超上限时按最后修改时间淘汰最久未用的。
+ * 目录 `~/.shkmcode/vision-sessions/`，风格同 ToolOutputStore。会话数超上限时按最后修改时间淘汰最久未用的。
  */
 @Singleton
 class VisionSessionStore @Inject constructor(

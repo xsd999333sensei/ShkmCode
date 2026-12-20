@@ -87,7 +87,7 @@ object PluginThemeTokens {
         val obj = variables.entries.joinToString(prefix = "{", postfix = "}") { (key, value) ->
             "\"$key\":\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
         }
-        return "window.aicode&&window.aicode.applyTheme($obj)"
+        return "window.shkmcode&&window.shkmcode.applyTheme($obj)"
     }
 
     private fun px(value: Float): String = "${value.roundToInt()}px"

@@ -69,7 +69,7 @@ const handlers = {
   },
   'hooks.onImport': async (payload) => {
     const file = await hostCall('host.fs.read', {path: payload.dir + '/global/memory/note.md'});
-    await hostCall('host.fs.write', {path: '~/.aicode/memory/note.md', content: file.content});
+    await hostCall('host.fs.write', {path: '~/.shkmcode/memory/note.md', content: file.content});
     return {logs: [`restored ${payload.files} files`]};
   }
 };
@@ -105,7 +105,7 @@ payload 仍包含完整请求体（可能含对话内容），仅应安装可信
 `chat.message.display` 只作用于本机原生聊天中已经完成、可读的助手消息：流式 token、思考过程、工具结果、用户消息、外部会话内容与错误提示都不会触发。对已被聊天列表拆块渲染的超长回复不做转换，保持原 Markdown。
 
 - payload 只有 `sessionId`、`messageId`、`text`；`text` 是这条助手消息的原始完整正文，最大 32 Ki 字符。多个已授权插件被调用时收到的是同一份原始 `text`，不会收到其他插件的显示结果。
-- 返回 `replacements: Array<{token, text}>`。`token` 必须逐字出现在原始 `text` 中，只能是本插件拥有的占位符 <span v-pre>`{{AICODE_REDACT:<pluginId>:<opaqueId>}}`</span>：`<pluginId>` 与调用插件一致（与清单 ID 相同的 `publisher.name` 形式），`<opaqueId>` 限 `[A-Za-z0-9_-]{1,64}`。单个插件最多返回 256 条，替换文本合计不超过 32 Ki 字符；每条 `text` 是纯文本，可为空，但不能含 NUL 等控制字符（换行与制表符除外）。格式非法的条目会让该插件的整组 `replacements` 被丢弃；格式合法但归属不符或未在原文出现的条目会被忽略。
+- 返回 `replacements: Array<{token, text}>`。`token` 必须逐字出现在原始 `text` 中，只能是本插件拥有的占位符 <span v-pre>`{{SHKMCODE_REDACT:<pluginId>:<opaqueId>}}`</span>：`<pluginId>` 与调用插件一致（与清单 ID 相同的 `publisher.name` 形式），`<opaqueId>` 限 `[A-Za-z0-9_-]{1,64}`。单个插件最多返回 256 条，替换文本合计不超过 32 Ki 字符；每条 `text` 是纯文本，可为空，但不能含 NUL 等控制字符（换行与制表符除外）。格式非法的条目会让该插件的整组 `replacements` 被丢弃；格式合法但归属不符或未在原文出现的条目会被忽略。
 - 无论使用者启用一个还是多个显示插件，宿主都按同一协议处理：每个被调用的插件收到同一份原始正文，不会收到其他插件的显示结果；插件只返回本插件命名空间 token 的 `replacements`，宿主分别校验后基于原文一次性合成，不会把替换结果再交给其他插件。
 - 返回值只用于聊天界面的显示投影，不会写入 Room、`AgentEvent`、上下文、消息 API、日志、导出、通知或 Markdown 解析缓存；复制、更多、编辑、回退等动作仍读取原始正文。
 - 显示投影按纯文本渲染，不解析 Markdown 链接、图片、HTML 或远程资源，因此不能用返回值构造可点击 URI 或远程加载。
@@ -116,7 +116,7 @@ payload 仍包含完整请求体（可能含对话内容），仅应安装可信
 
 ```js
 const phones = new Map([['a1b2c3', '13800000000']]);
-const TOKEN = /\{\{AICODE_REDACT:example\.phone-redactor:([A-Za-z0-9_-]{1,64})\}\}/g;
+const TOKEN = /\{\{SHKMCODE_REDACT:example\.phone-redactor:([A-Za-z0-9_-]{1,64})\}\}/g;
 
 const handlers = {
   'hooks.restorePlaceholders': (payload) => ({

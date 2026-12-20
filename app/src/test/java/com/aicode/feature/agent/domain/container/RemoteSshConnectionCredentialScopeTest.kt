@@ -34,7 +34,7 @@ class RemoteSshConnectionCredentialScopeTest {
         val scoped = connection.gitCredentialEnvironmentPrefix("/srv/a/src")
         assertTrue(scoped.contains("GIT_CONFIG_COUNT=1"))
         assertTrue(scoped.contains("gitdir:/srv/a/.path"))
-        assertTrue(scoped.contains("/home/user/.aicode/gitconfig.credential"))
+        assertTrue(scoped.contains("/home/user/.shkmcode/gitconfig.credential"))
         assertFalse(scoped.contains("/srv/b"))
 
         val root = connection.gitCredentialEnvironmentPrefix("/srv/b")

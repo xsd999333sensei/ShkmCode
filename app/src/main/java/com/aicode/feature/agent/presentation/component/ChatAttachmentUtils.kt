@@ -266,7 +266,7 @@ internal suspend fun copyUriToWorkspace(
     fileAccess: FileAccessProvider,
     includeImageData: Boolean = false
 ): UploadedWorkspaceFile = withContext(Dispatchers.IO) {
-    val attachmentsDir = "${WorkspacePathMapper.CONTAINER_ROOT}/.aicode/attachments"
+    val attachmentsDir = "${WorkspacePathMapper.CONTAINER_ROOT}/.shkmcode/attachments"
     val fileName = uniqueUploadName(fileAccess, attachmentsDir, safeUploadFileName(context, uri))
     val containerPath = "$attachmentsDir/$fileName"
 

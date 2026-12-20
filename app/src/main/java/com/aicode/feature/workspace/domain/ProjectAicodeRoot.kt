@@ -11,9 +11,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * 项目级 `.aicode` 配置目录的归属解析。
+ * 项目级 `.shkmcode` 配置目录的归属解析。
  *
- * - 本地工作区随目录走（`<workspacePath>/.aicode`），可被 AI 直接编辑、可 git 追踪；
+ * - 本地工作区随目录走（`<workspacePath>/.shkmcode`），可被 AI 直接编辑、可 git 追踪；
  * - 远端或声明为 [ProjectConfigLocation.APP_PRIVATE_DIR] 的后端：宿主 [java.io.File] 无法在本地直接创建目录，
  *   故改存 App 私有目录 `filesDir/aicode/projects/<项目名-标识哈希>/`，标识由后端 [projectKey] 生成。
  *
@@ -38,7 +38,7 @@ class ProjectAicodeRoot @Inject constructor(
         return if (backend.capabilities.projectConfigLocation == ProjectConfigLocation.APP_PRIVATE_DIR) {
             File(File(containerInstaller.aicodeDir, PROJECTS_DIR), backend.projectConfigKey(workspacePath))
         } else {
-            File(workspacePath, AICODE_DIR)
+            File(workspacePath, SHKMCODE_DIR)
         }
     }
 
@@ -51,7 +51,7 @@ class ProjectAicodeRoot @Inject constructor(
         backend().projectConfigKey(workspacePath)
 
     private companion object {
-        const val AICODE_DIR = ".aicode"
+        const val SHKMCODE_DIR = ".shkmcode"
         const val PROJECTS_DIR = "projects"
     }
 }

@@ -37,7 +37,7 @@ class ProjectAicodeRootTest {
     private fun setup(
         remoteConfig: RemoteConnectionConfig? = null
     ): Triple<ExecutionBackendRegistry, ProjectAicodeRoot, File> {
-        val aicodeDir = tmp.newFolder("aicode")
+        val aicodeDir = tmp.newFolder("shkmcode")
         val sshConnection = mockk<RemoteSshConnection> {
             every { config } returns remoteConfig
         }
@@ -57,7 +57,7 @@ class ProjectAicodeRootTest {
     @Test
     fun localBackend_resolvesInsideWorkspaceDir() {
         val (_, root, _) = setup()
-        assertEquals(File("/ws/my-app", ".aicode"), root.current())
+        assertEquals(File("/ws/my-app", ".shkmcode"), root.current())
     }
 
     @Test

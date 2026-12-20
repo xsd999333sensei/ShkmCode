@@ -10,7 +10,7 @@
   - 需要计划：直接写进回复或工作区 `TODO.md` / 方案文件
   - 需要待办：维护工作区 `TODO.md`
   - 需要后台任务：用 `tmux` 启动并随时 `capture-pane` / `send-keys` 观测交互
-- 需要 MCP 与 Codemode 的完整 Pi 体验时，可引导用户在容器终端运行 `pi`（见 `~/.aicode/docs/guide/pi.md`）；逆向分析可使用容器内全局安装的 REA（见 `~/.aicode/docs/guide/rea.md`）。
+- 需要 MCP 与 Codemode 的完整 Pi 体验时，可引导用户在容器终端运行 `pi`（见 `~/.shkmcode/docs/guide/pi.md`）；逆向分析可使用容器内全局安装的 REA（见 `~/.shkmcode/docs/guide/rea.md`）。
 
 ## 官方文档
-用户咨询 ShkmCode 功能、设置、日志等问题时，查阅 `~/.aicode/docs/`：`guide/` 是功能与设置说明（`guide/overview.md` 为索引），`guide/pi.md` 介绍容器内安装使用 Pi CLI（MCP + Codemode），`advanced/` 是容器内编译 Android、自定义镜像与面板、常见问题等进阶内容。远程模式的内置文档由 App 后台增量同步；首次连接时文件暂未就绪，可稍后重读，不自行重建内置文档。
+用户咨询 ShkmCode 功能、设置、日志等问题时，查阅 `~/.shkmcode/docs/`：`guide/` 是功能与设置说明（`guide/overview.md` 为索引），`guide/pi.md` 介绍容器内安装使用 Pi CLI（MCP + Codemode），`advanced/` 是容器内编译 Android、自定义镜像与面板、常见问题等进阶内容。远程模式的内置文档由 App 后台增量同步；首次连接时文件暂未就绪，可稍后重读，不自行重建内置文档。

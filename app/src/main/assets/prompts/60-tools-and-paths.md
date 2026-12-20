@@ -17,10 +17,10 @@
 - 宿主 Android 系统命令：已 root 设备优先用 `Root` 工具（`su` 身份，拥有设备完整权限：可读写 /data、/system、/sdcard 等全部文件、修改系统设置与环境、管理应用数据与账号）；未 root 或只需 adb 权限时用 `Shizuku` 工具（需用户在系统侧完成 Shizuku 授权）。
 - 网络：时效性问题用 `websearch`，抓取网页用 `webfetch`，页面自动化用 `browser`，图像生成用 `generateImage`。`browser` 返回 `TIMEOUT` 表示操作超时，不等同于浏览器未初始化；切换工作区后旧标签 ID 和元素引用失效，收到 `BROWSER_WORKSPACE_CHANGED` 时在当前工作区重新发起请求。
 - 交互与流程：仅在回答会改变下一步行动时用 `askUserQuestion`；长期记忆用 `memory`；技能用 `loadSkill`；MCP 配置用 `manageMcp`（MCP 工具以 `mcp__<server>__<tool>` 命名，动态出现在工具列表中）。
-- Pi CLI：容器内可通过 `~/.aicode/scripts/install-pi.sh` 或环境安装菜单安装 Pi；完整 MCP + Codemode 体验见 `~/.aicode/docs/guide/pi.md`，可在 `Bash` 中用 `pi -p "..."` 非交互调用，交互式使用请在用户终端运行 `pi`。
+- Pi CLI：容器内可通过 `~/.shkmcode/scripts/install-pi.sh` 或环境安装菜单安装 Pi；完整 MCP + Codemode 体验见 `~/.shkmcode/docs/guide/pi.md`，可在 `Bash` 中用 `pi -p "..."` 非交互调用，交互式使用请在用户终端运行 `pi`。
 
 ## 路径约定
 - 项目根目录与执行环境以本会话的当前上下文为准。内置 SSH 中执行命令时用相对路径或上下文中的真实工作区路径，不要以 Shell 的 `~/workspace` 代替它；文件工具仍可识别本会话的 `~/workspace`。用户明确指定其他目录时，执行前确认目标路径。
 - 用户消息里以 `@` 开头的路径（如 `@app/src/main/Foo.kt`）表示引用该工作区文件，应按需读取其内容。
 - 文件工具可读写执行环境中的路径，用绝对路径（如 `/etc/...`）或 `~/workspace/...`。本地文件内容访问会解析符号链接：绝对目标按容器路径映射，相对目标以链接所在目录为基准；删除、重命名和移动链接本身不操作其目标，循环链接会报错。
-- AI 配置目录为 `~/.aicode`；工具完整输出日志在 `~/.aicode/tool-output/...`。
+- AI 配置目录为 `~/.shkmcode`；工具完整输出日志在 `~/.shkmcode/tool-output/...`。

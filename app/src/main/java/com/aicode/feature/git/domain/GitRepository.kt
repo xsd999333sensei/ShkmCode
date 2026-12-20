@@ -169,13 +169,13 @@ class GitRepository @Inject constructor(
             return "Git 依赖容器基础环境：请先进入「终端」完成初始化（解压镜像 + 自动安装依赖），再返回 Git 使用。"
         }
         if (!engine.isProvisioned()) {
-            return "Git 依赖终端基础环境：请先进入「终端」，在初始化菜单选择「1. 自动安装依赖」，或执行 aicode 安装基础软件后再使用 Git。"
+            return "Git 依赖终端基础环境：请先进入「终端」，在初始化菜单选择「1. 自动安装依赖」，或执行 shkmcode 安装基础软件后再使用 Git。"
         }
         val check = runCatching {
             engine.runCommandSyncUnbounded("command -v git >/dev/null 2>&1 && git --version", repoCwd(), 20_000L)
         }.getOrNull()
         if (check != null && check.exitCode == 0) return null
-        return "容器内尚未安装 git：请在终端初始化菜单选择「1. 自动安装依赖」，或执行 aicode → 安装基础工具后再返回 Git。"
+        return "容器内尚未安装 git：请在终端初始化菜单选择「1. 自动安装依赖」，或执行 shkmcode → 安装基础工具后再返回 Git。"
     }
 
     /**
@@ -726,7 +726,7 @@ class GitRepository @Inject constructor(
 
     /**
      * 写入提交署名，**优先项目级**：当前工作区（~/workspace/.git/config）已有项目级署名时写 local，
-     * 否则写 global（容器 `GIT_CONFIG_GLOBAL=/root/.aicode/.gitconfig`，持久挂载，跨 rootfs 升级不丢）作默认。
+     * 否则写 global（容器 `GIT_CONFIG_GLOBAL=/root/.shkmcode/.gitconfig`，持久挂载，跨 rootfs 升级不丢）作默认。
      * 这样 UI 与终端 `git config user.name` 读到的同一份——优先项目级、无则退全局，对齐 git 自身解析顺序。
      * 空值跳过对应项不动现有配置。由 UI 在用户保存身份时显式调用。
      */

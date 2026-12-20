@@ -31,7 +31,7 @@ import javax.inject.Singleton
  * - 按需叶子：`prompts/agent/` 下的无数字片段（模式提醒、子代理基线、压缩/标题提示词），按精确同名覆盖。
  *
  * `prompts.custom/` 存在 [PromptFragmentResolver.DISABLE_BUILTIN_FILE] 时，主代理提示词只由自定义数字片段组成，
- * 不再注入任何内置来源；此时用 `{{AICODE_*}}` 变量按需取回动态内容。
+ * 不再注入任何内置来源；此时用 `{{SHKMCODE_*}}` 变量按需取回动态内容。
  */
 @Singleton
 class SystemPromptProvider @Inject constructor(
@@ -50,7 +50,7 @@ class SystemPromptProvider @Inject constructor(
 
     private inner class StaticRuleSource : PromptSource {
         // 每次都重新读盘：未编辑时字符串一致，KV Cache 照常命中；编辑后立即生效，无需重启。
-        // 技能/记忆等运行期内容由末尾的 99-runtime-context.md 片段用 {{AICODE_*}} 变量承载。
+        // 技能/记忆等运行期内容由末尾的 99-runtime-context.md 片段用 {{SHKMCODE_*}} 变量承载。
         override fun build(ctx: AgentContext): String = promptFragmentCatalog.renderStatic(ctx.projectRoot)
     }
 
@@ -150,7 +150,7 @@ class SystemPromptProvider @Inject constructor(
         private var lastSignature: String = ""
 
         /**
-         * 同时读取全局规则（`~/.aicode`）与工作区规则（项目根目录）：各自 `AGENTS.md` 优先、`CLAUDE.md` 兜底。
+         * 同时读取全局规则（`~/.shkmcode`）与工作区规则（项目根目录）：各自 `AGENTS.md` 优先、`CLAUDE.md` 兜底。
          * 任一来源为空则该项为 null；两处文件签名（路径 + mtime）未变时复用缓存。
          */
         fun build(ctx: AgentContext): ProjectRules? {
@@ -212,10 +212,10 @@ class SystemPromptProvider @Inject constructor(
                 .environmentDescription()
     }
 
-    /** 记忆清单拆分为全局/项目两组纯列表，供 `{{AICODE_MEMORY_GLOBAL}}` / `{{AICODE_MEMORY_PROJECT}}` 变量使用。 */
+    /** 记忆清单拆分为全局/项目两组纯列表，供 `{{SHKMCODE_MEMORY_GLOBAL}}` / `{{SHKMCODE_MEMORY_PROJECT}}` 变量使用。 */
     private data class MemoryLists(val global: String?, val project: String?)
 
-    /** 项目规则正文拆分为全局（`~/.aicode`）与工作区两组，供 `{{AICODE_PROJECT_RULES_GLOBAL}}` / `{{AICODE_PROJECT_RULES_PROJECT}}` 变量使用。 */
+    /** 项目规则正文拆分为全局（`~/.shkmcode`）与工作区两组，供 `{{SHKMCODE_PROJECT_RULES_GLOBAL}}` / `{{SHKMCODE_PROJECT_RULES_PROJECT}}` 变量使用。 */
     private data class ProjectRules(val global: String?, val project: String?)
 
     private inner class MemoryListSource {
@@ -298,7 +298,7 @@ class SystemPromptProvider @Inject constructor(
         val workspaceContent = workspaceSource.build(agentContext)
         val environmentContent = environmentSource.build(agentContext)
 
-        // 2. 变量就地展开：`{{AICODE_*}}` 替换为纯数据；未写变量的片段原样保留。
+        // 2. 变量就地展开：`{{SHKMCODE_*}}` 替换为纯数据；未写变量的片段原样保留。
         val staticContent = renderVariables(
             rawStatic,
             skillsContent,
@@ -319,7 +319,7 @@ class SystemPromptProvider @Inject constructor(
 
     /**
      * [PromptFragmentResolver.DISABLE_BUILTIN_FILE] 生效时：只输出 `prompts.custom/` 顶层的数字片段，
-     * 不注入任何内置来源；动态内容仅通过 `{{AICODE_*}}` 变量按需取回。
+     * 不注入任何内置来源；动态内容仅通过 `{{SHKMCODE_*}}` 变量按需取回。
      */
     private fun buildCustomOnly(ctx: AgentContext): String {
         val content = promptFragmentCatalog.renderCustomOnly(ctx.projectRoot)
@@ -349,7 +349,7 @@ class SystemPromptProvider @Inject constructor(
 
     /**
      * 按子代理定义组装提示词：只注入 [AgentDefinition.inject] 列出的片段，再接 agent 自己的提示词。
-     * 不注入可用子代理清单（子代理不能嵌套派发）。定义正文里的 `{{AICODE_*}}` 变量同样会展开。
+     * 不注入可用子代理清单（子代理不能嵌套派发）。定义正文里的 `{{SHKMCODE_*}}` 变量同样会展开。
      */
     private fun buildForSubAgent(
         definition: AgentDefinition,
@@ -373,7 +373,7 @@ class SystemPromptProvider @Inject constructor(
                 memories.global,
                 memories.project,
                 // 可用子代理清单不注入子代理（无嵌套派发），此处恒为空，防止定义正文
-                // 里写 {{AICODE_SUBAGENTS}} 把清单漏给不该看到它的子代理
+                // 里写 {{SHKMCODE_SUBAGENTS}} 把清单漏给不该看到它的子代理
                 null,
                 projectRules?.global,
                 projectRules?.project,
@@ -421,7 +421,7 @@ class SystemPromptProvider @Inject constructor(
         )
     }
 
-    /** 把片段里的 `{{AICODE_*}}` 占位符替换为真实内容；未出现的占位符保持原样，不影响 `{{INSTRUCTION}}` 等其它占位符。 */
+    /** 把片段里的 `{{SHKMCODE_*}}` 占位符替换为真实内容；未出现的占位符保持原样，不影响 `{{INSTRUCTION}}` 等其它占位符。 */
     private fun renderVariables(
         text: String,
         skills: String?,
@@ -505,20 +505,20 @@ class SystemPromptProvider @Inject constructor(
 
         /** 内置静态基线：数字身份 → 规范文件名，决定默认拼接顺序。 */
         // 片段里可用的运行期变量，渲染时替换为真实内容
-        const val SKILLS_VAR = "{{AICODE_SKILLS}}"
-        const val MEMORY_GLOBAL_VAR = "{{AICODE_MEMORY_GLOBAL}}"
-        const val MEMORY_PROJECT_VAR = "{{AICODE_MEMORY_PROJECT}}"
-        const val SUBAGENTS_VAR = "{{AICODE_SUBAGENTS}}"
-        const val PROJECT_RULES_VAR = "{{AICODE_PROJECT_RULES}}"
-        const val PROJECT_RULES_GLOBAL_VAR = "{{AICODE_PROJECT_RULES_GLOBAL}}"
-        const val PROJECT_RULES_PROJECT_VAR = "{{AICODE_PROJECT_RULES_PROJECT}}"
-        const val WORKSPACE_VAR = "{{AICODE_WORKSPACE}}"
-        const val ENVIRONMENT_VAR = "{{AICODE_ENVIRONMENT}}"
-        const val DATE_VAR = "{{AICODE_DATE}}"
-        const val GOAL_VAR = "{{AICODE_GOAL}}"
+        const val SKILLS_VAR = "{{SHKMCODE_SKILLS}}"
+        const val MEMORY_GLOBAL_VAR = "{{SHKMCODE_MEMORY_GLOBAL}}"
+        const val MEMORY_PROJECT_VAR = "{{SHKMCODE_MEMORY_PROJECT}}"
+        const val SUBAGENTS_VAR = "{{SHKMCODE_SUBAGENTS}}"
+        const val PROJECT_RULES_VAR = "{{SHKMCODE_PROJECT_RULES}}"
+        const val PROJECT_RULES_GLOBAL_VAR = "{{SHKMCODE_PROJECT_RULES_GLOBAL}}"
+        const val PROJECT_RULES_PROJECT_VAR = "{{SHKMCODE_PROJECT_RULES_PROJECT}}"
+        const val WORKSPACE_VAR = "{{SHKMCODE_WORKSPACE}}"
+        const val ENVIRONMENT_VAR = "{{SHKMCODE_ENVIRONMENT}}"
+        const val DATE_VAR = "{{SHKMCODE_DATE}}"
+        const val GOAL_VAR = "{{SHKMCODE_GOAL}}"
         /** goal 自主循环的注入块模板（prompts/agent/goal.md）；占位符换成目标文本。 */
         const val GOAL_FILE = "agent/goal.md"
         const val GOAL_TEXT_PLACEHOLDER = "{{GOAL_TEXT}}"
-        const val SUBAGENT_NAME_VAR = "{{AICODE_SUBAGENT_NAME}}"
+        const val SUBAGENT_NAME_VAR = "{{SHKMCODE_SUBAGENT_NAME}}"
     }
 }

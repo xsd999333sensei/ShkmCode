@@ -44,7 +44,7 @@ data class PromptFragment(
 /**
  * 提示词片段的四级来源解析：同一编号只生效优先级最高的一层。
  *
- * - 项目：工作区 `.aicode/prompts.custom/`（远程走 [ProjectAicodeRoot] 私有目录）
+ * - 项目：工作区 `.shkmcode/prompts.custom/`（远程走 [ProjectAicodeRoot] 私有目录）
  * - 全局：`<aicodeDir>/prompts.custom/`
  * - 本地：`<aicodeDir>/prompts/`（启动时从内置释放的副本）
  * - 内置：`assets/prompts/`

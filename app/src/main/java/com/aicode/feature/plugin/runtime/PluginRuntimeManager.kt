@@ -385,13 +385,13 @@ class PluginRuntimeManager @Inject constructor(
         var createdEntry: Entry? = null
         val ipc = createIpcConfig(pluginId)
         val extraEnv = buildMap {
-            put("AICODE_PLUGIN_ID", pluginId)
-            put("AICODE_PLUGIN_VERSION", version)
-            put("AICODE_DATA_DIR", dataDir)
-            put("AICODE_WORKSPACE", wsRoot)
+            put("SHKMCODE_PLUGIN_ID", pluginId)
+            put("SHKMCODE_PLUGIN_VERSION", version)
+            put("SHKMCODE_DATA_DIR", dataDir)
+            put("SHKMCODE_WORKSPACE", wsRoot)
             if (ipc != null) {
-                put("AICODE_IPC_SOCKET", ipc.containerSockPath)
-                put("AICODE_IPC_TOKEN", ipc.token)
+                put("SHKMCODE_IPC_SOCKET", ipc.containerSockPath)
+                put("SHKMCODE_IPC_TOKEN", ipc.token)
             }
         }
         val transport = PluginProcessTransport(
@@ -481,7 +481,7 @@ class PluginRuntimeManager @Inject constructor(
             executionModeHolder.currentBackend().capabilities.isRemoteEnvironment
         )
 
-    /** 宿主文件路径映射到容器内路径：插件目录由 `.aicode` 绑定挂载到 `/root/.aicode`。 */
+    /** 宿主文件路径映射到容器内路径：插件目录由 `.shkmcode` 绑定挂载到 `/root/.shkmcode`。 */
     private fun containerDir(file: File): String = installer.containerPathFor(file)
 
     internal suspend fun dataDirectory(pluginId: String): String = withContext(Dispatchers.IO) {

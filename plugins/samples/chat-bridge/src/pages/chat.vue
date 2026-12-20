@@ -137,7 +137,7 @@ const permissionArgs = computed(() => {
 });
 
 function apiReady(): boolean {
-  return Boolean(window.aicode && aicode.chat);
+  return Boolean(window.shkmcode && aicode.chat);
 }
 
 function setStatus(text: string, kind = ''): void {
@@ -517,7 +517,7 @@ watch(pending, () => {
 }, { flush: 'post' });
 
 onMounted(() => {
-  if (window.aicode && aicode.events) {
+  if (window.shkmcode && aicode.events) {
     offEvents = aicode.events.on(handleEvent);
   }
   void initialize();

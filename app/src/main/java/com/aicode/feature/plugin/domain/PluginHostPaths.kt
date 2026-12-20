@@ -31,7 +31,7 @@ sealed interface PluginWatchTarget {
  *
  * `~` 展开到当前环境的 home，裸相对路径挂到工作区根。本地模式下真实路径经
  * [com.aicode.feature.workspace.domain.WorkspacePathMapper] 映射，只会落到容器 rootfs、工作区与
- * `~/.aicode`，宿主 App 的其它私有目录没有对应的容器路径，因此天然不可达。
+ * `~/.shkmcode`，宿主 App 的其它私有目录没有对应的容器路径，因此天然不可达。
  */
 class PluginHostPaths(
     private val fileAccess: FileAccessProvider,
@@ -234,18 +234,18 @@ class PluginHostPaths(
      */
     private fun isProtectedRoot(path: String, followFinalLink: Boolean): Boolean {
         val target = identity(path, followFinalLink)
-        val aicode = homeResolver.aicodeRoot().trimEnd('/')
+        val shkmcode = homeResolver.aicodeRoot().trimEnd('/')
         val protected = listOf(
             "/",
             homeResolver.home(),
-            aicode,
+            shkmcode,
             workspaceRoot(),
             dataRoot(),
-            "$aicode/plugins",
-            "$aicode/plugins/installed",
-            "$aicode/plugins/staging",
-            "$aicode/plugins/data",
-            "$aicode/plugin-dev"
+            "$shkmcode/plugins",
+            "$shkmcode/plugins/installed",
+            "$shkmcode/plugins/staging",
+            "$shkmcode/plugins/data",
+            "$shkmcode/plugin-dev"
         )
         return protected.any { identity(it) == target }
     }
@@ -274,12 +274,12 @@ class PluginHostPaths(
     private fun assertWatchScope(path: String, recursive: Boolean) {
         val trimmed = identity(path)
         val home = identity(homeResolver.home())
-        val aicode = identity(homeResolver.aicodeRoot())
-        if (trimmed == identity("/") || trimmed == home || trimmed == aicode) {
+        val shkmcode = identity(homeResolver.aicodeRoot())
+        if (trimmed == identity("/") || trimmed == home || trimmed == shkmcode) {
             throw PluginHostException("PATH_DENIED", "watch range is too broad: $path")
         }
         if (!recursive) return
-        if (home.startsWith("$trimmed/") || aicode.startsWith("$trimmed/")) {
+        if (home.startsWith("$trimmed/") || shkmcode.startsWith("$trimmed/")) {
             throw PluginHostException("PATH_DENIED", "watch range includes $home: $path")
         }
     }

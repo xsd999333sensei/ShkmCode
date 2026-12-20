@@ -90,7 +90,7 @@ export default defineComponent({
   methods: {
     loadConfig: function () {
       var self = this;
-      if (!window.aicode || !window.aicode.fs) return;
+      if (!window.shkmcode || !window.shkmcode.fs) return;
       aicode.fs.read('data://config.json').then(function (res) {
         if (res && res.content) {
           try {
@@ -101,7 +101,7 @@ export default defineComponent({
     },
     saveConfig: function () {
       var self = this;
-      if (!window.aicode || !window.aicode.fs) {
+      if (!window.shkmcode || !window.shkmcode.fs) {
         alert('保存成功 (演示模式)');
         return;
       }
@@ -114,7 +114,7 @@ export default defineComponent({
     },
     resetConfig: function () {
       this.config = Object.assign({}, DEFAULT_CONFIG);
-      if (window.aicode && aicode.toast) {
+      if (window.shkmcode && aicode.toast) {
         aicode.toast('已重置为默认值');
       }
     }

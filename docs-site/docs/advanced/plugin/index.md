@@ -45,7 +45,7 @@
 | 接入自定义执行后端（远程沙箱、容器与工作区） | `executionBackends` + `runtime` | [执行后端清单](/advanced/plugin/manifest#executionbackends)、[工作区接口](/advanced/plugin/tools-runtime#工作区与外部会话) |
 | 接入自定义 Agent 工作流 | `workflows` + `runtime` | [Agent 工作流清单](/advanced/plugin/manifest#workflows) |
 | 接入外部会话列表与历史消息 | `sessions` + `runtime` | [外部会话源清单](/advanced/plugin/manifest#sessions)、[外部会话接口](/advanced/plugin/tools-runtime#工作区与外部会话) |
-| 使用 UDS 二进制通道传输大文件与高频流 | `AICODE_IPC_SOCKET` | [UDS 二进制通道](/advanced/plugin/tools-runtime#uds-二进制通道) |
+| 使用 UDS 二进制通道传输大文件与高频流 | `SHKMCODE_IPC_SOCKET` | [UDS 二进制通道](/advanced/plugin/tools-runtime#uds-二进制通道) |
 
 能力声明位于 `contributes`，`runtime` 单独放在清单顶层。带 `handler` 的工具、Hook、动作入口以及执行后端、工作流、外部会话源都需要声明 `runtime`，纯页面可以直接调用宿主桥。
 

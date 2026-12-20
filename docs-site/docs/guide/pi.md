@@ -6,13 +6,13 @@
 
 在 ShkmCode 终端（或 AI 让 AI 在容器内执行）：
 
-1. 运行 `aicode` 打开环境安装菜单，选择 **Pi 编码智能体（Node.js + Pi CLI）**，脚本会安装 Node.js 并执行：
+1. 运行 `shkmcode` 打开环境安装菜单，选择 **Pi 编码智能体（Node.js + Pi CLI）**，脚本会安装 Node.js 并执行：
    ```sh
    npm install -g --ignore-scripts @earendil-works/pi-coding-agent
    ```
 2. 也可以直接执行内置脚本：
    ```sh
-   ~/.aicode/scripts/install-pi.sh
+   ~/.shkmcode/scripts/install-pi.sh
    ```
 3. Pi 要求 **Node.js >= 22.19**；若容器内 Node 版本过低，请先升级（参考容器软件源内可用版本）。
 

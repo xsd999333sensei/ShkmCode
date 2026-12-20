@@ -32,17 +32,17 @@ class RemoteShellInitTest {
     @Test
     fun workspacePathIsQuotedAndUsedAsWorkingDirectory() {
         assumeTrue(File("/bin/sh").canExecute())
-        val workspace = Files.createTempDirectory("aicode ws'quote").toFile()
+        val workspace = Files.createTempDirectory("shkmcode ws'quote").toFile()
         val marker = File(workspace, "marker.txt").apply { writeText("ok") }
         val script = buildRemoteShellInit(
             workspacePath = workspace.absolutePath,
             command = "cat ${marker.name}",
-            environmentPrefix = "export AICODE_TEST=1; ",
+            environmentPrefix = "export SHKMCODE_TEST=1; ",
             notify = true,
             exitOnFinish = true
         )
 
-        assertTrue(script.startsWith("export AICODE_TEST=1; cd '"))
+        assertTrue(script.startsWith("export SHKMCODE_TEST=1; cd '"))
         assertTrue(script.contains("' || exit 1; cat marker.txt;"))
 
         val process = ProcessBuilder("/bin/sh", "-c", script)

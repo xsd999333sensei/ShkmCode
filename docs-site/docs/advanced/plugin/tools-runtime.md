@@ -78,10 +78,10 @@ TypeScript SDK 负责消息收发；使用其他语言或自行接入协议时�
 
 | 环境变量 | 说明 |
 | --- | --- |
-| `AICODE_IPC_SOCKET` | 容器内 Unix Domain Socket 文件路径 |
-| `AICODE_IPC_TOKEN` | 建连首帧握手用的鉴权令牌 |
+| `SHKMCODE_IPC_SOCKET` | 容器内 Unix Domain Socket 文件路径 |
+| `SHKMCODE_IPC_TOKEN` | 建连首帧握手用的鉴权令牌 |
 
-使用 `@jieapi/plugin-sdk` 的 `definePlugin(...)` 时，SDK 会自动在 `AICODE_IPC_SOCKET` 创建监听服务端并在就绪后向 `stdout` 发送 `{"jsonrpc":"2.0","method":"ipc.ready","params":{"socket":...}}`。宿主连接后立即发送 `PING` 帧携带 `{"token": "..."}`，校验通过后回复 `PONG` 完成握手；此后 `hostCall`、`emit` 与 `backend.invoke` / `workflow.invoke` 均优先复用该二进制通道，未连接或通道不可用时无缝回退到 `stdin`/`stdout` NDJSON。
+使用 `@jieapi/plugin-sdk` 的 `definePlugin(...)` 时，SDK 会自动在 `SHKMCODE_IPC_SOCKET` 创建监听服务端并在就绪后向 `stdout` 发送 `{"jsonrpc":"2.0","method":"ipc.ready","params":{"socket":...}}`。宿主连接后立即发送 `PING` 帧携带 `{"token": "..."}`，校验通过后回复 `PONG` 完成握手；此后 `hostCall`、`emit` 与 `backend.invoke` / `workflow.invoke` 均优先复用该二进制通道，未连接或通道不可用时无缝回退到 `stdin`/`stdout` NDJSON。
 
 二进制帧采用 16 字节大端（Big-Endian）帧头，将调度元数据与原始二进制载荷分离（免去 Base64 编码与 JSON 转义开销）：
 
@@ -126,7 +126,7 @@ TypeScript SDK 负责消息收发；使用其他语言或自行接入协议时�
 | `host.fs.readBinary` | `{path}` | `{base64, size}`；单次最多 512 KiB |
 | `host.fs.writeBinary` | `{path, base64}` | Base64 写入；解码后最多 1 MiB |
 
-宿主文件接口的路径规则与[页面文件接口](/advanced/plugin/ui-pages#文件)相同，支持真实路径、`~` 和 `data://`。进程另有 `AICODE_DATA_DIR` 与 `AICODE_WORKSPACE` 环境变量；SSH 模式下，`host.fs.*` 操作远端路径，进程自身的文件操作仍发生在手机容器。
+宿主文件接口的路径规则与[页面文件接口](/advanced/plugin/ui-pages#文件)相同，支持真实路径、`~` 和 `data://`。进程另有 `SHKMCODE_DATA_DIR` 与 `SHKMCODE_WORKSPACE` 环境变量；SSH 模式下，`host.fs.*` 操作远端路径，进程自身的文件操作仍发生在手机容器。
 
 ### 命令与终端
 

@@ -30,12 +30,12 @@ class PromptFragmentCatalogTest {
 
     private val globalDir get() = File(aicodeDir, "prompts.custom")
     private val localDir get() = File(aicodeDir, "prompts")
-    private val projectDir get() = File(File(workspaceDir, ".aicode"), "prompts.custom")
+    private val projectDir get() = File(File(workspaceDir, ".shkmcode"), "prompts.custom")
 
     @Before
     fun setUp() {
         root = Files.createTempDirectory("prompt-catalog-test").toFile()
-        aicodeDir = File(root, "aicode").apply { mkdirs() }
+        aicodeDir = File(root, "shkmcode").apply { mkdirs() }
         workspaceDir = File(root, "workspace").apply { mkdirs() }
         globalDir.mkdirs()
         localDir.mkdirs()
@@ -47,7 +47,7 @@ class PromptFragmentCatalogTest {
         val installer = mockk<ContainerInstaller>()
         every { installer.aicodeDir } returns aicodeDir
         val projectRoot = mockk<ProjectAicodeRoot>()
-        every { projectRoot.forPath(any()) } returns File(workspaceDir, ".aicode")
+        every { projectRoot.forPath(any()) } returns File(workspaceDir, ".shkmcode")
 
         catalog = PromptFragmentCatalog(context, installer, projectRoot)
     }

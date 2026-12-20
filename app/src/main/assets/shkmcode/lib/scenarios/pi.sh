@@ -31,11 +31,11 @@ install_scenario_pi() {
         }
     done
     if command -v pi >/dev/null 2>&1; then
-        # 在容器 PATH 固定目录 /root/.aicode/bin 放一个包装脚本，任何新终端无需 source profile 也能直接运行 pi
+        # 在容器 PATH 固定目录 /root/.shkmcode/bin 放一个包装脚本，任何新终端无需 source profile 也能直接运行 pi
         PI_BIN="$(command -v pi)"
-        mkdir -p "$HOME/.aicode/bin"
-        printf '#!/bin/sh\nexec "%s" "$@"\n' "$PI_BIN" > "$HOME/.aicode/bin/pi"
-        chmod +x "$HOME/.aicode/bin/pi" 2>/dev/null || true
+        mkdir -p "$HOME/.shkmcode/bin"
+        printf '#!/bin/sh\nexec "%s" "$@"\n' "$PI_BIN" > "$HOME/.shkmcode/bin/pi"
+        chmod +x "$HOME/.shkmcode/bin/pi" 2>/dev/null || true
         echo ""
         echo "${C_GREEN}Pi CLI 已安装：$(pi --version 2>/dev/null || echo pi)${C_RESET}"
         echo "  使用：进入项目目录执行 ${C_BOLD}pi${C_RESET}；首次运行输入 ${C_BOLD}/login${C_RESET} 配置模型"

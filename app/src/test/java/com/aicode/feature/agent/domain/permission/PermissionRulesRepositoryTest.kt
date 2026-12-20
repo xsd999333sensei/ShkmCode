@@ -51,13 +51,13 @@ class PermissionRulesRepositoryTest {
         val changes: FileChangeHub = mockk()
         val filesDir = tmp.newFolder("files")
         workspaceDir = tmp.newFolder("workspace")
-        target = File(workspaceDir, "project/.aicode").apply { mkdirs() }
-        link = File(workspaceDir, ".aicode")
-        Files.createSymbolicLink(link.toPath(), File("/root/workspace/project/.aicode").toPath())
+        target = File(workspaceDir, "project/.shkmcode").apply { mkdirs() }
+        link = File(workspaceDir, ".shkmcode")
+        Files.createSymbolicLink(link.toPath(), File("/root/workspace/project/.shkmcode").toPath())
         every { context.filesDir } returns filesDir
         every { workspace.currentPath() } returns workspaceDir.absolutePath
         every { workspace.current } returns MutableStateFlow(null)
-        every { installer.aicodeDir } returns File(filesDir, "aicode")
+        every { installer.aicodeDir } returns File(filesDir, "shkmcode")
         every { installer.rootfsDirFor(any()) } returns File(filesDir, "rootfs")
         every { settings.activeProfileFlow } returns emptyFlow()
         every { home.home() } returns "/root"

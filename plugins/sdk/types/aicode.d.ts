@@ -1,7 +1,7 @@
 /**
  * AiCode 插件页面宿主桥类型声明。
  *
- * 与宿主资源 `/__aicode/aicode.js` 对应：页面加载该脚本后，`window.aicode` 即为本文件描述的
+ * 与宿主资源 `/__aicode/aicode.js` 对应：页面加载该脚本后，`window.shkmcode` 即为本文件描述的
  * 桥对象。本文件只含类型，没有运行时代码；通过 `@jieapi/plugin-sdk/page` 引入后生效。
  *
  * 宿主请求返回 Promise；失败时 reject 一个带 `code` 与 `message` 的 Error，见
@@ -1040,7 +1040,7 @@ export interface AicodeBridge {
     write(level: LogLevel, message: string, options?: { tag?: string }): Promise<{ ok: boolean }>;
   };
 
-  /** 设置 CSS 变量并派发 `aicode:theme` 事件。 */
+  /** 设置 CSS 变量并派发 `shkmcode:theme` 事件。 */
   applyTheme(variables: Record<string, string | number>): void;
 }
 
@@ -1053,11 +1053,11 @@ export interface AicodeUI {
 }
 
 declare global {
-  const aicode: AicodeBridge;
+  const shkmcode: AicodeBridge;
   const AicodeUI: AicodeUI;
 
   interface Window {
-    aicode: AicodeBridge;
+    shkmcode: AicodeBridge;
     AicodeUI?: AicodeUI;
   }
 }

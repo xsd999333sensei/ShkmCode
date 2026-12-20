@@ -71,7 +71,7 @@ data class BackendCapabilities(
 ```
 
 各模块不再判断 `executionModeHolder.currentMode() == ExecutionMode.REMOTE_SSH`，改为读取当前激活后端的 `capabilities`：
-- `ProjectAicodeRoot`：按 `projectConfigLocation` 决定项目级 `.aicode` 放在工作区目录还是 `filesDir/aicode/projects/<key>`。
+- `ProjectAicodeRoot`：按 `projectConfigLocation` 决定项目级 `.shkmcode` 放在工作区目录还是 `filesDir/aicode/projects/<key>`。
 - `SystemPromptProvider`：向后端查询环境描述文案与缓存隔离键 `environmentKey`（不再写死 `"local"` / `"remote:..."`）。
 - `FileChangeHub` / `GitRepository` / `PortForwardManager`：按 `fileWatch` / `command` / `portForward` 能力决定是否启用，不按枚举类型分支。
 
@@ -236,8 +236,8 @@ export interface WorkspaceItem {
 保持对轻量插件（只用普通 tools / hooks / uiEntries）的**完全零成本兼容**，为高时效性插件引入独立的二进制高速通道：
 
 #### 1) 传输介质：Unix Domain Socket（`AF_UNIX`）
-- 宿主在 App 私有目录创建 `LocalServerSocket`（或按插件会话创建 socket 文件），路径通过环境变量（如 `AICODE_IPC_SOCKET`）注入进程。
-- PRoot 容器默认已绑定挂载 `.aicode` 相关私有路径，容器内 Node.js（`net.connect({ path })`）与 Python（`socket.AF_UNIX`）均可零依赖直连，无需 TCP 端口协商，也不受网络防火墙影响。
+- 宿主在 App 私有目录创建 `LocalServerSocket`（或按插件会话创建 socket 文件），路径通过环境变量（如 `SHKMCODE_IPC_SOCKET`）注入进程。
+- PRoot 容器默认已绑定挂载 `.shkmcode` 相关私有路径，容器内 Node.js（`net.connect({ path })`）与 Python（`socket.AF_UNIX`）均可零依赖直连，无需 TCP 端口协商，也不受网络防火墙影响。
 
 #### 2) 紧凑二进制多路复用帧格式
 所有高吞吐请求（`fs.*`、`exec.stream`、`pty.*`、`workflow` 流事件）走统一帧格式，**元信息与原始二进制载荷分离**：

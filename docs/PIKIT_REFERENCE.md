@@ -17,7 +17,7 @@ PiKit 是一个基于 pi（pi.dev）和 Termux 运行时的简洁 Android AI Age
 
 ## 与 PiKit 的差异
 
-- PiKit 打包完整 Termux 运行时镜像（约 110MB APK），零下载开箱即用 pi；ShkmCode 基于 AiCode + PRoot 容器（17MB），按需通过 `aicode` 安装 Pi/REA/Node 等场景
+- PiKit 打包完整 Termux 运行时镜像（约 110MB APK），零下载开箱即用 pi；ShkmCode 基于 AiCode + PRoot 容器（17MB），按需通过 `shkmcode` 安装 Pi/REA/Node 等场景
 - PiKit 使用 Miuix（MIUI/HyperOS 风格）UI；ShkmCode 使用 Material 3 + 液态玻璃材质
 - PiKit 提供 Work / Chat 双模式与 Pi RPC 对话；ShkmCode 目前保留内置 Agent 的完整文件/终端/MCP 工具链，并支持容器内 Pi CLI
 

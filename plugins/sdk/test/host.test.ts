@@ -122,7 +122,7 @@ export type AgentHttpBeforeWireFields = Assert<
 export const chatDisplayPayload = {
   sessionId: 'session-1',
   messageId: 'message-1',
-  text: 'call {{AICODE_REDACT:demo.hooks:phone_1}}'
+  text: 'call {{SHKMCODE_REDACT:demo.hooks:phone_1}}'
 } satisfies ChatMessageDisplayHookPayload;
 
 export type ChatDisplayPayloadFields = Assert<
@@ -132,7 +132,7 @@ export type ChatDisplayPayloadFields = Assert<
 export const chatDisplayMultiResult = {
   replacements: [
     {
-      token: '{{AICODE_REDACT:demo.hooks:phone_1}}',
+      token: '{{SHKMCODE_REDACT:demo.hooks:phone_1}}',
       text: '13800138000'
     } satisfies ChatMessageDisplayReplacement
   ]

@@ -25,6 +25,6 @@ install_scenario_kernel() {
     echo "${C_GREEN}内核 / C/C++ 构建环境就绪。${C_RESET}"
     echo "  编译内核建议：在 4GB+ 内存设备上使用 zram/swap，配合 tmux 运行长构建："
     echo "    tmux new -s kbuild 'make -j$(nproc)'"
-    echo "  通过 SSH 工具或 Shizuku/Root 工具可操作宿主机或远程服务器；详情见 ~/.aicode/docs/advanced/build-linux-kernel.md"
+    echo "  通过 SSH 工具或 Shizuku/Root 工具可操作宿主机或远程服务器；详情见 ~/.shkmcode/docs/advanced/build-linux-kernel.md"
     return 0
 }

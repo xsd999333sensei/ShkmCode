@@ -174,7 +174,7 @@ class TerminalSessionManager @Inject constructor(
      * 启动时跑首次初始化菜单（脚本自行判断已完成/已跳过则秒退）；用 `;` 分隔保证脚本任何失败都不阻塞进入 shell。
      */
     private fun buildInteractiveCommand(): String {
-        val startup = "[ -f /root/.aicode/provision.sh ] && { sh -n /root/.aicode/provision.sh 2>/dev/null && sh /root/.aicode/provision.sh || echo '[ShkmCode] provision.sh 语法校验失败，已跳过初始化菜单（可重启 App 重新提取或执行 aicode）'; }; "
+        val startup = "[ -f /root/.shkmcode/provision.sh ] && { sh -n /root/.shkmcode/provision.sh 2>/dev/null && sh /root/.shkmcode/provision.sh || echo '[ShkmCode] provision.sh 语法校验失败，已跳过初始化菜单（可重启 App 重新提取或执行 shkmcode）'; }; "
         return "cd ~/workspace 2>/dev/null; export ENV=/etc/profile; " +
             startup +
             "export PS1='\\[\\033[01;32m\\]\\u@\\h\\[\\033[00m\\]:\\[\\033[01;34m\\]\\w\\[\\033[00m\\]\\$ '; " +

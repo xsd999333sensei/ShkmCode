@@ -56,7 +56,7 @@ export default defineComponent({
       },
       methods: {
         invoke: function (handler, args) {
-          if (!window.aicode || typeof aicode.invoke !== 'function') {
+          if (!window.shkmcode || typeof aicode.invoke !== 'function') {
             return Promise.reject(new Error('当前 APK 不支持插件运行时调用'));
           }
           return aicode.invoke(handler, args);

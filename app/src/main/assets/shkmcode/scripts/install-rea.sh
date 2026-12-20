@@ -3,7 +3,7 @@
 set -e
 PKG="${REA_NPM_PACKAGE:-rea-agents}"
 if ! command -v npm >/dev/null 2>&1; then
-    echo "未找到 npm：请先在终端执行 aicode 安装 Node.js（或选择 REA 场景）" >&2
+    echo "未找到 npm：请先在终端执行 shkmcode 安装 Node.js（或选择 REA 场景）" >&2
     exit 1
 fi
 echo "正在安装 REA：$PKG ..."

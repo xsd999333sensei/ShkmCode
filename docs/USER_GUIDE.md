@@ -44,18 +44,18 @@ ShkmCode 是运行在 Android 手机上的 AI 编程工作站：**内置 Pi 引�
 2. **环境安装**：按场景选择安装（顺序：**Pi 编码智能体**、通用开发、Python、Node.js、**REA 逆向工具**、内核/C++ 编译、Android/Kotlin、Flutter、Java、Go、Rust、PHP、仅基础工具）
 3. 手动安装（不再提示） 4. 退出
 
-以后随时在终端运行 `aicode` 可重新打开环境安装菜单。
+以后随时在终端运行 `shkmcode` 可重新打开环境安装菜单。
 
 ### 常用场景
 
-- **Pi 编码智能体（内置）**：安装 Node.js + `@earendil-works/pi-coding-agent`，并在 `/root/.aicode/bin/pi` 写入启动脚本，新开终端直接运行 `pi` 即可（`/login` 登录模型或配 API Key）
+- **Pi 编码智能体（内置）**：安装 Node.js + `@earendil-works/pi-coding-agent`，并在 `/root/.shkmcode/bin/pi` 写入启动脚本，新开终端直接运行 `pi` 即可（`/login` 登录模型或配 API Key）
 - **REA 逆向工具**：安装 `rea-agents`，全局 `rea` 命令；可接入 Pi MCP
 - **内核 / C/C++ 编译**：GCC/Clang、Make/CMake、Bison/Flex、OpenSSL、ELF 工具等
 - **Android / Kotlin 开发**：JDK + Android SDK/build-tools，用于编译 APK（建议 Debian/Ubuntu 镜像）
 
 ## 4. Pi 编码智能体（内置引擎）
 
-- 安装：终端运行 `aicode` → 选择第 1 项 **Pi 编码智能体**（或执行 `~/.aicode/scripts/install-pi.sh`）
+- 安装：终端运行 `shkmcode` → 选择第 1 项 **Pi 编码智能体**（或执行 `~/.shkmcode/scripts/install-pi.sh`）
 - 启动：终端执行 `pi`；首次输入 `/login` 配置模型
 - 配置目录：`~/.pi/agent/settings.json`、`~/.pi/agent/mcp.json`
 - 启用 Codemode：`~/.pi/agent/settings.json` 写入 `{"defaultTools":["+codemode"]}`，或 `pi --tools +codemode`
@@ -86,7 +86,7 @@ ShkmCode 是运行在 Android 手机上的 AI 编程工作站：**内置 Pi 引�
 
 ## 7. 常见问题
 
-- **终端报 `provision.sh: not found` / 语法错误**：旧版本 CRLF 行尾问题已在 v2.4.1 修复；覆盖安装后彻底重启 App（会重新提取脚本）。仍异常可进入终端手动执行 `aicode`。
+- **终端报 `provision.sh: not found` / 语法错误**：旧版本 CRLF 行尾问题已在 v2.4.1 修复；覆盖安装后彻底重启 App（会重新提取脚本）。仍异常可进入终端手动执行 `shkmcode`。
 - **Git 无法初始化/一直转圈**：先按第 5 节完成终端基础环境安装；页面会显示未就绪提示并提供刷新按钮。
 - **找不到应用（微信等）**：确认应用已安装且有桌面图标；ShkmCode 已声明 `QUERY_ALL_PACKAGES`，可用 `phone` 的 `list_apps` 检查，再用 `open_app` 传应用名（如 微信）或包名。
 - **APK 包体**：release 约 17MB（R8 + 资源压缩 + dex 压缩 + arm64/x86_64 双 64 位 ABI）。

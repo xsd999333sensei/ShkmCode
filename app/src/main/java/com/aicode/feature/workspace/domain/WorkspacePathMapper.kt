@@ -43,7 +43,7 @@ class WorkspacePathMapper @Inject constructor(
         /** AI 看到的工作区根路径。用 `~` 形式让提示词/工具描述更自然，内部用 [resolvedContainerRoot] 展开后匹配。 */
         const val CONTAINER_ROOT = "~/workspace"
         /** AI 配置目录在容器内的路径，绑定到宿主 [ContainerInstaller.aicodeDir]（独立于 rootfs）。 */
-        const val AICODE_ROOT = "/root/.aicode"
+        const val SHKMCODE_ROOT = "/root/.shkmcode"
 
         /**
          * 文件树「+」添加的本机文件夹在路径空间中的虚拟根。
@@ -121,17 +121,17 @@ class WorkspacePathMapper @Inject constructor(
     /** 容器 rootfs 在宿主上的根目录（容器内 `/` 即此目录，随当前 profile 变化）。 */
     private fun rootfsRoot(): File = containerInstaller.rootfsDirFor(currentProfile)
 
-    /** AI 配置目录在宿主上的根（容器内 `/root/.aicode` 即此目录，独立于 rootfs）。 */
+    /** AI 配置目录在宿主上的根（容器内 `/root/.shkmcode` 即此目录，独立于 rootfs）。 */
     private fun aicodeRoot(): File = containerInstaller.aicodeDir
 
     /**
      * 把 AI 提供的路径解析为宿主真实文件。兼容以下写法：
      * - 容器绝对路径 `~/workspace[/…]`（或展开后的 `$HOME/workspace[/…]`）→ 映射到宿主工作区；
-     * - 容器绝对路径 `/root/.aicode[/…]` → 映射到宿主 AI 配置目录（skill / mcp.json，独立于 rootfs）；
+     * - 容器绝对路径 `/root/.shkmcode[/…]` → 映射到宿主 AI 配置目录（skill / mcp.json，独立于 rootfs）；
      * - 其它容器绝对路径 `/etc/…`、`/root/…` → 映射到 rootfs 内对应文件（容器系统文件）；
      * - 相对路径 `src/Main.kt` → 挂到宿主工作区根下；
      *
-     * `/root/.aicode` 必须先于通用 `/`→rootfs 规则匹配，否则会落到 rootfs 内的临时副本（升级即丢）。
+     * `/root/.shkmcode` 必须先于通用 `/`→rootfs 规则匹配，否则会落到 rootfs 内的临时副本（升级即丢）。
      */
     fun toHostFile(path: String): File = toHostFile(path, hostRoot())
 
@@ -149,8 +149,8 @@ class WorkspacePathMapper @Inject constructor(
         val file = when {
             p == wsRoot || p == "$wsRoot/" || p == CONTAINER_ROOT || p == "$CONTAINER_ROOT/" -> root
             p.startsWith("$wsRoot/") -> File(root, p.removePrefix("$wsRoot/"))
-            p == AICODE_ROOT || p == "$AICODE_ROOT/" -> aicodeRoot()
-            p.startsWith("$AICODE_ROOT/") -> File(aicodeRoot(), p.removePrefix("$AICODE_ROOT/"))
+            p == SHKMCODE_ROOT || p == "$SHKMCODE_ROOT/" -> aicodeRoot()
+            p.startsWith("$SHKMCODE_ROOT/") -> File(aicodeRoot(), p.removePrefix("$SHKMCODE_ROOT/"))
             else -> mountedHostFile(p)
                 ?: if (p.startsWith("/")) File(rootfsRoot(), p.removePrefix("/")) else File(root, p)
         }
@@ -196,7 +196,7 @@ class WorkspacePathMapper @Inject constructor(
     /**
      * 把宿主路径还原为容器路径：
      * - 位于工作区内 → `~/workspace/…`；
-     * - 位于 AI 配置目录内 → `/root/.aicode/…`；
+     * - 位于 AI 配置目录内 → `/root/.shkmcode/…`；
      * - 位于 rootfs 内 → 去掉 rootfs 前缀的容器绝对路径（如 `/etc/apk/repositories`）；
      * - 其余原样返回（极少出现）。
      *
@@ -217,8 +217,8 @@ class WorkspacePathMapper @Inject constructor(
             raw == resolvedWs || abs == resolvedWs -> CONTAINER_ROOT
             raw.startsWith("$resolvedWs/") -> CONTAINER_ROOT + "/" + raw.removePrefix("$resolvedWs/")
             abs.startsWith("$resolvedWs/") -> CONTAINER_ROOT + "/" + abs.removePrefix("$resolvedWs/")
-            abs == aicodePath -> AICODE_ROOT
-            abs.startsWith("$aicodePath/") -> AICODE_ROOT + "/" + abs.removePrefix("$aicodePath/")
+            abs == aicodePath -> SHKMCODE_ROOT
+            abs.startsWith("$aicodePath/") -> SHKMCODE_ROOT + "/" + abs.removePrefix("$aicodePath/")
             abs == rootfsPath -> "/"
             abs.startsWith("$rootfsPath/") -> "/" + abs.removePrefix("$rootfsPath/")
             else -> WorkspacePathMapper.localFolderContainerPathFor(abs) ?: mountedContainerPath(abs) ?: hostPath

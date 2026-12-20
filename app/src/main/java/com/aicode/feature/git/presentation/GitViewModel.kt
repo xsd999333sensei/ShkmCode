@@ -73,7 +73,7 @@ class GitViewModel @Inject constructor(
     }
 
     data class GitUiState(
-        val loading: Boolean = true,
+        val loading: Boolean = false,
         val notARepo: Boolean = false,
         /** 非空时表示基础环境未就绪，Git 暂不可用（需先在终端完成基础环境安装）。 */
         val notReadyHint: String? = null,

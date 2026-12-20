@@ -30,7 +30,7 @@ class WorkspacePathMapperTest {
     private fun filesystemMapper(): WorkspacePathMapper {
         val mapper = newMapper()
         every { workspaceRepository.currentPath() } returns tmp.newFolder("workspace").absolutePath
-        every { containerInstaller.aicodeDir } returns tmp.newFolder("aicode")
+        every { containerInstaller.aicodeDir } returns tmp.newFolder("shkmcode")
         every { containerInstaller.rootfsDirFor(any()) } returns tmp.newFolder("rootfs")
         return mapper
     }
@@ -85,12 +85,12 @@ class WorkspacePathMapperTest {
 
     @Test
     fun toHostFile_aicodeRoot_mapsToAicodeDir() {
-        assertEquals(File(aicodeDir), newMapper().toHostFile("/root/.aicode"))
+        assertEquals(File(aicodeDir), newMapper().toHostFile("/root/.shkmcode"))
     }
 
     @Test
     fun toHostFile_aicodeChild_mapsUnderAicodeDir() {
-        assertEquals(File(aicodeDir, "skills/x/SKILL.md"), newMapper().toHostFile("/root/.aicode/skills/x/SKILL.md"))
+        assertEquals(File(aicodeDir, "skills/x/SKILL.md"), newMapper().toHostFile("/root/.shkmcode/skills/x/SKILL.md"))
     }
 
     @Test
@@ -141,8 +141,8 @@ class WorkspacePathMapperTest {
 
     @Test
     fun toContainerPath_aicode_mapsToAicodeRootForm() {
-        assertEquals("/root/.aicode", newMapper().toContainerPath(aicodeDir))
-        assertEquals("/root/.aicode/skills/x/SKILL.md", newMapper().toContainerPath("$aicodeDir/skills/x/SKILL.md"))
+        assertEquals("/root/.shkmcode", newMapper().toContainerPath(aicodeDir))
+        assertEquals("/root/.shkmcode/skills/x/SKILL.md", newMapper().toContainerPath("$aicodeDir/skills/x/SKILL.md"))
     }
 
     @Test
@@ -169,9 +169,9 @@ class WorkspacePathMapperTest {
     @Test
     fun resolveHostFile_projectPermissionsLink_mapsTargetAndMissingFile() {
         val mapper = filesystemMapper()
-        val target = mapper.toHostFile("project/.aicode").apply { mkdirs() }
-        Files.createSymbolicLink(mapper.toHostFile(".aicode").toPath(), File("/root/workspace/project/.aicode").toPath())
-        assertEquals(File(target, "permissions.json"), mapper.resolveHostFile(mapper.toHostFile(".aicode/permissions.json")))
+        val target = mapper.toHostFile("project/.shkmcode").apply { mkdirs() }
+        Files.createSymbolicLink(mapper.toHostFile(".shkmcode").toPath(), File("/root/workspace/project/.shkmcode").toPath())
+        assertEquals(File(target, "permissions.json"), mapper.resolveHostFile(mapper.toHostFile(".shkmcode/permissions.json")))
     }
 
     @Test
@@ -187,9 +187,9 @@ class WorkspacePathMapperTest {
     fun resolveFile_absoluteLinks_mapRootfsAndGlobalConfig() {
         val mapper = filesystemMapper()
         Files.createSymbolicLink(mapper.toHostFile("system").toPath(), File("/etc").toPath())
-        Files.createSymbolicLink(mapper.toHostFile("global").toPath(), File("/root/.aicode").toPath())
+        Files.createSymbolicLink(mapper.toHostFile("global").toPath(), File("/root/.shkmcode").toPath())
         assertEquals(mapper.toHostFile("/etc/hosts"), mapper.resolveFile("system/hosts"))
-        assertEquals(mapper.toHostFile("/root/.aicode/permissions.json"), mapper.resolveFile("global/permissions.json"))
+        assertEquals(mapper.toHostFile("/root/.shkmcode/permissions.json"), mapper.resolveFile("global/permissions.json"))
     }
 
     @Test

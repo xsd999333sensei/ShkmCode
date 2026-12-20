@@ -4,7 +4,7 @@
 
 | Pi 设计取舍 | ShkmCode 对应调整 |
 |---|---|
-| MCP + Codemode | 容器内 Pi CLI 提供（`aicode` 菜单「Pi 编码智能体」/ `~/.aicode/scripts/install-pi.sh`；`~/.pi/agent/settings.json` 加 `{"defaultTools":["+codemode"]}`）；内置 Agent 保留 MCP（`manageMcp`） |
+| MCP + Codemode | 容器内 Pi CLI 提供（`shkmcode` 菜单「Pi 编码智能体」/ `~/.shkmcode/scripts/install-pi.sh`；`~/.pi/agent/settings.json` 加 `{"defaultTools":["+codemode"]}`）；内置 Agent 保留 MCP（`manageMcp`） |
 | 无子代理 | 不注册 `task` / `messageParent`；用 `Bash` + `tmux` 启动多个 Pi 实例，或安装/编写 Pi 扩展与包 |
 | 无权限弹窗 | 权限策略引擎全部直接放行；删除输入栏权限模式选择器；隐藏设置中「工具授权」页；容器隔离作为边界 |
 | 无计划模式 | 不注册 `planMode`；计划写在回复 / `TODO.md` / 方案文件中 |
@@ -18,4 +18,4 @@
 
 ## 与 Pi CLI 配合
 - 在 ShkmCode 终端运行 `pi` 使用 Pi 的 MCP + Codemode + 扩展 + Pi 包；`Bash` 工具内可用 `pi -p "..."` 非交互调用
-- 文档：`~/.aicode/docs/guide/pi.md`
+- 文档：`~/.shkmcode/docs/guide/pi.md`

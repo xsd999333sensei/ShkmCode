@@ -132,7 +132,7 @@ class PluginHookTransformTest {
 
     @Test
     fun chatDisplayReplacements_areParsed() {
-        val token = "{{AICODE_REDACT:demo.hooks:phone_1}}"
+        val token = "{{SHKMCODE_REDACT:demo.hooks:phone_1}}"
         val parsed = PluginHookTransform.parseChatDisplay(
             buildJsonObject {
                 put(
@@ -144,7 +144,7 @@ class PluginHookTransformTest {
                                 put("text", "13800138000")
                             },
                             buildJsonObject {
-                                put("token", "{{AICODE_REDACT:demo.hooks:empty}}")
+                                put("token", "{{SHKMCODE_REDACT:demo.hooks:empty}}")
                                 put("text", "")
                             }
                         )
@@ -155,7 +155,7 @@ class PluginHookTransformTest {
         assertEquals(
             listOf(
                 ChatDisplayReplacement(token, "13800138000"),
-                ChatDisplayReplacement("{{AICODE_REDACT:demo.hooks:empty}}", "")
+                ChatDisplayReplacement("{{SHKMCODE_REDACT:demo.hooks:empty}}", "")
             ),
             parsed
         )
@@ -171,7 +171,7 @@ class PluginHookTransformTest {
             put("token", token)
             put("text", text)
         }
-        val valid = "{{AICODE_REDACT:demo.hooks:phone}}"
+        val valid = "{{SHKMCODE_REDACT:demo.hooks:phone}}"
         fun parse(vararg entries: JsonElement) =
             PluginHookTransform.parseChatDisplay(
                 buildJsonObject { put("replacements", JsonArray(entries.toList())) }
@@ -187,18 +187,18 @@ class PluginHookTransformTest {
         assertNull(
             parse(
                 replacement(valid, "x".repeat(PluginHookTransform.MAX_CHAT_DISPLAY_CHARS / 2 + 1)),
-                replacement("{{AICODE_REDACT:demo.hooks:second}}", "y".repeat(PluginHookTransform.MAX_CHAT_DISPLAY_CHARS / 2 + 1))
+                replacement("{{SHKMCODE_REDACT:demo.hooks:second}}", "y".repeat(PluginHookTransform.MAX_CHAT_DISPLAY_CHARS / 2 + 1))
             )
         )
         listOf(
-            "{{AICODE_REDACT:demo.hooks:}}",
-            "{{AICODE_REDACT:demo.hooks:" + "x".repeat(65) + "}}",
-            "{{AICODE_REDACT:demo.hooks:a.b}}",
-            "{{AICODE_REDACT:demo.hooks:a}",
-            "AICODE_REDACT:demo.hooks:a",
+            "{{SHKMCODE_REDACT:demo.hooks:}}",
+            "{{SHKMCODE_REDACT:demo.hooks:" + "x".repeat(65) + "}}",
+            "{{SHKMCODE_REDACT:demo.hooks:a.b}}",
+            "{{SHKMCODE_REDACT:demo.hooks:a}",
+            "SHKMCODE_REDACT:demo.hooks:a",
             "$valid trailing",
-            "{{AICODE_REDACT:Demo.hooks:a}}",
-            "{{AICODE_REDACT:demo:a}}"
+            "{{SHKMCODE_REDACT:Demo.hooks:a}}",
+            "{{SHKMCODE_REDACT:demo:a}}"
         ).forEach { token -> assertNull(parse(replacement(token))) }
         assertNull(
             PluginHookTransform.parseChatDisplay(
@@ -214,13 +214,13 @@ class PluginHookTransformTest {
 
     @Test
     fun chatDisplayTokenOwner_onlyAcceptsCompleteOwnedTokens() {
-        assertEquals("demo.hooks", PluginHookTransform.chatDisplayTokenOwner("{{AICODE_REDACT:demo.hooks:phone_1}}"))
-        assertNull(PluginHookTransform.chatDisplayTokenOwner("{{AICODE_REDACT:demo.hooks:}}"))
-        assertNull(PluginHookTransform.chatDisplayTokenOwner("{{AICODE_REDACT:demo.hooks:phone}} trailing"))
-        assertNull(PluginHookTransform.chatDisplayTokenOwner("{{AICODE_REDACT:Demo.hooks:phone}}"))
+        assertEquals("demo.hooks", PluginHookTransform.chatDisplayTokenOwner("{{SHKMCODE_REDACT:demo.hooks:phone_1}}"))
+        assertNull(PluginHookTransform.chatDisplayTokenOwner("{{SHKMCODE_REDACT:demo.hooks:}}"))
+        assertNull(PluginHookTransform.chatDisplayTokenOwner("{{SHKMCODE_REDACT:demo.hooks:phone}} trailing"))
+        assertNull(PluginHookTransform.chatDisplayTokenOwner("{{SHKMCODE_REDACT:Demo.hooks:phone}}"))
 
-        val text = "a {{AICODE_REDACT:demo.hooks:phone}} b {{AICODE_REDACT:other.plugins:mail}} " +
-            "{{AICODE_REDACT:demo.hooks:phone}} {{AICODE_REDACT:broken:id:x}}"
+        val text = "a {{SHKMCODE_REDACT:demo.hooks:phone}} b {{SHKMCODE_REDACT:other.plugins:mail}} " +
+            "{{SHKMCODE_REDACT:demo.hooks:phone}} {{SHKMCODE_REDACT:broken:id:x}}"
         assertEquals(
             setOf("demo.hooks", "other.plugins"),
             PluginHookTransform.chatDisplayTokenOwners(text)
@@ -229,8 +229,8 @@ class PluginHookTransformTest {
 
     @Test
     fun chatDisplayReplacements_applyOnceWithoutRecursion() {
-        val first = "{{AICODE_REDACT:demo.hooks:first}}"
-        val second = "{{AICODE_REDACT:demo.hooks:second}}"
+        val first = "{{SHKMCODE_REDACT:demo.hooks:first}}"
+        val second = "{{SHKMCODE_REDACT:demo.hooks:second}}"
         val text = "x $first y $first z $second"
 
         assertEquals(

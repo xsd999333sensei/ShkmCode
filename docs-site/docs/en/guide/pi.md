@@ -4,10 +4,10 @@
 
 ## Install
 
-Run `aicode` in the terminal and choose **Pi 编码智能体（Node.js + Pi CLI）**, or run:
+Run `shkmcode` in the terminal and choose **Pi 编码智能体（Node.js + Pi CLI）**, or run:
 
 ```sh
-~/.aicode/scripts/install-pi.sh
+~/.shkmcode/scripts/install-pi.sh
 ```
 
 The script installs Node.js and runs `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`. Pi requires Node.js >= 22.19.

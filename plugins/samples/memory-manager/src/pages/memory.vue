@@ -312,8 +312,8 @@ export default defineComponent({
             var context = await aicode.context();
             if (this.disposed || request !== this.contextRequest) return false;
             if (typeof context.contextKey !== 'string') throw new Error('无法获取页面上下文');
-            GLOBAL_ROOT = context.home + '/.aicode/memory';
-            PROJECT_ROOT = context.workspace + '/.aicode/memory';
+            GLOBAL_ROOT = context.home + '/.shkmcode/memory';
+            PROJECT_ROOT = context.workspace + '/.shkmcode/memory';
             this.contextError = '';
             if (this.setContext(context.contextKey)) this.loadAll();
             return true;

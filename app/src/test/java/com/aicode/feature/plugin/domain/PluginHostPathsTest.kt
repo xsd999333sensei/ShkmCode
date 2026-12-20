@@ -344,7 +344,7 @@ class PluginHostPathsTest {
         val installer = mockk<ContainerInstaller>()
         val settings = mockk<ContainerSettingsRepository>()
         every { workspace.currentPath() } returns File(tmp.root, "workspace").apply { mkdirs() }.path
-        every { installer.aicodeDir } returns File(tmp.root, "aicode").apply { mkdirs() }
+        every { installer.aicodeDir } returns File(tmp.root, "shkmcode").apply { mkdirs() }
         every { installer.rootfsDirFor(any()) } returns File(tmp.root, "rootfs").apply { mkdirs() }
         every { settings.activeProfileFlow } returns emptyFlow()
         val access = LocalFileAccess(WorkspacePathMapper(workspace, installer, settings, homeResolver))
@@ -356,7 +356,7 @@ class PluginHostPathsTest {
     @Test
     fun mutation_rejectsBackendRootAliases() {
         useBackendPathResolution()
-        val aliases = listOf(".", "./", "$AICODE/.", "/root//workspace", "$WORKSPACE/sub/..", "$WORKSPACE/../.aicode") +
+        val aliases = listOf(".", "./", "$AICODE/.", "/root//workspace", "$WORKSPACE/sub/..", "$WORKSPACE/../.shkmcode") +
             PROTECTED_ROOTS.flatMap { listOf("$it/.", "$it/child/..") }
         for (alias in aliases) {
             assertCode("PATH_DENIED") { paths.delete(alias) }
@@ -373,7 +373,7 @@ class PluginHostPathsTest {
     fun mutation_resolvesLinkBeforeParentAndPreservesFinalLinkOperations() {
         useBackendPathResolution()
         val workspace = File(tmp.root, "workspace")
-        File(tmp.root, "aicode/plugins").mkdirs()
+        File(tmp.root, "shkmcode/plugins").mkdirs()
         Files.createSymbolicLink(File(workspace, "config").toPath(), File("$AICODE/plugins").toPath())
         every { fileAccess.isDirectory("$WORKSPACE/config") } returns true
         assertCode("PATH_DENIED") { paths.delete("config/..") }
@@ -424,7 +424,7 @@ class PluginHostPathsTest {
 
     private companion object {
         const val HOME = "/root"
-        const val AICODE = "/root/.aicode"
+        const val AICODE = "/root/.shkmcode"
         const val WORKSPACE = "/root/workspace"
         const val PLUGIN_ID = "demo.test"
         const val DATA = "$AICODE/plugins/data/$PLUGIN_ID"

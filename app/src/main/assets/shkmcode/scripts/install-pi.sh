@@ -1,10 +1,10 @@
 #!/bin/sh
-# 容器内手动安装/更新 Pi CLI：~/.aicode/scripts/install-pi.sh
-# 需要 Node.js >= 22.19 与 npm；没有 Node 时先在终端运行 `aicode` 选择「Pi 编码智能体」或「Node.js」场景。
+# 容器内手动安装/更新 Pi CLI：~/.shkmcode/scripts/install-pi.sh
+# 需要 Node.js >= 22.19 与 npm；没有 Node 时先在终端运行 `shkmcode` 选择「Pi 编码智能体」或「Node.js」场景。
 set -e
 PKG="${PI_NPM_PACKAGE:-@earendil-works/pi-coding-agent}"
 if ! command -v npm >/dev/null 2>&1; then
-    echo "未找到 npm：请先在终端执行 aicode 安装 Node.js（或选择 Pi 编码智能体场景）" >&2
+    echo "未找到 npm：请先在终端执行 shkmcode 安装 Node.js（或选择 Pi 编码智能体场景）" >&2
     exit 1
 fi
 if command -v node >/dev/null 2>&1; then

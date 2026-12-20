@@ -227,6 +227,6 @@ class LanguageServerInstaller @Inject constructor(
         const val POLL_INTERVAL_MS = 300L
         const val INSTALL_PATH =
             "/root/go/bin:/root/.local/bin:/root/.cargo/bin:/usr/local/go/bin:" +
-                "/root/.aicode/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+                "/root/.shkmcode/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
     }
 }

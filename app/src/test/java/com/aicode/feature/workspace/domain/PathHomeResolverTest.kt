@@ -101,14 +101,14 @@ class PathHomeResolverTest {
     fun aicodeRoot_localMode() {
         val resolver = newResolver(ExecutionMode.LOCAL_PROOT)
         resolver.containerHome = "/root"
-        assertEquals("/root/.aicode", resolver.aicodeRoot())
+        assertEquals("/root/.shkmcode", resolver.aicodeRoot())
     }
 
     @Test
     fun aicodeRoot_remoteMode_usesRemoteHome() {
         val resolver = newResolver(ExecutionMode.REMOTE_SSH)
         every { remoteSshConnection.remoteHome } returns "/home/dev/"
-        assertEquals("/home/dev/.aicode", resolver.aicodeRoot())
+        assertEquals("/home/dev/.shkmcode", resolver.aicodeRoot())
     }
 
     // ---------- expandHome()：~ 展开 ----------
@@ -126,7 +126,7 @@ class PathHomeResolverTest {
         val resolver = newResolver(ExecutionMode.LOCAL_PROOT)
         resolver.containerHome = "/root"
         assertEquals("/root/workspace", resolver.expandHome("~/workspace"))
-        assertEquals("/root/.aicode/skills", resolver.expandHome("~/.aicode/skills"))
+        assertEquals("/root/.shkmcode/skills", resolver.expandHome("~/.shkmcode/skills"))
     }
 
     @Test

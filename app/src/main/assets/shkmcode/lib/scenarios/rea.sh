@@ -21,15 +21,15 @@ install_scenario_rea() {
     done
     if command -v rea >/dev/null 2>&1; then
         REA_BIN="$(command -v rea)"
-        mkdir -p "$HOME/.aicode/bin"
-        printf '#!/bin/sh\nexec "%s" "$@"\n' "$REA_BIN" > "$HOME/.aicode/bin/rea"
-        chmod +x "$HOME/.aicode/bin/rea" 2>/dev/null || true
+        mkdir -p "$HOME/.shkmcode/bin"
+        printf '#!/bin/sh\nexec "%s" "$@"\n' "$REA_BIN" > "$HOME/.shkmcode/bin/rea"
+        chmod +x "$HOME/.shkmcode/bin/rea" 2>/dev/null || true
         echo ""
         echo "${C_GREEN}REA 已安装：$(rea --version 2>/dev/null || echo rea)${C_RESET}"
         echo "  全局使用：rea --help / rea analyze-javascript-application <path> --json"
         echo "  MCP（Pi）：在 ~/.pi/agent/mcp.json 中加入"
         echo "    {\"mcpServers\":{\"rea\":{\"command\":\"rea\",\"args\":[\"mcp\"]}}}"
-        echo "  更多见 ~/.aicode/docs/guide/rea.md"
+        echo "  更多见 ~/.shkmcode/docs/guide/rea.md"
     else
         echo "${C_YELLOW}rea 不在 PATH 中：请执行 source ~/.profile 或把 $NPM_BIN 加入 PATH。${C_RESET}"
         return 1

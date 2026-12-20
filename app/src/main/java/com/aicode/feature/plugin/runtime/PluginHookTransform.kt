@@ -68,11 +68,11 @@ object PluginHookTransform {
     const val MAX_CHAT_DISPLAY_REPLACEMENTS = 256
 
     /**
-     * 宿主约定的还原占位符：`{{AICODE_REDACT:<pluginId>:<opaqueId>}}`。
+     * 宿主约定的还原占位符：`{{SHKMCODE_REDACT:<pluginId>:<opaqueId>}}`。
      * pluginId 与清单 ID 同规则；opaqueId 为 1-64 位 ASCII 字母、数字、下划线或连字符。
      */
     private val CHAT_DISPLAY_TOKEN = Regex(
-        "\\{\\{AICODE_REDACT:([a-z][a-z0-9-]{0,31}\\.[a-z][a-z0-9-]{0,31}):[A-Za-z0-9_-]{1,64}\\}\\}"
+        "\\{\\{SHKMCODE_REDACT:([a-z][a-z0-9-]{0,31}\\.[a-z][a-z0-9-]{0,31}):[A-Za-z0-9_-]{1,64}\\}\\}"
     )
 
     private val HEADER_NAME = Regex("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")

@@ -7,8 +7,8 @@
  * 能力面也不完全一致，别把两者混用。
  *
  * 本文件只含类型，没有运行时代码。**刻意不从 `./aicode` 引入类型**：那边末尾有
- * `declare global { const aicode }`，一旦被进程侧代码间接引入，子进程里会凭空多出全局
- * `aicode`，让开发者误以为页面桥在进程里可用。
+ * `declare global { const shkmcode }`，一旦被进程侧代码间接引入，子进程里会凭空多出全局
+ * `shkmcode`，让开发者误以为页面桥在进程里可用。
  *
  * 维护：宿主 `PluginRuntimeManager` 的 `when` 分支增删方法时同步改这里，
  * `node plugins/scripts/check-host-methods.mjs` 会对账，漏改会报错。
@@ -196,7 +196,7 @@ export interface ChatMessageDisplayHookPayload {
 
 /**
  * 结构化还原的一条：`token` 必须是原文中实际出现的完整占位符
- * `{{AICODE_REDACT:<pluginId>:<opaqueId>}}`，且 owner 必须是返回它的插件。
+ * `{{SHKMCODE_REDACT:<pluginId>:<opaqueId>}}`，且 owner 必须是返回它的插件。
  * `text` 是纯显示文本，可为空；宿主只替换原文中的这个 token，替换结果不会再次展开。
  */
 export interface ChatMessageDisplayReplacement {
@@ -208,7 +208,7 @@ export interface ChatMessageDisplayReplacement {
  * `chat.message.display` 的返回值。
  *
  * 只接受 `replacements`：每条 `token` 必须是原文中实际出现的完整占位符
- * `{{AICODE_REDACT:<pluginId>:<opaqueId>}}`，且 owner 必须是返回它的插件。
+ * `{{SHKMCODE_REDACT:<pluginId>:<opaqueId>}}`，且 owner 必须是返回它的插件。
  * 宿主只替换原文中的这些 token，替换结果不会再次展开，也不会写回消息、上下文、日志或导出。
  * `logs` 会被宿主忽略。
  */

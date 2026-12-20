@@ -80,10 +80,10 @@
 
 1. 在文件管理器中打开系统文件选择器。如果用 MT 管理器，可以从侧边栏右上角的菜单点「添加本地存储」。
 2. 在系统文件选择器的侧栏选「ShkmCode」。要授权一个目录时，进入它并点「使用此文件夹」。
-3. 进入 `projects/` 查找本地内部项目，或进入 `aicode/` 查找技能、文档等配置。`aicode/` 在本地终端里对应 `~/.aicode`。
+3. 进入 `projects/` 查找本地内部项目，或进入 `shkmcode/` 查找技能、文档等配置。`shkmcode/` 在本地终端里对应 `~/.shkmcode`。
 
 通过「添加外部工作区」添加的目录仍在原来的手机路径里。远程 SSH 工作区的文件则在服务器上，不在手机的 `projects/` 目录中。
 
 ::: details 其他访问方式
-也可在本地终端运行 `cd ~/.aicode` 查看配置，或请 AI 打开相应文件。已 root 的设备可以直接查看 `/data/data/com.aicode/files/`（部分系统是 `/data/user/0/com.aicode/files/`），其中本地项目在 `projects/`，配置在 `aicode/`，容器系统在 `rootfs/`。调试包用的是独立的 `com.aicode.debug` 目录。
+也可在本地终端运行 `cd ~/.shkmcode` 查看配置，或请 AI 打开相应文件。已 root 的设备可以直接查看 `/data/data/com.aicode/files/`（部分系统是 `/data/user/0/com.aicode/files/`），其中本地项目在 `projects/`，配置在 `shkmcode/`，容器系统在 `rootfs/`。调试包用的是独立的 `com.aicode.debug` 目录。
 :::

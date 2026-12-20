@@ -67,16 +67,16 @@ onMounted(() => {
   }
 
   console.log('[capability-demo] config page loaded', {
-    hasAicode: !!window.aicode,
-    hasTip: !!(window.aicode && window.aicode.tip),
-    hasShizuku: !!(window.aicode && window.aicode.shizuku),
+    hasAicode: !!window.shkmcode,
+    hasTip: !!(window.shkmcode && window.shkmcode.tip),
+    hasShizuku: !!(window.shkmcode && window.shkmcode.shizuku),
     hasEruda: !!window.eruda
   });
 
   window.addEventListener('error', onWindowError);
   window.addEventListener('unhandledrejection', onUnhandledRejection);
 
-  if (!window.aicode) {
+  if (!window.shkmcode) {
     output.value = '页面 SDK 未加载：请安装最新 APK 后重试';
   } else if (typeof aicode.tip !== 'function' || !aicode.shizuku) {
     output.value = '当前 APK 缺少 tip / Shizuku 页面接口，请安装最新 APK';

@@ -20,16 +20,16 @@ const output = ref<string>('尚未启动');
 
 async function start(): Promise<void> {
   if (starting.value) return;
-  if (!window.aicode) {
+  if (!window.shkmcode) {
     output.value = '页面 SDK 未加载';
     return;
   }
   starting.value = true;
   output.value = '启动中…';
   try {
-    const result = await window.aicode.invoke('provider.start');
+    const result = await window.shkmcode.invoke('provider.start');
     output.value = JSON.stringify(result, null, 2);
-    window.aicode.toast('演示提供商已启动');
+    window.shkmcode.toast('演示提供商已启动');
   } catch (error) {
     output.value = '启动失败：' + (error instanceof Error ? error.message : String(error));
   } finally {

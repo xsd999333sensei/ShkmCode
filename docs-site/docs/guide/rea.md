@@ -4,8 +4,8 @@
 
 ## 安装
 
-- 在终端运行 `aicode` → 选择 **REA 逆向工具（rea-agents CLI + MCP）**；
-- 或直接运行脚本：`~/.aicode/scripts/install-rea.sh`。
+- 在终端运行 `shkmcode` → 选择 **REA 逆向工具（rea-agents CLI + MCP）**；
+- 或直接运行脚本：`~/.shkmcode/scripts/install-rea.sh`。
 
 脚本会安装 Node.js 并执行 `npm install -g --ignore-scripts rea-agents`，同时把 npm 全局 bin 目录写入 `~/.profile` 与 `~/.bashrc`，新开终端即可全局使用 `rea`。
 

@@ -265,13 +265,13 @@ class StorageUsageScanner @Inject constructor(
         private const val IMAGES_DIR = "rootfs_images"
         private const val PROJECTS_DIR = "projects"
         private const val CHECKPOINTS_DIR = "checkpoints"
-        private const val AICODE_DIR = "aicode"
+        private const val SHKMCODE_DIR = "shkmcode"
         private const val PREFS_DIR = "shared_prefs"
-        private const val ATTACHMENTS_RELATIVE = ".aicode/attachments"
+        private const val ATTACHMENTS_RELATIVE = ".shkmcode/attachments"
 
         /** 已被其它分类覆盖的 filesDir 子项，不再计入「其他数据」。 */
         private val CLASSIFIED_DIRS = setOf(
-            PROJECTS_DIR, AICODE_DIR, IMAGES_DIR, CHECKPOINTS_DIR, "logs", "ai-logs"
+            PROJECTS_DIR, SHKMCODE_DIR, IMAGES_DIR, CHECKPOINTS_DIR, "logs", "ai-logs"
         )
 
         private const val TOP_SESSIONS = 5

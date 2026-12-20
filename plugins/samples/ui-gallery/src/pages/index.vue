@@ -74,7 +74,7 @@ export default defineComponent({
   methods: {
     loadContext: function () {
       var self = this;
-      if (!window.aicode || typeof aicode.context !== 'function') {
+      if (!window.shkmcode || typeof aicode.context !== 'function') {
         self.contextLoaded = true;
         return;
       }
@@ -93,7 +93,7 @@ export default defineComponent({
       this.sheetOpen = true;
     },
     closePage: function () {
-      if (window.aicode && aicode.ui && aicode.ui.close) {
+      if (window.shkmcode && aicode.ui && aicode.ui.close) {
         aicode.ui.close().catch(function () {});
       }
     }
