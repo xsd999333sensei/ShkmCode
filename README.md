@@ -18,7 +18,7 @@
 
 **ShkmCode** 是一个面向 Android 手机的 AI 编程工作站。它基于开源项目 [AiCode](https://github.com/jieapi/aicode) 的完整代码库作为底座，按照 [Pi（pi.dev）](https://pi.dev/) 的极简可扩展哲学重新调整：**Pi 是发动机 Agent，ShkmCode 是移动端宿主外壳**，容器、终端、编辑器、文件与 Git 管理、MCP、逆向工具、液态玻璃 UI 全部整合在一个 APK 中。
 
-APK：`ShkmCode-v2.7.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
+APK：`ShkmCode-v2.7.1-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## 功能特性
 
@@ -51,7 +51,7 @@ APK：`ShkmCode-v2.7.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
 
 ## 安装与首次使用
 
-1. 下载并安装 `ShkmCode-v2.7.0-release.apk`（Android 13–17，arm64-v8a）。
+1. 下载并安装 `ShkmCode-v2.7.1-release.apk`（Android 13–17，arm64-v8a）。
 2. 打开应用，同意协议后进入「设置 → 供应商与模型」：
    - 选择或新增供应商，填写 API Key / Base URL / 模型（支持「拉取模型」自动发现）。
 3. 首次进入「终端」会弹出容器初始化菜单：
@@ -123,6 +123,13 @@ website/                           官网演示
 - **凭据**：API Key、Git/SSH 凭据保存在应用私有存储（部分使用 Android Keystore 加密）；本仓库不包含任何真实密钥或签名文件。
 - **网络**：所有模型请求直接发送至用户配置的供应商 Base URL；应用不内置中转服务器。
 
+## 文档
+
+- [文档索引（Pi 风格）](docs/README.md)
+- [使用手册](docs/USER_GUIDE.md)
+- [用户协议](docs/TERMS.md) / [隐私政策](docs/PRIVACY.md)
+- [Pi 路线](docs/PI_ROUTE.md) / [PiKit 参考](docs/PIKIT_REFERENCE.md)
+
 ## 来源与命名
 
 ShkmCode 以上游 [AiCode](https://github.com/jieapi/aicode)（GPL-3.0）为底座并参考 Pi / Termux / AndroidLiquidGlass 等开源项目，按 GPL-3.0 保留全部版权与来源声明。
@@ -151,6 +158,7 @@ ShkmCode 以上游 [AiCode](https://github.com/jieapi/aicode)（GPL-3.0）为底
 
 ## 更新记录
 
+- **v2.7.1**：修复 Git 页加载策略：整体 30s 超时兜底 + 只探测当前仓库/工作区根（不再逐个扫描子目录启动容器），不会再永久转圈；新增 Pi 文档风格的文档索引 `docs/README.md` 并同步完善使用手册；使用手册链接保持 `docs/USER_GUIDE.md`
 - **v2.7.0**：修复 Git 页因初始 loading=true 与防重入判断叠加导致的永久转圈（默认 loading=false）；将容器配置目录/命令/资产从 `.aicode`/`aicode` 全面改为 ShkmCode 自有 `.shkmcode`/`shkmcode`（含 `/root/.shkmcode`、`shkmcode` 命令、`shkmcode` 资产目录、`SHKMCODE_*` 环境变量与提示词占位符、`git-credential-shkmcode`），并在 `ContainerInstaller` 启动时自动把旧 `filesDir/aicode` 迁移到 `filesDir/shkmcode`；开源来源与 GPL-3.0 归属继续保留在 LICENSE/NOTICE/README（详见「来源与命名」）；后续网站与文档站更新中
 - **v2.6.0**：新增完整使用手册 `docs/USER_GUIDE.md`（并同步内置文档）；关于页/星标/用户协议/隐私政策链接全部改为 ShkmCode（GitHub），文案突出内置 Pi 引擎；`QUERY_ALL_PACKAGES` 权限修复手机操控找不到微信等应用（`open_app` 支持应用名称或包名）；权限页新增通知权限申请，存储/通知/悬浮窗/无障碍/Shizuku/Root 说明完善；Git 改为严格依赖终端基础环境（不自动安装，未就绪显示引导与刷新按钮）；Pi/REA 场景提升优先级并在 `/root/.shkmcode/bin` 写入 `pi`/`rea` 全局启动脚本
 - **v2.5.0**：侧栏文件页标题/标签随当前项目名实时更新并切换项目自动刷新文件树；Git 页修复未就绪时永久卡加载（无法打开）问题，点初始化/克隆自动准备容器并确保 git 已安装；移除「扩展与插件」Beta 标记；新增**手机操控**（参考 DSH Go）：无障碍服务 + `phone` 工具（dump/tap_text/tap_desc/tap_id/tap_xy/swipe/input_text/back/home/recents/open_app/list_apps），设置→应用权限内展示免责声明（使用后果自负）

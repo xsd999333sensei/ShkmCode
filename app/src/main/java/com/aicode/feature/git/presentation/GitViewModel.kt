@@ -225,44 +225,104 @@ class GitViewModel @Inject constructor(
         if (_state.value.busy || _state.value.loading) return
         _state.update { it.copy(loading = true, toast = null) }
         viewModelScope.launch {
-            try {
-                // Git 依赖终端完成基础环境安装：未就绪时展示明确引导，不自动联网安装，也不卡在加载中。
-                repository.ensureReady()?.let { hint ->
-                    _state.update {
-                        it.copy(
-                            loading = false,
-                            notARepo = true,
-                            notReadyHint = hint,
-                            repos = emptyList(),
-                            currentRepo = null,
-                            toast = hint
-                        )
-                    }
-                    return@launch
-                }
-                // 发现工作区里的 git 仓库（根 + 一层子目录），选中当前或默认仓库。
-                val repos = repository.discoverRepos()
-                val subdirs = repository.listSubdirectories()
-                val workspaceRoot = repository.workspaceRoot()
-                val current = repository.currentRepoPath
-                // 当前选中仓库已不在发现列表（如切换了工作区）时回退默认：工作区根优先，否则第一个子目录仓库。
-                val effectiveRepo = current?.takeIf { it in repos } ?: repos.firstOrNull()
-                repository.setRepoPath(effectiveRepo)
-                if (effectiveRepo == null) {
-                    _state.update { it.copy(loading = false, notARepo = true, repos = repos, subdirs = subdirs, workspaceRoot = workspaceRoot, currentRepo = null) }
-                    return@launch
-                }
-                val snap = loadSnapshot(includeIdentity = true)
-                val commits = snap.graph.toGitCommits()
+            // 整体限时，任何容器/git 命令异常或卡住都不会让页面永久转圈
+            val completed = kotlinx.coroutines.withTimeoutOrNull(30_000L) {
+                loadGitState()
+                true
+            } ?: false
+            if (!completed) {
+                val hint = "Git 加载超时：请确认终端已完成基础环境安装（解压镜像 + 自动安装依赖/环境安装），再点击刷新。"
                 _state.update {
-                    it.copy(loading = false, notARepo = false, notReadyHint = null, status = snap.status, commits = commits, graph = snap.graph, hasRemote = snap.hasRemote, hasIdentity = snap.hasIdentity, untrackedDirFiles = snap.untrackedDirFiles, branchesLoaded = false, branchesLoading = false, branches = emptyList(), tags = emptyList(), repos = repos, subdirs = subdirs, workspaceRoot = workspaceRoot, currentRepo = effectiveRepo)
+                    it.copy(
+                        loading = false,
+                        notARepo = true,
+                        notReadyHint = hint,
+                        repos = emptyList(),
+                        currentRepo = null,
+                        toast = hint
+                    )
                 }
-                // 页面已打开：后台拉取全量分支/标签，用户切到 BRANCHES tab 时无需再等。
-                loadBranches()
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                FileLogger.e(TAG, "刷新失败", e)
-                _state.update { it.copy(loading = false, toast = context.getString(R.string.git_toast_refresh_failed, e.message)) }
+            }
+        }
+    }
+
+    /** 实际加载 Git 状态：只检查当前仓库/根目录，不遍历所有子目录，避免多次启动容器导致长时间加载。 */
+    private suspend fun loadGitState() {
+        try {
+            // Git 依赖终端完成基础环境安装：未就绪时展示明确引导，不自动联网安装。
+            repository.ensureReady()?.let { hint ->
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        notARepo = true,
+                        notReadyHint = hint,
+                        repos = emptyList(),
+                        currentRepo = null,
+                        toast = hint
+                    )
+                }
+                return
+            }
+            val root = repository.workspaceRoot()
+            val selected = repository.currentRepoPath
+            // 只探测「当前已选仓库」与「工作区根」两个候选，不再逐个启动容器扫描子目录
+            val effectiveRepo: String? = when {
+                selected != null && repository.isGitRepo(selected) -> selected
+                repository.isGitRepo(root) -> root
+                else -> null
+            }
+            val subdirs = repository.listSubdirectories()
+            if (effectiveRepo == null) {
+                repository.setRepoPath(null)
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        notARepo = true,
+                        notReadyHint = null,
+                        repos = emptyList(),
+                        subdirs = subdirs,
+                        workspaceRoot = root,
+                        currentRepo = null
+                    )
+                }
+                return
+            }
+            repository.setRepoPath(effectiveRepo)
+            val snap = loadSnapshot(includeIdentity = true)
+            val commits = snap.graph.toGitCommits()
+            _state.update {
+                it.copy(
+                    loading = false,
+                    notARepo = false,
+                    notReadyHint = null,
+                    status = snap.status,
+                    commits = commits,
+                    graph = snap.graph,
+                    hasRemote = snap.hasRemote,
+                    hasIdentity = snap.hasIdentity,
+                    untrackedDirFiles = snap.untrackedDirFiles,
+                    branchesLoaded = false,
+                    branchesLoading = false,
+                    branches = emptyList(),
+                    tags = emptyList(),
+                    repos = listOf(effectiveRepo),
+                    subdirs = subdirs,
+                    workspaceRoot = root,
+                    currentRepo = effectiveRepo
+                )
+            }
+            loadBranches()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            FileLogger.e(TAG, "刷新失败", e)
+            _state.update {
+                it.copy(
+                    loading = false,
+                    notARepo = true,
+                    notReadyHint = e.message?.let { msg -> "Git 读取失败：$msg" },
+                    toast = context.getString(R.string.git_toast_refresh_failed, e.message)
+                )
             }
         }
     }

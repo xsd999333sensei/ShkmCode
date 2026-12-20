@@ -1,6 +1,17 @@
 # ShkmCode 使用手册
 
-ShkmCode 是运行在 Android 手机上的 AI 编程工作站：**内置 Pi 引擎（MCP + Codemode）**、PRoot Linux 容器、真实终端、代码编辑器、Git、MCP、REA 逆向工具、手机操控与液态玻璃 UI。本文档覆盖安装、权限、容器环境、Pi、Git、手机操控与常见问题。
+ShkmCode 是运行在 Android 手机上的可扩展 AI 编程工作站：**内置 Pi 引擎（MCP + Codemode）**、PRoot Linux 容器、真实终端、代码编辑器、Git、MCP、REA 逆向工具、手机操控与液态玻璃 UI。
+
+> 文档索引见 [docs/README.md](README.md)；与其他 Pi 风格文档一起，按「开始使用 / 自定义 / 自动化与嵌入 / 参考 / 安全」组织。
+
+## Start using ShkmCode
+
+- 安装 APK → 同意协议 → 配置模型供应商
+- 进入终端完成镜像解压与基础环境安装
+- 在终端运行 `shkmcode` 打开环境安装菜单（Pi 为第 1 项）
+- 使用对话、文件、终端、Git 与手机操控
+
+下文覆盖安装、权限、容器环境、Pi、Git、手机操控与常见问题。
 
 > 代码仓库：https://github.com/xsd999333sensei/ShkmCode
 
