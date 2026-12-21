@@ -61,3 +61,10 @@ keystore/
 app/keystore/
 app/keystore.properties
 *.jks
+
+# Windows desktop（ShkmCode Pi 桌面端）
+windows/node_modules/
+windows/dist/
+windows/release/
+windows/resources/pi-runtime/node_modules/
+windows/resources/pi-runtime/runtime.json

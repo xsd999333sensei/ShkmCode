@@ -1,0 +1,184 @@
+{
+  "name": "shkmcode-desktop",
+  "productName": "ShkmCode",
+  "version": "0.7.0",
+  "description": "ShkmCode Windows 桌面端 — 基于 Pi Coding Agent 的本地 AI 编程工作台（Electron）",
+  "license": "Apache-2.0",
+  "author": "ShkmCode",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xsd999333sensei/ShkmCode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xsd999333sensei/ShkmCode/issues"
+  },
+  "homepage": "https://github.com/xsd999333sensei/ShkmCode#readme",
+  "main": "dist/main/index.js",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "preview:ui": "node scripts/preview-ui.mjs",
+    "build": "tsc -p tsconfig.main.json && vite build",
+    "postinstall": "node scripts/fix-node-pty.mjs",
+    "start": "electron .",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "smoke": "PI_SMOKE=1 electron .",
+    "dist": "pnpm runtime:prepare && pnpm build && electron-builder --win && node scripts/sync-runtime.cjs dist && node scripts/prune-dist.mjs",
+    "runtime:prepare": "node scripts/prepare-runtime.mjs",
+    "smoke:rpc": "npx tsx tests/rpc-runtime-smoke.mjs",
+    "smoke:csp-blob": "electron tests/csp-blob.electron.cjs",
+    "smoke:history-ipc": "tsc -p tsconfig.main.json && electron tests/renderer-history-ipc.electron.cjs",
+    "smoke:rpc-full": "npx tsx tests/rpc-full-args-smoke.mjs",
+    "check:package": "node scripts/check-package-json.mjs",
+    "pretypecheck": "node scripts/check-package-json.mjs",
+    "pretest": "node scripts/check-package-json.mjs",
+    "prebuild": "node scripts/check-package-json.mjs",
+    "prune:dist": "node scripts/prune-dist.mjs",
+    "dist:dir": "pnpm runtime:prepare && pnpm build && electron-builder --win --dir"
+  },
+  "dependencies": {
+    "@wengine-ai/pi-session-handoff": "0.1.4",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "croner": "^9.1.0",
+    "highlight.js": "^11.10.0",
+    "mammoth": "^1.12.3",
+    "node-pty": "^1.1.0",
+    "pdf-parse": "1.1.1",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
+    "rehype-highlight": "^7.0.1",
+    "remark-gfm": "^4.0.0",
+    "ws": "^8.21.3",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.0",
+    "@types/node": "^22.10.2",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/ws": "^8.18.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.0",
+    "electron": "^37.10.3",
+    "electron-builder": "^26.15.3",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.shkmcode.desktop",
+    "productName": "ShkmCode",
+    "files": [
+      "dist/main/**/*",
+      "dist/renderer/**/*",
+      "dist/shared/**/*",
+      "dist/preload/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**",
+      "dist/main/pi/**",
+      "dist/shared/**"
+    ],
+    "beforePack": "scripts/before-pack.cjs",
+    "extraResources": [
+      {
+        "from": "resources/pi-runtime",
+        "to": "pi-runtime",
+        "filter": [
+          "**/*",
+          "!node_modules/.cache/**/*"
+        ]
+      },
+      "resources/icon.png",
+      "resources/icon.icns",
+      {
+        "from": "extensions/desktop-policy",
+        "to": "desktop-policy"
+      },
+      {
+        "from": "extensions/desktop-ask",
+        "to": "desktop-ask"
+      },
+      {
+        "from": "extensions/desktop-memory",
+        "to": "desktop-memory"
+      },
+      {
+        "from": "extensions/desktop-codemode-nudge",
+        "to": "desktop-codemode-nudge"
+      },
+      {
+        "from": "extensions/desktop-cache",
+        "to": "desktop-cache"
+      },
+      {
+        "from": "extensions/desktop-agy",
+        "to": "desktop-agy"
+      },
+      {
+        "from": "extensions/desktop-schedule",
+        "to": "desktop-schedule"
+      },
+      {
+        "from": "resources/builtin-skills",
+        "to": "builtin-skills"
+      },
+      {
+        "from": "resources/builtin-prompts",
+        "to": "builtin-prompts"
+      },
+      {
+        "from": "node_modules/@wengine-ai/pi-session-handoff",
+        "to": "session-handoff"
+      }
+    ],
+    "mac": {
+      "icon": "resources/icon.icns",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "ShkmCode 需要麦克风权限以进行语音输入。"
+      },
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "icon": "resources/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ShkmCode-Setup-${version}-x64.${ext}"
+    },
+    "linux": {
+      "icon": "resources/icon.png"
+    },
+    "afterPack": "scripts/after-pack.cjs",
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ShkmCode"
+    },
+    "npmRebuild": false
+  }
+}

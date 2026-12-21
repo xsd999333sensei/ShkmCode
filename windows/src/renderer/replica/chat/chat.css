@@ -1,0 +1,1569 @@
+/* Chat replica styles (U03): messages, markdown, tools, rail, composer, home. */
+
+/* -- conversation ---------------------------------------------------------- */
+
+.pireplica .pi-chat {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.pireplica .pi-chat__scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden; /* 横向溢出由内容自适应吸收；代码块/表格在自身内部滚动 */
+  user-select: text;
+}
+
+.pireplica .pi-chat__inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 48px 40px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+/* 中间对话自适应：消息块可收缩到容器宽，长代码/长 token 不再把聊天区撑出横向滚动条。 */
+.pireplica .pi-chat__inner > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pireplica .pi-msg--user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* 用户消息结构（参考 ZCode）：图片先独立展示在上（无气泡底），文字气泡在下。 */
+.pireplica .pi-msg--user .pi-msg__imagebtn {
+  display: block;
+  /* 宽度上限放按钮层：100% 参照宽度确定的消息容器，无循环。
+     图片上的 min(100%,320px) 会因按钮宽度由图片决定而循环失效，横长图超宽。 */
+  max-width: min(320px, 100%);
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: zoom-in;
+}
+.pireplica .pi-msg--user .pi-msg__image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--pi-border);
+  margin-bottom: 6px;
+}
+
+/* Body portals are outside .pireplica. Scope by lightbox itself, not the app root. */
+.pi-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 80px 24px 24px;
+  background: rgba(8, 10, 14, .72);
+  backdrop-filter: blur(4px);
+  cursor: zoom-out;
+  -webkit-app-region: no-drag;
+  animation: pi-lightbox-in .16s ease;
+}
+.pi-lightbox > img {
+  display: block;
+  max-width: min(100%, 1440px);
+  max-height: calc(100dvh - 104px);
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+  cursor: default;
+}
+.pi-lightbox > .pi-lightbox__bar {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 1;
+  display: flex;
+  gap: 12px;
+  cursor: default;
+  -webkit-app-region: no-drag;
+}
+.pi-lightbox .pi-lightbox__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, .16);
+  border-radius: 50%;
+  background: #f8f8fa;
+  color: #202124;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .28);
+  cursor: pointer;
+  transition: background .12s ease, box-shadow .12s ease;
+}
+.pi-lightbox .pi-lightbox__btn svg { width: 22px; height: 22px; stroke-width: 2; }
+.pi-lightbox .pi-lightbox__btn:hover { background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .4); }
+.pi-lightbox .pi-lightbox__btn:active { background: #dedee3; }
+.pi-lightbox .pi-lightbox__btn:focus-visible { outline: 3px solid #7bb4ff; outline-offset: 3px; }
+@keyframes pi-lightbox-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pi-lightbox { animation: none; } }
+@media (max-width: 480px) {
+  .pi-lightbox { padding: 76px 12px 16px; }
+  .pi-lightbox > .pi-lightbox__bar { top: 16px; right: 16px; }
+}
+
+.pireplica .pi-msg--user .pi-msg__bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  background: var(--pi-bubble-user);
+  border-radius: var(--pi-radius-lg);
+  padding: 10px 16px;
+  max-width: 68%;
+  width: fit-content;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  /* 兜底裁剪：markdown 内容（.pi-md）断行规则异常时文字不得画出气泡（2026-10 用户消息
+     粘贴 minified 代码，.pi-md 的 break-word 断点不计入 fit-content 测量 → 行尾溢出气泡） */
+  overflow: hidden;
+}
+
+/* 用户气泡内的 markdown 断行升级为 anywhere：break-word 的断点不参与容器宽度测量，
+   fit-content 气泡里超长无空格 token（minified 代码）会在行尾多排出几个字符。 */
+.pireplica .pi-msg--user .pi-msg__bubble .pi-md {
+  overflow-wrap: anywhere;
+}
+
+/* 已发送消息的动作行在正常流中靠右，和气泡底边留出间距。
+   仅切换透明度/鼠标命中，保留占位与键盘可达性，hover/focus 不推动后续消息。 */
+.pireplica .pi-msg--user .pi-msg__actions {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+/* 纯图片消息可能有空动作容器，不为它新增操作行或间距。 */
+.pireplica .pi-msg--user .pi-msg__actions:empty {
+  display: none;
+}
+.pireplica .pi-msg--user:hover .pi-msg__actions,
+.pireplica .pi-msg--user:focus-within .pi-msg__actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.pireplica .pi-msg__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  color: var(--pi-text-tertiary);
+  padding: 3px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+}
+.pireplica .pi-msg__action:hover {
+  background: var(--pi-bg-hover);
+  color: var(--pi-text);
+}
+
+/* 编辑并重发：内联多行编辑框替代原气泡，Cmd/Ctrl+Enter 重发、Esc 取消。 */
+.pireplica .pi-msg__editbox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(68%, 560px);
+}
+.pireplica .pi-msg__editbox textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: var(--pi-radius-lg);
+  border: 1px solid var(--pi-border-strong, var(--pi-border));
+  background: var(--pi-bubble-user);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  outline: none;
+}
+.pireplica .pi-msg__editbox textarea:focus {
+  border-color: var(--pi-accent);
+}
+.pireplica .pi-msg__editbtns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.pireplica .pi-msg--assistant > * {
+  margin: 0;
+}
+
+.pireplica .pi-msg__simtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--pi-font-size-xs);
+  color: var(--pi-text-tertiary);
+  border: 1px solid var(--pi-border);
+  border-radius: var(--pi-radius-pill);
+  padding: 2px 8px;
+  margin-bottom: 10px;
+  width: fit-content;
+}
+
+.pireplica .pi-waiting-process { color: var(--pi-text-secondary); font-size: var(--pi-font-size-sm); }
+.pireplica .pi-waiting-process > summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none; padding: 8px 0; }
+.pireplica .pi-waiting-process > summary::-webkit-details-marker { display: none; }
+.pireplica .pi-waiting-process > summary > span::after { content: ' ›'; display: inline-block; margin-left: 6px; }
+.pireplica .pi-waiting-process[open] > summary > span::after { transform: rotate(90deg); }
+.pireplica .pi-waiting-process > summary:focus-visible { outline: 2px solid var(--pi-text-secondary); outline-offset: 3px; }
+.pireplica .pi-waiting-process__body { padding: 12px 16px; border-radius: 10px; background: var(--pi-bg-inset); line-height: 1.7; }
+.pireplica .pi-waiting-process__body p { margin: 0 0 10px; }
+
+/* 顶部运行头：活动轮的计时与转圈钉在本轮所有内容之前（不随最后段 kind 下移） */
+.pireplica .pi-msg__runninghead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 12px;
+  color: var(--pi-text-tertiary);
+  font-size: var(--pi-font-size-sm);
+}
+.pireplica .pi-msg__runninghead .pi-execution__elapsed { font-size: 13px; }
+
+.pireplica .pi-chat__working {
+  color: var(--pi-text-tertiary);
+  font-size: var(--pi-font-size-sm);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pireplica .pi-chat__retry { min-width: 0; color: var(--pi-orange-text); font-size: var(--pi-font-size-sm); }
+.pireplica .pi-chat__retry-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pireplica .pi-chat__retry-icon { flex-shrink: 0; animation: pi-spin 1.8s linear infinite; }
+.pireplica .pi-chat__retry-wait { color: var(--pi-text-secondary); font-variant-numeric: tabular-nums; }
+.pireplica .pi-chat__retry-error { margin: 4px 0 0 22px; color: var(--pi-text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .pireplica .pi-chat__retry-icon { animation: none; } }
+
+
+/* 乐观展示的待回显用户气泡：比已确认消息稍淡 */
+.pireplica .pi-msg--pending { opacity: 0.72; animation: pi-send-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1); }
+/* 发送动画：点击“立即”/回车后气泡滑入对话，随后等待 CLI 回显。 */
+@keyframes pi-send-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 0.72; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pireplica .pi-msg--pending { animation: none; } }
+
+/* 「回到最新」浮动按钮：用户滚离底部时出现，点击回到当前任务位置 */
+.pireplica .pi-chat__jumpbottom {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pi-bg);
+  border: 1px solid var(--pi-border);
+  color: var(--pi-text-secondary);
+  box-shadow: var(--pi-shadow-popover);
+  cursor: pointer;
+  z-index: 20;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+/* 尾部窗口之外的更早消息：列表顶部一条弱化提示，点击/滚近顶部即补载 */
+.pireplica .pi-chat__earlier {
+  display: block;
+  width: 100%;
+  margin: 4px 0 10px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pi-text-tertiary);
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.pireplica .pi-chat__earlier:hover { background: var(--pi-bg-hover, rgba(0,0,0,0.04)); color: var(--pi-text-secondary); }
+
+.pireplica .pi-chat__jumpbottom:hover {
+  color: var(--pi-text);
+  border-color: var(--pi-text-tertiary);
+}
+
+.pireplica .pi-chat__caret {
+  width: 8px;
+  height: 14px;
+  background: var(--pi-text-tertiary);
+  animation: pi-blink 1s steps(2) infinite;
+}
+
+@keyframes pi-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* markdown */
+.pireplica .pi-md {
+  font-size: var(--pi-font-size-body);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.pireplica .pi-md > *:first-child {
+  margin-top: 0;
+}
+
+.pireplica .pi-md > *:last-child {
+  margin-bottom: 0;
+}
+
+.pireplica .pi-md p {
+  margin: 0 0 10px;
+}
+
+.pireplica .pi-md ul,
+.pireplica .pi-md ol {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+
+.pireplica .pi-md h1,
+.pireplica .pi-md h2,
+.pireplica .pi-md h3 {
+  margin: 18px 0 8px;
+  font-weight: 600;
+}
+
+.pireplica .pi-md code {
+  font-family: var(--pi-font-mono);
+  font-size: 13px;
+  background: var(--pi-code-bg);
+  border-radius: 6px;
+  padding: 1.5px 6px;
+}
+
+.pireplica .pi-md pre {
+  background: var(--pi-code-bg);
+  border-radius: var(--pi-radius-md);
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 10px 0;
+}
+
+.pireplica .pi-md pre code {
+  background: none;
+  padding: 0;
+}
+
+/* markdown 代码块外壳：右上角悬浮复制按钮（默认半透明，hover 显现；复制成功 1.6s 打勾自复位）。 */
+.pireplica .pi-codeblock {
+  position: relative;
+}
+.pireplica .pi-codeblock__copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--pi-outline);
+  border-radius: 6px;
+  background: var(--pi-bg-card);
+  color: var(--pi-text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.pireplica .pi-codeblock:hover .pi-codeblock__copy,
+.pireplica .pi-codeblock__copy:focus-visible,
+.pireplica .pi-codeblock__copy--done {
+  opacity: 1;
+}
+.pireplica .pi-codeblock__copy:hover {
+  color: var(--pi-text);
+}
+.pireplica .pi-codeblock__copy--done {
+  color: var(--pi-green);
+  border-color: var(--pi-green);
+}
+.pireplica .pi-codeblock pre {
+  margin: 10px 0;
+}
+
+.pireplica .pi-md img,
+.pireplica .pi-message-image {
+  max-width: 100%;
+  border-radius: var(--pi-radius-sm);
+}
+
+.pireplica .pi-md .pi-md__file-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--pi-border);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.pireplica .pi-md .pi-md__file-link:hover { text-decoration-color: currentColor; }
+.pireplica .pi-md .pi-md__file-link:focus-visible { outline: 2px solid var(--pi-accent); outline-offset: 3px; }
+.pireplica .pi-md .pi-md__open-failed { margin-left: 6px; color: var(--pi-red); font-size: var(--pi-font-size-xs); white-space: nowrap; }
+.pireplica .pi-md a {
+  color: var(--pi-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--pi-text) 35%, transparent);
+  text-underline-offset: 2px;
+}
+.pireplica .pi-md a:hover {
+  text-decoration-color: var(--pi-text);
+}
+
+.pireplica .pi-md table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto; /* 宽表格在自身内部横向滚动，不撑开对话区 */
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: var(--pi-font-size-sm);
+}
+
+.pireplica .pi-md th,
+.pireplica .pi-md td {
+  border: 1px solid var(--pi-border);
+  padding: 6px 10px;
+}
+
+/* notice & error */
+.pireplica .pi-notice {
+  font-size: var(--pi-font-size-sm);
+  color: var(--pi-text-tertiary);
+  margin: 8px 0;
+}
+
+/* 压缩等里程碑记录：加黑（特异性压过基础灰），配 archive 图标按时间线位置展示 */
+.pireplica .pi-notice.pi-notice--strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pi-text);
+  font-weight: 600;
+}
+
+.pireplica .pi-notice.pi-notice--strong svg { flex-shrink: 0; }
+/* 过程列表内的压缩记录行：与步骤行同级观感（更紧凑），位置即触发时序。 */
+.pireplica .pi-execution__steps .pi-notice.pi-notice--strong {
+  padding: 6px 10px;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.pireplica .pi-error {
+  background: var(--pi-red-bg);
+  color: var(--pi-red);
+  border-radius: var(--pi-radius-md);
+  padding: 10px 14px;
+  font-size: var(--pi-font-size-sm);
+  margin: 8px 0;
+}
+
+/* Structured error card: keep the summary compact, details selectable and bounded. */
+.pireplica .pi-error-card { min-width: 0; overflow-wrap: anywhere; }
+.pireplica .pi-error-card__heading { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; }
+.pireplica .pi-error-card__count { flex-shrink: 0; padding: 1px 7px; border: 1px solid currentColor; border-radius: var(--pi-radius-pill); font-size: var(--pi-font-size-xs); }
+.pireplica .pi-error-card__details { margin-top: 6px; }
+.pireplica .pi-error-card__heading > svg { flex-shrink: 0; margin-top: 2px; }
+.pireplica .pi-error-card__heading strong { min-width: 0; font-weight: 500; white-space: pre-wrap; }
+.pireplica .pi-error-card__context { margin-top: 4px; color: var(--pi-text-secondary); }
+.pireplica .pi-error-card__hint { margin: 5px 0 8px; color: var(--pi-text-secondary); }
+.pireplica .pi-error-card__details > summary { cursor: pointer; width: fit-content; }
+.pireplica .pi-error-card__details > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pireplica .pi-error-card__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 10px 0 6px; color: var(--pi-text-secondary); }
+.pireplica .pi-error-card__tools button { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 5px; flex-shrink: 0; }
+.pireplica .pi-error-card__tools button:hover { background: var(--pi-bg-hover); color: var(--pi-text); }
+.pireplica .pi-error-card pre { margin: 0; padding: 10px; max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; color: var(--pi-text); background: var(--pi-bg-inset); border-radius: 6px; font-family: var(--pi-font-mono); font-size: 11px; line-height: 1.6; }
+
+/* tool card */
+.pireplica .pi-tool {
+  margin: 10px 0;
+}
+
+.pireplica .pi-tool__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--pi-text-secondary);
+  font-size: var(--pi-font-size-sm);
+  padding: 6px 10px;
+  margin-left: -10px;
+  border-radius: var(--pi-radius-sm);
+}
+
+.pireplica .pi-tool__summary::-webkit-details-marker {
+  display: none;
+}
+
+.pireplica .pi-tool__summary:hover {
+  background: var(--pi-bg-hover);
+  color: var(--pi-text);
+}
+
+.pireplica .pi-tool__name {
+  font-family: var(--pi-font-mono);
+  font-size: 12.5px;
+}
+
+.pireplica .pi-tool__arg {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--pi-font-mono);
+  font-size: 12px;
+}
+
+.pireplica .pi-tool__status {
+  flex-shrink: 0;
+  font-size: var(--pi-font-size-xs);
+}
+
+.pireplica .pi-tool__status--done {
+  color: var(--pi-green);
+}
+
+.pireplica .pi-tool__status--running {
+  color: var(--pi-text-tertiary);
+}
+
+.pireplica .pi-tool__status--error {
+  color: var(--pi-red);
+}
+
+.pireplica .pi-tool__detail {
+  border-left: 2px solid var(--pi-border);
+  margin: 6px 0 6px 6px;
+  padding-left: 14px;
+}
+
+.pireplica .pi-tool__output {
+  font-family: var(--pi-font-mono);
+  font-size: 12px;
+  color: var(--pi-text-secondary);
+  background: var(--pi-code-bg);
+  border-radius: var(--pi-radius-sm);
+  padding: 10px 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  margin: 0 0 8px;
+}
+
+/* diff */
+.pireplica .pi-diff {
+  border: 1px solid var(--pi-border);
+  border-radius: var(--pi-radius-md);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.pireplica .pi-diff__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--pi-bg-card);
+  border-bottom: 1px solid var(--pi-border);
+  font-family: var(--pi-font-mono);
+  font-size: 12px;
+}
+
+.pireplica .pi-diff__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pireplica .pi-chip {
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+.pireplica .pi-chip--new {
+  background: var(--pi-green-bg);
+  color: var(--pi-green);
+}
+
+.pireplica .pi-diff__stat--add {
+  color: var(--pi-green);
+}
+
+.pireplica .pi-diff__stat--del {
+  color: var(--pi-red);
+}
+
+.pireplica .pi-diff__line {
+  display: flex;
+  font-family: var(--pi-font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* 行号列：右对齐等宽，删=旧行号、上下文/增=新行号（照 ZCode 的单列行号） */
+.pireplica .pi-diff__num {
+  width: 38px;
+  flex-shrink: 0;
+  text-align: right;
+  padding-right: 8px;
+  color: var(--pi-text-tertiary);
+  font-size: 11px;
+  user-select: none;
+}
+
+.pireplica .pi-diff__sign {
+  width: 20px;
+  flex-shrink: 0;
+  text-align: center;
+  color: var(--pi-text-tertiary);
+  user-select: none;
+}
+
+.pireplica .pi-diff__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere; /* 超长未断行（压缩 JS 等）折行显示，不撑宽 diff */
+  min-width: 0;
+  padding-right: 12px;
+}
+
+/* diff 行背景色：对齐 ZCode @pierre/diffs 的混合比（light: bg 88% + 色, dark: bg 80% + 色） */
+.pireplica .pi-diff__line--add {
+  background: color-mix(in srgb, var(--pi-bg) 88%, #0dbe4e);
+}
+
+.pireplica .pi-diff__line--del {
+  background: color-mix(in srgb, var(--pi-bg) 88%, #ff2e3f);
+}
+
+.pireplica--dark .pi-diff__line--add {
+  background: color-mix(in srgb, var(--pi-bg) 80%, #5ecc71);
+}
+
+.pireplica--dark .pi-diff__line--del {
+  background: color-mix(in srgb, var(--pi-bg) 80%, #ff6762);
+}
+
+/* nav rail */
+.pireplica .pi-rail {
+  width: var(--pi-rail-width);
+  flex-shrink: 0;
+  position: relative;
+  min-height: 0;
+}
+.pireplica .pi-rail__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.pireplica .pi-rail__inner::-webkit-scrollbar { display: none; }
+.pireplica .pi-rail__slot {
+  flex: 1 0 auto;
+  min-height: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.pireplica .pi-rail__mark {
+  margin-left: 6px;
+  width: 12px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--pi-border-strong);
+  opacity: 0.65;
+  transition: transform 0.1s ease, background 0.1s ease, opacity 0.1s ease;
+}
+
+.pireplica .pi-rail__mark--user {
+  width: 16px;
+  opacity: 0.85;
+}
+
+.pireplica .pi-rail__mark--active {
+  width: 22px;
+  background: var(--pi-text-secondary);
+  opacity: 1;
+}
+
+.pireplica .pi-rail__mark:hover,
+.pireplica .pi-rail__mark:focus-visible {
+  /* ZCode 用灰色悬浮提示，纯文本色（近黑）太突兀 */
+  background: var(--pi-text-secondary);
+  opacity: 1;
+  transform: scaleX(1.15);
+}
+
+.pireplica .pi-rail__tip {
+  position: absolute;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px solid var(--pi-border);
+  border-radius: 8px;
+  background: var(--pi-bg-elevated, var(--pi-bg));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+  /* 不换行的 nowrap 会让行内 em 的 overflow:hidden 失效、文字画出卡片（行内元素不支持裁剪）；
+     改为正常换行 + 行数钳制，ZCode 同款观感 */
+  width: max-content;
+  max-width: 420px;
+}
+.pireplica .pi-rail__tip b { font-size: 11px; font-weight: 600; color: var(--pi-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pireplica .pi-rail__tip em { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-style: normal; font-size: 12px; color: var(--pi-text); overflow: hidden; }
+
+/* -- composer --------------------------------------------------------------- */
+
+.pireplica .pi-composer-wrap {
+  position: relative;
+  width: min(var(--pi-composer-max-width), calc(100% - 48px));
+  margin: 0 auto;
+  /* 容器查询基准：工具行按卡片实际宽度分层降级（workbench 打开时窗口媒体查询感知不到）。 */
+  container-type: inline-size;
+  container-name: composer;
+}
+
+.pireplica .pi-composer {
+  background: var(--pi-bg);
+  border: 1px solid var(--pi-border-strong);
+  border-radius: 20px;
+  box-shadow: none;
+  padding: 12px 14px;
+}
+
+.pireplica .pi-composer--running {
+  border-color: var(--pi-border-strong);
+}
+
+.pireplica .pi-composer__input {
+  display: block;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  min-height: 76px;
+  max-height: 180px;
+  padding: 10px 2px 12px;
+  font-size: var(--pi-font-size-body);
+  line-height: 1.5;
+}
+
+.pireplica .pi-composer__input::placeholder {
+  color: var(--pi-text-tertiary);
+}
+
+/* The composer already supplies a boundary; avoid a second box around text. */
+.pireplica .pi-composer__input:focus,
+.pireplica .pi-composer__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.pireplica .pi-composer__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0 0;
+}
+
+.pireplica .pi-composer__left,
+.pireplica .pi-composer__right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 右组保底：pill 省略号 + icon-only 之后仍超宽时，水平方向裁在组内——
+   不得溢出卡片、不得把发送按钮顶出去。竖向不裁（录音脉冲环 inset:-3px 需要溢出）。
+   菜单弹层挂在 pi-composer-wrap 上、不在工具行内，不受 clip 影响。 */
+.pireplica .pi-composer__right {
+  overflow-x: clip;
+}
+
+.pireplica .pi-composer__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--pi-radius-pill);
+  color: var(--pi-text-secondary);  font-size: var(--pi-font-size-sm);
+  white-space: nowrap;
+  /* 参照 ZCode：允许收缩 + min-width:0，文字先省略号。 */
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pireplica .pi-composer__pill > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pireplica .pi-composer__pill > svg {
+  flex: none;
+}
+
+/* 待生效徽标不收缩（窄容器下由容器查询整体隐藏，pill title 仍说明状态）。 */
+.pireplica .pi-composer__pending {
+  flex: none;
+}
+
+.pireplica .pi-composer__pill:hover {
+  background: var(--pi-bg-hover);
+  color: var(--pi-text);
+}
+
+.pireplica .pi-composer__pill--on {
+  background: var(--pi-bg-active);
+  color: var(--pi-text);
+}
+
+/* Full-access permission reads as "elevated" — orange, like the reference. */
+.pireplica .pi-composer__pill--warn {
+  color: #e07b00;
+}
+
+.pireplica .pi-composer__pill--warn:hover {
+  color: #c96f00;
+  background: rgba(224, 123, 0, 0.08);
+}
+
+.pireplica .pi-composer__send {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--pi-text);
+  color: var(--pi-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pireplica .pi-composer__send:hover:not(:disabled) {
+  opacity: 0.82;
+}
+
+.pireplica .pi-composer__send:disabled {
+  background: var(--pi-bg-inset);
+  color: var(--pi-text-tertiary);
+  opacity: 1;
+}
+
+/* Stop 态（ZCode 风格）：浅底 + 中心深色小圆角方块，与发送态的深底白箭头区分 */
+.pireplica .pi-composer__send--stop {
+  background: var(--pi-bg-inset);
+  color: var(--pi-text);
+}
+
+.pireplica .pi-composer__send--stop:hover:not(:disabled) {
+  background: var(--pi-border);
+  color: var(--pi-text);
+  opacity: 1;
+}
+
+/* 语音输入按钮：录音中红点呼吸，转写中禁用并转圈 */
+.pireplica .pi-composer__voice {
+  position: relative;
+}
+
+.pireplica .pi-composer__voice--rec {
+  color: #e5484d;
+}
+
+.pireplica .pi-composer__voice--rec::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 10px;
+  border: 2px solid #e5484d;
+  animation: pi-voice-pulse 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pireplica .pi-composer__voice--busy svg {
+  animation: pi-voice-spin 0.9s linear infinite;
+}
+
+@keyframes pi-voice-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+@keyframes pi-voice-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* -- composer 工具行响应式收纳（参照 ZCode：允许缩放 + 最小宽度） ----------------
+   降级顺序：1) pill/槽位文字省略号收缩 → 2) 容器查询按卡片宽度隐藏文字只留
+   icon 下拉 → 3) __right overflow-x: clip 保底。窗口媒体查询感知不到
+   workbench 挤压聊天列，必须用 composer 容器查询。 */
+
+/* 发送/语音按钮与上下文环不收缩。 */
+.pireplica .pi-composer__voice,
+.pireplica .pi-composer .pi-context-chip--compact {
+  flex: none;
+}
+
+/* 生产槽位（访问模式/添加按钮/历史分支/思考等级）与 pill 一样可收缩。 */
+.pireplica .pi-composer .pi-add { flex: none; min-width: 0; }
+.pireplica .pi-composer .pi-access { min-width: 0; }
+.pireplica .pi-composer .pi-access__trigger { min-width: 0; max-width: 100%; overflow: hidden; }
+.pireplica .pi-composer .pi-access__trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pireplica .pi-composer .pi-access__trigger > svg { flex: none; }
+.pireplica .pi-composer .pi-history-branch { min-width: 0; flex-shrink: 1; }
+.pireplica .pi-composer .pi-thinking-wrap { min-width: 0; }
+.pireplica .pi-composer .pi-thinking select { min-width: 0; }
+
+/* ≤600px：推理 pill 收成 icon 下拉，待生效徽标让位（title 保留），思考下拉变窄。 */
+@container composer (max-width: 600px) {
+  .pireplica .pi-composer__pill--reasoning > span,
+  .pireplica .pi-composer__pending { display: none; }
+  .pireplica .pi-composer .pi-thinking select { max-width: 64px; }
+}
+
+/* ≤480px：模型名/访问模式文字也隐藏，只留 icon 下拉。 */
+@container composer (max-width: 480px) {
+  .pireplica .pi-composer__pill--model > span,
+  .pireplica .pi-composer .pi-access__trigger > span { display: none; }
+}
+
+/* 会话内「暂时不能发送」错误卡（压缩中/忙碌）：随会话恢复自动消失，不用全局横幅 */
+/* 「立即」乐观气泡的注记：说明消息已插入当前任务、等待边界分发 */
+.pireplica .pi-chat__steernote {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--pi-text-tertiary);
+}
+.pireplica .pi-chat__steernote svg { vertical-align: -2px; color: var(--pi-ok, #1a7f37); }
+/* 「立即」乐观气泡：已发送观感（不透明）+ 滑入动画；与 pending 的半透明区隔开。 */
+.pireplica .pi-msg--sent { animation: pi-sent-in 0.24s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes pi-sent-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pireplica .pi-msg--sent { animation: none; } }
+
+/* popovers */
+.pireplica .pi-composer__menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  min-width: 260px;
+  max-width: 340px;
+  /* 模型列表可能很长：限制高度并滚动，避免撑出屏幕选不到底部 */
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--pi-bg);
+  border: 1px solid var(--pi-border);
+  border-radius: var(--pi-radius-md);
+  box-shadow: var(--pi-shadow-popover);
+  padding: 5px;
+  z-index: 30;
+}
+
+.pireplica .pi-composer__menu--left {
+  left: 8px;
+  right: auto;
+  bottom: calc(100% + 10px);
+}
+
+.pireplica .pi-composer__menurow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: var(--pi-radius-sm);
+  font-size: var(--pi-font-size-md);
+  color: var(--pi-text);
+}
+
+.pireplica .pi-composer__menu:focus {
+  outline: none;
+}
+
+.pireplica .pi-composer__menurow:hover,
+.pireplica .pi-composer__menurow--on {
+  background: var(--pi-bg-hover);
+}
+
+/* keyboard arrow navigation highlight in the model/reasoning menu */
+.pireplica .pi-composer__menurow--active {
+  background: var(--pi-bg-hover);
+  box-shadow: inset 0 0 0 1px var(--pi-border);
+}
+
+.pireplica .pi-composer__menurow--sub {
+  padding-left: 34px;
+}
+
+.pireplica .pi-composer__menuvalue {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pi-text-tertiary);
+  font-size: var(--pi-font-size-sm);
+}
+
+/* 模型值徽标（「项目默认」）：与设置页默认徽标同款药丸，防把同名模型认错供应商。 */
+.pireplica .pi-composer__modelbadge {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border: 1px solid var(--pi-border-strong);
+  border-radius: var(--pi-radius-pill);
+  background: var(--pi-bg-active);
+  color: var(--pi-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* 模型菜单：顶部筛选框（openrouter 级长列表的快速定位）与截断/空态提示。 */
+.pireplica .pi-composer__menuinput {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 4px 8px 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--pi-border);
+  border-radius: 7px;
+  background: var(--pi-bg);
+  color: var(--pi-text);
+  font-size: 13px;
+  outline: none;
+}
+
+.pireplica .pi-composer__menuinput:focus { border-color: var(--pi-text-tertiary); }
+
+.pireplica .pi-composer__menuhint {
+  padding: 6px 14px 8px;
+  color: var(--pi-text-tertiary);
+  font-size: 11.5px;
+}
+
+.pireplica .pi-composer__menugroup {
+  font-size: var(--pi-font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--pi-text-tertiary);
+  padding: 8px 11px 3px;
+}
+
+/* 「图像生成」区块里的供应商子组头：比主组头弱一级，避免双层同重。 */
+.pireplica .pi-composer__menugroup--sub {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  padding-top: 5px;
+}
+
+/* 直连生图结果卡片：图片网格 + 一行说明（ZCode 式极简，无卡片边框）。 */
+.pireplica .pi-imagegen { margin: 10px 0 16px; }
+.pireplica .pi-imagegen__images { display: flex; flex-wrap: wrap; gap: 8px; }
+.pireplica .pi-imagegen__caption {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--pi-text-tertiary);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.pireplica .pi-composer__menunote {
+  font-size: var(--pi-font-size-xs);
+  color: var(--pi-text-tertiary);
+  padding: 7px 11px 5px;
+  border-top: 1px solid var(--pi-border);
+  margin-top: 4px;
+}
+
+.pireplica .pi-composer__popup {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 10px);
+  background: var(--pi-bg);
+  border: 1px solid var(--pi-border);
+  border-radius: var(--pi-radius-md);
+  box-shadow: var(--pi-shadow-popover);
+  padding: 5px;
+  max-height: 280px;
+  overflow-y: auto;
+  z-index: 30;
+}
+
+.pireplica .pi-composer__opt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: var(--pi-radius-sm);
+  font-size: var(--pi-font-size-md);
+}
+
+.pireplica .pi-composer__opt:hover,
+.pireplica .pi-composer__opt--sel {
+  background: var(--pi-bg-hover);
+}
+
+.pireplica .pi-composer__opt--file {
+  align-items: center;
+  font-family: var(--pi-font-mono);
+  font-size: 12.5px;
+}
+
+.pireplica .pi-composer__optname {
+  font-weight: 500;
+}
+
+.pireplica .pi-composer__opt--file .pi-composer__optname {
+  font-weight: 400;
+}
+
+.pireplica .pi-composer__optdesc {
+  color: var(--pi-text-tertiary);
+  font-size: var(--pi-font-size-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* -- home -------------------------------------------------------------------- */
+
+.pireplica .pi-home {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.pireplica .pi-home__center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+
+.pireplica .pi-home__mascot {
+  color: var(--pi-text);
+}
+
+.pireplica .pi-home__greeting {
+  font-size: var(--pi-font-welcome);
+  font-weight: 400;
+  color: var(--pi-text);
+  text-align: center;
+  padding: 0 24px;
+}
+
+/* 固定 agent 快捷入口：输入卡下方一排胶囊（对齐参考布局） */
+.pireplica .pi-home__presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px;
+  margin-top: 14px;
+}
+
+.pireplica .pi-home__preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--pi-border);
+  border-radius: 999px;
+  background: var(--pi-bg-elevated, transparent);
+  color: var(--pi-text-secondary);
+  font-size: var(--pi-font-size-xs, 12px);
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.pireplica .pi-home__preset:hover {
+  color: var(--pi-text);
+  border-color: var(--pi-border-strong);
+  background: var(--pi-hover, rgba(255, 255, 255, 0.04));
+}
+
+.pireplica .pi-home__demo {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--pi-font-size-xs);
+  color: var(--pi-text-tertiary);
+  border: 1px solid var(--pi-border);
+  border-radius: var(--pi-radius-pill);
+  padding: 3px 10px;
+  background: var(--pi-bg);
+}
+
+/* narrow screens: keep the composer usable */
+@media (max-width: 1024px) {
+  .pireplica .pi-chat__inner {
+    padding: 20px 16px 32px 34px;
+  }
+
+  .pireplica .pi-composer-wrap {
+    width: calc(100% - 28px);
+  }
+}
+
+/* One disclosure for the whole run, then individual tools / reasoning. */
+.pireplica .pi-execution { margin: 0 0 18px; border: 0; border-radius: 0; background: transparent; min-width: 0; }
+.pireplica .pi-msg--assistant > .pi-execution { margin-bottom: 18px; }
+.pireplica .pi-execution summary { list-style: none; cursor: pointer; }
+.pireplica .pi-execution summary::-webkit-details-marker { display: none; }
+.pireplica .pi-execution summary:focus-visible { outline: 2px solid var(--pi-text-secondary); outline-offset: 3px; border-radius: 6px; }
+.pireplica .pi-execution__summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px 0 10px; border-bottom: 1px solid var(--pi-border); color: var(--pi-text-secondary); font-size: 14px; line-height: 22px; }
+.pireplica .pi-execution__title { color: var(--pi-text-secondary); font-weight: 400; }
+.pireplica .pi-execution__thinking { color: var(--pi-text); font-weight: 600; }
+/* 思考流式滚动带：flex-end 让内容尾部贴右缘，超出部分从左侧裁掉——新内容到达时
+   视觉上就是持续向左滚动；两缘加渐隐遮罩。 */
+.pireplica .pi-execution__ticker { flex: 1; min-width: 0; display: flex; justify-content: flex-end; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 92%, transparent); mask-image: linear-gradient(to right, transparent, black 10%, black 92%, transparent); }
+.pireplica .pi-execution__ticker-inner { flex-shrink: 0; white-space: pre; color: var(--pi-text-tertiary); font-size: 12px; }
+.pireplica .pi-execution__counts { color: var(--pi-text-secondary); }
+.pireplica .pi-execution__failure { color: var(--pi-red); }
+.pireplica .pi-execution__chevron { flex-shrink: 0; transition: transform .12s ease, opacity .16s ease; }
+/* 展开箭头靠行末（ZCode ToolSummaryRow 同位）：默认隐藏，悬停/聚焦时显现，展开时常显并旋转 90°。 */
+.pireplica .pi-tool__summary > .pi-execution__chevron,
+.pireplica .pi-execution__summary > .pi-execution__chevron,
+.pireplica .pi-execution__note > summary > .pi-execution__chevron { margin-left: auto; color: var(--pi-text-tertiary); opacity: 0; }
+.pireplica .pi-tool__summary:hover > .pi-execution__chevron,
+.pireplica .pi-tool__summary:focus-visible > .pi-execution__chevron,
+.pireplica .pi-execution__summary:hover > .pi-execution__chevron,
+.pireplica .pi-execution__summary:focus-visible > .pi-execution__chevron,
+.pireplica .pi-execution__note > summary:hover > .pi-execution__chevron,
+.pireplica .pi-execution__note > summary:focus-visible > .pi-execution__chevron,
+.pireplica details[open] > summary > .pi-execution__chevron { opacity: 1; }
+.pireplica details[open] > summary > .pi-execution__chevron { transform: rotate(90deg); }
+/* 连续同类工具的折叠子组（参考 ZCode「查阅 · N 搜索」）：头行 + 左侧竖线的子项列表。 */
+.pireplica .pi-execution__subgroup { margin: 2px 0; }
+.pireplica .pi-execution__subhead { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 6px 4px 6px 0; border: 0; background: transparent; color: var(--pi-text-secondary); font-size: var(--pi-font-size-sm); border-radius: 8px; cursor: pointer; }
+.pireplica .pi-execution__subhead:hover { background: var(--pi-bg-hover); }
+.pireplica .pi-execution__subhead > .pi-execution__chevron { margin-left: auto; color: var(--pi-text-tertiary); }
+.pireplica .pi-execution__subhead > .pi-execution__chevron.pi-execution__chevron--open { transform: rotate(90deg); }
+.pireplica .pi-execution__subitems { margin: 0 0 4px 9px; padding-left: 12px; border-left: 1px solid var(--pi-border); }
+.pireplica .pi-execution__steps { margin: 18px 0 0; padding: 0; }
+.pireplica .pi-execution__steps .pi-tool { margin: 5px 0; background: transparent; border: 0; }
+.pireplica .pi-execution__steps .pi-tool__summary { padding: 9px 4px; }
+.pireplica .pi-execution__steps .pi-tool__detail { margin: 2px 0 12px; padding: 12px; border: 1px solid var(--pi-border); background: var(--pi-bg); border-radius: 8px; }
+.pireplica .pi-execution__steps .pi-tool__detail h4 { font-size: 11px; color: var(--pi-text-secondary); margin: 0 0 8px; font-weight: 500; }
+.pireplica .pi-execution__steps .pi-tool__output { max-height: 380px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 12px; }
+.pireplica .pi-execution__note > summary { display: flex; align-items: center; gap: 8px; padding: 10px 4px; color: var(--pi-text-secondary); font-size: 12px; }
+/* 思考块正文：照 ZCode——无底色填充，仅左侧 1px 边线，max-h 240px 内滚动，文字用最浅档 */
+.pireplica .pi-execution__note-body { margin: 0 0 12px; padding: 2px 0 2px 14px; border-left: 1px solid var(--pi-border); background: transparent; max-height: 240px; overflow: auto; }
+.pireplica .pi-execution__note-body .pi-md { font-size: 13px; color: var(--pi-text-tertiary); white-space: pre-wrap; }
+.pireplica .pi-execution__hint { font-size: 12px; color: var(--pi-text-tertiary); }
+.pireplica .pi-execution__pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--pi-text-secondary); animation: pi-blink 1s ease-in-out infinite; }
+
+/* Chrysanthemum loader (ZCode/iOS style): 8 petals around the center, the whole
+   flower ticks in 8 steps per revolution. Petal transforms come from the JSX. */
+.pireplica .pi-spinner {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  animation: pi-spin 0.9s steps(8) infinite;
+}
+
+.pireplica .pi-spinner i {
+  position: absolute;
+  /* petal sits at the top rim; rotating around the flower center (7px down) spreads the 8 petals */
+  left: calc(50% - 0.8px);
+  top: 0;
+  width: 1.6px;
+  height: 4.2px;
+  border-radius: 1px;
+  background: var(--pi-text-secondary);
+  transform-origin: 50% 7px;
+}
+
+/* trailing petals fade like the iOS chrysanthemum tail */
+.pireplica .pi-spinner i:nth-child(1) { opacity: 1; }
+.pireplica .pi-spinner i:nth-child(2) { opacity: 0.85; }
+.pireplica .pi-spinner i:nth-child(3) { opacity: 0.7; }
+.pireplica .pi-spinner i:nth-child(4) { opacity: 0.55; }
+.pireplica .pi-spinner i:nth-child(5) { opacity: 0.4; }
+.pireplica .pi-spinner i:nth-child(6) { opacity: 0.3; }
+.pireplica .pi-spinner i:nth-child(7) { opacity: 0.2; }
+.pireplica .pi-spinner i:nth-child(8) { opacity: 0.12; }
+
+@keyframes pi-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) { .pireplica .pi-execution__pulse { animation: none; } .pireplica .pi-spinner { animation: none; } .pireplica .pi-execution__chevron { transition: none; } }
+
+.pireplica .pi-execution__elapsed { flex-shrink: 0; color: var(--pi-text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pireplica .pi-chat__elapsed { margin-bottom: 10px; }
+.pireplica .pi-chat__elapsed:empty { display: none; }
+
+.pireplica .pi-execution__summary .pi-execution__elapsed { font-size: 14px; }
+.pireplica .pi-execution__summary:hover { color: var(--pi-text); }
+.pireplica .pi-execution__commentary { margin: 18px 0; font-weight: 500; color: var(--pi-text); }
+/* 过程行图标统一左对齐（对齐组头 x=0）：工具行/思考行底样式的 -10px 反补只在
+   steps 内取消，子组头也不再用 padding-left 右移——三种行图标同一竖线，仅子项列表缩进。 */
+.pireplica .pi-execution__steps .pi-tool__summary { padding: 10px 0; margin-left: 0; color: var(--pi-text-secondary); }
+.pireplica .pi-execution__note > summary { padding: 10px 0; font-size: 13px; }
+.pireplica .pi-chat__elapsed:not(:empty) { padding: 4px 0 10px; border-bottom: 1px solid var(--pi-border); margin-bottom: 18px; }
+.pireplica .pi-chat__elapsed .pi-execution__elapsed { font-size: 14px; }
+
+.pireplica .pi-prompt-queue { margin: 0 0 8px; display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow: auto; }
+.pireplica .pi-prompt-queue__row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--pi-border); border-radius: 8px; background: var(--pi-bg); font-size: 12.5px; color: var(--pi-text-secondary); }
+.pireplica .pi-prompt-queue__row > .pi-iconbtn, .pireplica .pi-prompt-queue__row > svg:first-child { color: var(--pi-text-tertiary); flex: none; }
+.pireplica .pi-prompt-queue__text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 队列里附带图片的缩略图 */
+.pireplica .pi-prompt-queue__thumbs { flex: none; display: flex; gap: 4px; }
+.pireplica .pi-prompt-queue__thumb { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; border: 1px solid var(--pi-border); }
+.pireplica .pi-prompt-queue__tag { flex: none; font-size: 10.5px; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--pi-border); color: var(--pi-text-tertiary); }
+.pireplica .pi-prompt-queue__now { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; font-size: 12px; color: var(--pi-bg); background: var(--pi-text); border: 1px solid var(--pi-text); border-radius: 7px; cursor: pointer; }
+.pireplica .pi-prompt-queue__now:hover { opacity: 0.85; }
+.pireplica .pi-prompt-queue__btn { flex: none; width: 24px; height: 24px; }
+.pireplica .pi-prompt-queue__row--editing { padding: 5px 10px; }
+.pireplica .pi-prompt-queue__input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--pi-text); font: inherit; }
+.pireplica .pi-tool__file-icon { display: inline-flex; align-items: center; flex-shrink: 0; color: #149eca; }
+.pireplica .pi-tool__file-icon b { font-size: 9px; background: #3178c6; color: white; padding: 1px 2px; border-radius: 1px; }
+.pireplica .pi-tool__directory { color: var(--pi-text-tertiary); margin-left: 8px; }
+.pireplica .pi-tool__file-link { border:0; padding:0; background:none; color:inherit; font:inherit; cursor:pointer; text-decoration:underline; text-decoration-color:var(--pi-border-strong); text-underline-offset:3px; }
+.pireplica .pi-tool__file-link:hover { color:var(--pi-text); text-decoration-color:currentColor; }
+/* 待生效标记：运行中选择的模型/思考等级，下一次模型调用边界才应用 */
+.pireplica .pi-composer__pending { font-size: 10px; line-height: 1; padding: 2px 6px; border-radius: 99px; border: 1px solid var(--pi-border); color: var(--pi-text-tertiary); }
+.pireplica .pi-thinking-wrap { display: inline-flex; align-items: center; gap: 4px; }
+.pireplica .pi-pending-tag { font-size: 10px; line-height: 1; padding: 2px 6px; border-radius: 99px; border: 1px solid var(--pi-border); color: var(--pi-text-tertiary); }
+
+/* Terminal output 照 ZCode ExecuteOutput：扁平无自框（外层 pi-tool__detail 是唯一卡片），
+   命令区 60px、输出区仅 5 行（100px）内滚动，输出用浅灰。 */
+.pireplica .pi-terminal{min-width:0;max-width:100%;margin:0}
+.pireplica .pi-terminal pre{margin:0;font:12px/20px var(--pi-font-mono);white-space:pre-wrap;overflow-wrap:anywhere;background:transparent}
+.pireplica .pi-terminal__command{padding:0 0 12px;color:var(--pi-text);max-height:60px;overflow:auto;scrollbar-width:none}
+.pireplica .pi-terminal__command::-webkit-scrollbar{display:none}
+.pireplica .pi-terminal__prompt{color:var(--pi-text-tertiary)}
+.pireplica .pi-terminal__output{padding:0;color:var(--pi-text-secondary);max-height:100px;overflow-y:scroll;overflow-x:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--pi-border) transparent}
+.pireplica .pi-terminal__output::-webkit-scrollbar{width:8px;height:8px}
+.pireplica .pi-terminal__output::-webkit-scrollbar-thumb{background:var(--pi-border);border:2px solid var(--pi-bg);border-radius:8px}
+.pireplica .pi-terminal__output:focus-visible{outline:1px solid var(--pi-border);outline-offset:-2px}
+
+/* File-type badge icon (shared FileIcon component) */
+.pireplica .pi-fileicon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 3px; line-height: 1; font-weight: 600; letter-spacing: -0.3px; vertical-align: middle; }
+.pireplica .pi-fileicon--badge { font-family: var(--pi-mono, ui-monospace, SFMono-Regular, monospace); }
+.pireplica .pi-tool__file-icon .pi-fileicon { width: 17px; height: 17px; }
+
+/* Tool summary line change stats (+N / −M) */
+.pireplica .pi-tool__stat { display: inline-flex; gap: 6px; font-variant-numeric: tabular-nums; font-size: 11px; padding-right: 6px; flex-shrink: 0; }
+.pireplica .pi-tool__stat--add { color: #2ea043; }
+.pireplica .pi-tool__stat--del { color: #d73a49; }
+
+/* 内核注入的元消息（技能全文/goal 协议）：折叠为一行摘要 */
+.pireplica .pi-msg__meta { margin: 2px 0; }
+.pireplica .pi-msg__meta > summary { cursor: pointer; list-style: none; color: var(--pi-text-secondary); font-size: 12px; padding: 4px 10px; border: 1px dashed var(--pi-border); border-radius: 8px; display: inline-block; user-select: none; }
+.pireplica .pi-msg__meta > summary::-webkit-details-marker { display: none; }
+.pireplica .pi-msg__meta[open] > summary { margin-bottom: 6px; }
+.pireplica .pi-msg__meta[open] .pi-msg__bubble { max-height: 320px; overflow-y: auto; }
+/* skill part：与 meta 同款虚线折叠头（正文里的用户指令已默认可见，这里只放技能全文） */
+.pireplica .pi-msg__skill { margin: 2px 0; }
+.pireplica .pi-msg__skill > summary { cursor: pointer; list-style: none; color: var(--pi-text-secondary); font-size: 12px; padding: 4px 10px; border: 1px dashed var(--pi-border); border-radius: 8px; display: inline-block; user-select: none; }
+.pireplica .pi-msg__skill > summary::-webkit-details-marker { display: none; }
+.pireplica .pi-msg__skill[open] > summary { margin-bottom: 6px; }
+.pireplica .pi-msg__skill[open] .pi-msg__bubble { max-height: 320px; overflow-y: auto; }
+
+/* ── 会话地图（大纲面板，长会话章节目录）──────────────────────────────────── */
+.pireplica .pi-sessionmap {
+  width: 268px;
+  flex: 0 0 268px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--pi-border, rgba(0,0,0,0.08));
+  background: var(--pi-bg-elevated, #fff);
+}
+
+.pireplica .pi-sessionmap__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--pi-border, rgba(0,0,0,0.06));
+}
+
+.pireplica .pi-sessionmap__title { font-size: var(--pi-font-size-sm); font-weight: 600; }
+.pireplica .pi-sessionmap__count { font-size: var(--pi-font-size-xs); color: var(--pi-text-tertiary); font-variant-numeric: tabular-nums; }
+
+.pireplica .pi-sessionmap__close {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pi-text-tertiary);
+  cursor: pointer;
+}
+.pireplica .pi-sessionmap__close:hover { background: var(--pi-bg-hover, rgba(0,0,0,0.05)); color: var(--pi-text-secondary); }
+
+.pireplica .pi-sessionmap__filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 10px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--pi-bg-inset, rgba(0,0,0,0.03));
+  color: var(--pi-text-tertiary);
+}
+.pireplica .pi-sessionmap__filter input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: var(--pi-font-size-sm);
+  color: var(--pi-text-primary);
+}
+
+.pireplica .pi-sessionmap__list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 6px 10px; }
+
+.pireplica .pi-sessionmap__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--pi-font-size-sm);
+  color: var(--pi-text-secondary);
+}
+.pireplica .pi-sessionmap__item:hover { background: var(--pi-bg-hover, rgba(0,0,0,0.05)); color: var(--pi-text-primary); }
+.pireplica .pi-sessionmap__item--active { background: var(--pi-accent-soft, rgba(0,102,255,0.10)); color: var(--pi-accent-text, var(--pi-text-primary)); }
+
+.pireplica .pi-sessionmap__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pireplica .pi-sessionmap__badges { display: inline-flex; gap: 4px; flex-shrink: 0; }
+.pireplica .pi-sessionmap__badge {
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--pi-bg-inset, rgba(0,0,0,0.05));
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--pi-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pireplica .pi-sessionmap__empty { padding: 16px 12px; font-size: var(--pi-font-size-sm); color: var(--pi-text-tertiary); text-align: center; }
+
+/* ---- 外链右键菜单（ChatMarkdown 的 a[href] → 侧栏/系统浏览器）---- */
+.pi-linkmenu {
+  position: fixed;
+  z-index: 70;
+  min-width: 200px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--pi-border, rgba(0,0,0,.12));
+  background: var(--pi-surface, #fff);
+  box-shadow: 0 8px 24px rgba(0,0,0,.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pi-linkmenu__item {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pi-linkmenu__item:hover { background: var(--pi-hover, rgba(0,0,0,.06)); }
+.pi-linkmenu__item--primary { font-weight: 500; }
+
+.pireplica .pi-orch { color: var(--pi-text-secondary); font-size: 12px; }
+.pireplica .pi-orch details { padding: 8px 12px; border-left: 2px solid var(--pi-border); }
+.pireplica .pi-orch summary { cursor: pointer; color: var(--pi-text); }
+.pireplica .pi-orch time { display: block; margin-top: 6px; }
+.pireplica .pi-orch ol { margin: 6px 0 0; padding-left: 22px; line-height: 1.7; }
