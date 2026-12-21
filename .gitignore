@@ -61,17 +61,3 @@ keystore/
 app/keystore/
 app/keystore.properties
 *.jks
-
-# Windows desktop
-windows/node_modules/
-windows/dist/
-windows/*.zip
-
-windows/dist-single/
-windows/dist-installer/
-
-windows/resources/mimo.exe
-
-windows/dsh-app/
-
-windows/payload/

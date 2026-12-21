@@ -74,19 +74,6 @@ APK：`ShkmCode-v2.8.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
    Pi 接入 REA MCP：`~/.pi/agent/mcp.json` 加入 `{"mcpServers":{"rea":{"command":"rea","args":["mcp"]}}}`。
 6. 编译 APK / 内核：环境安装菜单分别选择「Kotlin / Android 开发」或「内核与 C/C++ 编译」，长构建建议使用 `tmux`。
 
-## Windows 桌面端（windows/）
-
-Windows 端使用官方开源 **DeepSeek Harness** 桌面端完整 UI/框架（MIT），只把模型/Agent 调用替换为 Pi：
-
-- 官方 DSH 界面/框架/插件系统全部保留（侧栏、会话、插件市场、自动化任务、上下文洞察、设置等）
-- 本地 Pi 桥接 `bridge/server.js`（127.0.0.1:17321）实现 OpenAI 兼容 `/v1/chat/completions`，实际调用 `pi --mode rpc`，流式转发 Pi 文本回复；标题生成在本地处理
-- `bridge/ensure-config.js` 自动在 `~/.dsh` 注册 `pi-local` provider 并把 DSH 默认模型设为 `Pi Agent`
-- 内置 Pi coding agent v1.10.0 运行时；模型登录/供应商沿用 `%USERPROFILE%\.pi\agent`
-- `ShkmCode.exe` C# 启动器负责启动桥接 → 启动 DeepSeek Harness UI → 退出时清理桥接
-- 单文件 NSIS 安装器 `ShkmCode-Setup-0.6.0-x64.exe`（约 420MB），安装到 `%LOCALAPPDATA%\Programs\ShkmCode`
-
-准备/打包：`cd windows && powershell -ExecutionPolicy Bypass -File scripts/fetch-dsh.ps1`，再执行 `scripts/build-installer.ps1`。详见 [windows/README.md](windows/README.md)。
-
 ## 构建
 
 环境要求：JDK 17、Android SDK（platform 36 / build-tools 35.0.1+）、Gradle 8.14（wrapper 自带）。
