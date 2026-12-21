@@ -74,17 +74,6 @@ APK：`ShkmCode-v2.8.0-release.apk`（约 17MB，arm64-v8a，Android 13–17）
    Pi 接入 REA MCP：`~/.pi/agent/mcp.json` 加入 `{"mcpServers":{"rea":{"command":"rea","args":["mcp"]}}}`。
 6. 编译 APK / 内核：环境安装菜单分别选择「Kotlin / Android 开发」或「内核与 C/C++ 编译」，长构建建议使用 `tmux`。
 
-## Windows 桌面端（windows/）
-
-Windows 端为独立的 **ShkmCode Pi 桌面端**（Electron + React + TypeScript），以 **pi coding agent** 为唯一 Agent 内核，不使用 DeepSeek Harness（DSH）的框架或 UI，避免与官方合并产生冲突。界面与代码底座来自开源项目 [xiaoliu10/pi-desktop](https://github.com/xiaoliu10/pi-desktop)（Apache-2.0），已做 ShkmCode 品牌化与 Windows 打包适配：
-
-- 内置 pi 1.10.0 与 Node 22 运行时，开箱即用；同时复用本机 `~/.pi/agent` 的模型、认证、会话、技能与扩展
-- 会话工作台：流式对话、思考折叠、工具卡片与逐动作审批、计划模式、子代理、变更审查、多标签终端、文件预览
-- 模型/供应商切换、MCP、技能与插件市场、自动化任务、局域网手机远程控制与消息渠道
-- 产物：`windows/dist/ShkmCode-Setup-<version>-x64.exe`（NSIS 单文件安装器，约 190MB，未签名）
-
-构建：`cd windows && pnpm install && pnpm runtime:prepare && pnpm dist`。详见 [windows/README.md](windows/README.md)（含上游来源与修改声明 [NOTICE](windows/NOTICE)）。
-
 ## 构建
 
 环境要求：JDK 17、Android SDK（platform 36 / build-tools 35.0.1+）、Gradle 8.14（wrapper 自带）。

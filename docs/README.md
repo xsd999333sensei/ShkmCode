@@ -21,11 +21,6 @@ ShkmCode 是运行在 Android 上的可扩展 AI 编程工作站，内置 **Pi**
 
 ShkmCode 支持复用提示词、加载技能、MCP 扩展、插件包、主题/外观与内置 Pi 扩展/包：参考 [PiKit 参考记录](PIKIT_REFERENCE.md)、[Pi 说明](docs-site/docs/guide/pi.md)、[REA 逆向工具](docs-site/docs/guide/rea.md)、[插件文档](docs-site/docs/guide/plugins.md)。
 
-## Windows desktop
-
-- [Windows 桌面端说明](../windows/README.md)：ShkmCode Pi 桌面端（Electron + Pi，基于开源 pi-desktop，不使用 DSH）
-- 功能：流式对话、工具审批、变更审查、多标签终端、MCP/技能/插件、手机远程控制与中英双语界面
-
 ## Automate or embed ShkmCode
 
 - 在容器内直接使用 **Pi CLI**：`pi`（交互）、`pi -p "..."`（打印模式）
