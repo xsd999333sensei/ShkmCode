@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 use eframe::egui::{
-    self, Align, Align2, FontId, Frame, Layout, Pos2, RichText, Sense, Ui, Vec2,
+    self, Align, Align2, FontId, Frame, Layout, Pos2, Rect, RichText, Sense, Ui, Vec2,
 };
 use shkmcode_core::tools::{remove_path, Workspace};
 
@@ -339,10 +339,15 @@ impl ShkmApp {
                     ui.spacing_mut().item_spacing.x = 6.0;
                     icons::file(ui.painter(), ui.cursor().min + Vec2::new(8.0, 12.0), 16.0, p.primary);
                     ui.add_space(16.0);
-                    ui.label(
-                        RichText::new(widgets::truncate_chars(&format!("workspace/{path}"), 36))
-                            .font(FontId::monospace(12.5))
-                            .color(p.on_surface),
+                    let path_w = (ui.available_width() - 172.0).max(50.0);
+                    ui.add_sized(
+                        [path_w, 20.0],
+                        egui::Label::new(
+                            RichText::new(format!("workspace/{path}"))
+                                .font(FontId::monospace(12.5))
+                                .color(p.on_surface),
+                        )
+                        .truncate(),
                     );
                     if dirty {
                         widgets::badge(ui, p, t(zh, "未保存", "modified"), p.warning);
@@ -382,12 +387,29 @@ impl ShkmApp {
         let Some(editor) = self.files.editor.as_mut() else {
             return;
         };
-        Frame::NONE
-            .fill(with_alpha(p.background, if p.dark { 0.55 } else { 0.6 }))
-            .corner_radius(12.0)
-            .inner_margin(egui::Margin::symmetric(10, 8))
-            .show(ui, |ui| {
+        // 用固定矩形承载编辑区：Frame + set_height 在 egui 里不会把外框撑开。
+        let editor_h = (ui.available_height() - crate::bottom_inset()).max(120.0);
+        let outer = ui.available_rect_before_wrap();
+        let area = Rect::from_min_size(outer.min, Vec2::new(outer.width(), editor_h));
+        ui.allocate_rect(area, Sense::hover());
+        ui.painter().rect_filled(
+            area,
+            12.0,
+            with_alpha(p.background, if p.dark { 0.55 } else { 0.6 }),
+        );
+        ui.painter().rect_stroke(
+            area,
+            12.0,
+            egui::Stroke::new(1.0, with_alpha(p.outline, 0.45)),
+            egui::StrokeKind::Inside,
+        );
+        ui.scope_builder(
+            egui::UiBuilder::new()
+                .max_rect(area.shrink2(Vec2::new(10.0, 8.0)))
+                .layout(Layout::top_down(Align::LEFT)),
+            |ui| {
                 ui.set_width(ui.available_width());
+                let rows = ((ui.available_height() / (font_size + 5.0)) as usize).max(8);
                 egui::ScrollArea::vertical()
                     .id_salt("editor_scroll")
                     .auto_shrink([false, false])
@@ -399,11 +421,12 @@ impl ShkmApp {
                                 .text_color(p.on_surface)
                                 .lock_focus(true)
                                 .desired_width(f32::INFINITY)
-                                .desired_rows(24)
+                                .desired_rows(rows)
                                 .margin(egui::Margin::same(4)),
                         );
                     });
-            });
+            },
+        );
     }
 
     fn save_editor(&mut self) {

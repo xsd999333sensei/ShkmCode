@@ -52,6 +52,15 @@ use widgets::{t, IconFn};
 static ANDROID_APP: std::sync::OnceLock<winit::platform::android::activity::AndroidApp> =
     std::sync::OnceLock::new();
 
+/// 底部系统手势 / 导航栏预留高度；桌面端只留一点呼吸空间。
+pub(crate) fn bottom_inset() -> f32 {
+    if cfg!(target_os = "android") {
+        26.0
+    } else {
+        8.0
+    }
+}
+
 /// 应用内页面。
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Screen {

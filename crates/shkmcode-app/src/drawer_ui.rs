@@ -51,6 +51,12 @@ impl ShkmApp {
             .fixed_pos(screen.min)
             .show(ctx, |ui| {
                 let (bg_rect, _bg) = ui.allocate_exact_size(Vec2::new(dw, dh), Sense::click());
+                // 先压一层接近不透明的底色，再叠玻璃高光：保持质感但不让聊天正文透上来。
+                ui.painter().rect_filled(
+                    bg_rect,
+                    0.0,
+                    with_alpha(p.background, if p.dark { 0.94 } else { 0.96 }),
+                );
                 crate::gfx::glass_bar(ui.painter(), bg_rect, p, true);
                 ui.painter().rect_stroke(
                     bg_rect,
@@ -156,9 +162,9 @@ impl ShkmApp {
                                 });
                                 ui.add_space(8.0);
 
-                                // 列表区
-                                let bottom_h = 212.0;
-                                let list_h = (ui.available_height() - bottom_h).max(80.0);
+                                // 列表区：先为底部入口预留真实高度，再让列表占满剩余空间。
+                                let bottom_reserve = 196.0;
+                                let list_h = (ui.available_height() - bottom_reserve).max(80.0);
                                 Frame::NONE
                                     .show(ui, |ui| {
                                         ui.set_width(ui.available_width());
@@ -174,96 +180,85 @@ impl ShkmApp {
                                             });
                                     });
 
-                                // 底部：快捷入口 + 玻璃设置组
-                                ui.with_layout(Layout::bottom_up(Align::LEFT), |ui| {
-                                    Frame::NONE
-                                        .fill(with_alpha(p.surface, 0.70))
-                                        .stroke(Stroke::new(
-                                            1.0,
-                                            with_alpha(Color32::WHITE, if p.dark { 0.14 } else { 0.55 }),
-                                        ))
-                                        .corner_radius(14.0)
-                                        .inner_margin(egui::Margin::symmetric(4, 4))
-                                        .show(ui, |ui| {
-                                            ui.set_width(ui.available_width());
-                                            if widgets::nav_row(
-                                                ui,
-                                                p,
-                                                icons::globe,
-                                                t(zh, "浏览器", "Browser"),
-                                                "",
-                                                "",
-                                            )
-                                            .clicked()
-                                            {
-                                                self.open_screen(Screen::Browser);
-                                            }
-                                            if widgets::nav_row(
-                                                ui,
-                                                p,
-                                                icons::sliders,
-                                                t(zh, "设置", "Settings"),
-                                                "",
-                                                "",
-                                            )
-                                            .clicked()
-                                            {
-                                                self.open_screen(Screen::Settings);
-                                            }
-                                        });
-                                    ui.add_space(6.0);
-                                    // 快捷入口 2×2
-                                    let cell_w = (ui.available_width() - 6.0) / 2.0;
-                                    for row in [
-                                        [
-                                            (Screen::Terminal, t(zh, "终端", "Terminal"), icons::terminal as widgets::IconFn),
-                                            (Screen::Files, t(zh, "编辑器", "Editor"), icons::code as widgets::IconFn),
-                                        ],
-                                        [
-                                            (Screen::Git, "Git", icons::git_branch as widgets::IconFn),
-                                            (Screen::Plugins, t(zh, "插件", "Plugins"), icons::plugin as widgets::IconFn),
-                                        ],
+                                // 底部：一行快捷入口 + 玻璃设置组（顺序布局，避免与列表重叠）
+                                ui.add_space(6.0);
+                                let cell_w = (ui.available_width() - 18.0) / 4.0;
+                                ui.horizontal(|ui| {
+                                    ui.spacing_mut().item_spacing.x = 6.0;
+                                    for (target, label, icon) in [
+                                        (Screen::Terminal, t(zh, "终端", "Term"), icons::terminal as widgets::IconFn),
+                                        (Screen::Files, t(zh, "编辑", "Edit"), icons::code as widgets::IconFn),
+                                        (Screen::Git, "Git", icons::git_branch as widgets::IconFn),
+                                        (Screen::Plugins, t(zh, "插件", "Plugin"), icons::plugin as widgets::IconFn),
                                     ] {
-                                        ui.horizontal(|ui| {
-                                            ui.spacing_mut().item_spacing.x = 6.0;
-                                            for (target, label, icon) in row {
-                                                let (r, resp) = ui.allocate_exact_size(
-                                                    Vec2::new(cell_w, 36.0),
-                                                    Sense::click(),
-                                                );
-                                                if resp.hovered() {
-                                                    ui.painter().rect_filled(
-                                                        r,
-                                                        10.0,
-                                                        with_alpha(p.primary, 0.14),
-                                                    );
-                                                } else {
-                                                    ui.painter().rect_filled(
-                                                        r,
-                                                        10.0,
-                                                        with_alpha(p.on_surface, 0.05),
-                                                    );
-                                                }
-                                                icon(
-                                                    ui.painter(),
-                                                    Pos2::new(r.left() + 20.0, r.center().y),
-                                                    16.0,
-                                                    p.on_surface_variant,
-                                                );
-                                                ui.painter().text(
-                                                    Pos2::new(r.left() + 34.0, r.center().y),
-                                                    egui::Align2::LEFT_CENTER,
-                                                    label,
-                                                    FontId::monospace(12.0),
-                                                    p.on_surface,
-                                                );
-                                                if resp.clicked() {
-                                                    self.open_screen(target);
-                                                }
-                                            }
-                                        });
+                                        let (r, resp) = ui.allocate_exact_size(
+                                            Vec2::new(cell_w, 40.0),
+                                            Sense::click(),
+                                        );
+                                        ui.painter().rect_filled(
+                                            r,
+                                            10.0,
+                                            if resp.hovered() {
+                                                with_alpha(p.primary, 0.14)
+                                            } else {
+                                                with_alpha(p.on_surface, 0.05)
+                                            },
+                                        );
+                                        icon(
+                                            ui.painter(),
+                                            Pos2::new(r.center().x, r.center().y - 6.0),
+                                            16.0,
+                                            p.on_surface_variant,
+                                        );
+                                        ui.painter().text(
+                                            Pos2::new(r.center().x, r.center().y + 10.0),
+                                            egui::Align2::CENTER_CENTER,
+                                            label,
+                                            FontId::monospace(9.5),
+                                            p.on_surface_variant,
+                                        );
+                                        if resp.clicked() {
+                                            self.open_screen(target);
+                                        }
                                     }
                                 });
+                                ui.add_space(6.0);
+                                Frame::NONE
+                                    .fill(with_alpha(p.surface, 0.70))
+                                    .stroke(Stroke::new(
+                                        1.0,
+                                        with_alpha(Color32::WHITE, if p.dark { 0.14 } else { 0.55 }),
+                                    ))
+                                    .corner_radius(14.0)
+                                    .inner_margin(egui::Margin::symmetric(4, 4))
+                                    .show(ui, |ui| {
+                                        ui.set_width(ui.available_width());
+                                        if widgets::nav_row(
+                                            ui,
+                                            p,
+                                            icons::globe,
+                                            t(zh, "浏览器", "Browser"),
+                                            "",
+                                            "",
+                                        )
+                                        .clicked()
+                                        {
+                                            self.open_screen(Screen::Browser);
+                                        }
+                                        if widgets::nav_row(
+                                            ui,
+                                            p,
+                                            icons::sliders,
+                                            t(zh, "设置", "Settings"),
+                                            "",
+                                            "",
+                                        )
+                                        .clicked()
+                                        {
+                                            self.open_screen(Screen::Settings);
+                                        }
+                                    });
+                                ui.add_space(crate::bottom_inset());
                             });
                     },
                 );

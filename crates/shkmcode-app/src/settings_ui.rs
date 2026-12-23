@@ -365,7 +365,7 @@ impl ShkmApp {
                             self.paths.data_dir.display()
                         ),
                     );
-                    ui.add_space(20.0);
+                    ui.add_space(20.0 + crate::bottom_inset());
                 });
             });
         if go_plugins {
@@ -732,17 +732,25 @@ impl ShkmApp {
                             painter.circle_filled(radio_c, 5.0, p.primary);
                         }
                         let tx = rect.left() + 48.0;
+                        // 右侧 44px 留给删除按钮，文本按真实可用宽度截断，避免压到图标下面。
+                        let text_w = (rect.width() - 92.0).max(60.0);
                         painter.text(
                             Pos2::new(tx, rect.top() + 22.0),
                             Align2::LEFT_CENTER,
-                            widgets::truncate_chars(&pr.name, 22),
+                            widgets::truncate_chars(
+                                &pr.name,
+                                ((text_w / 8.4) as usize).clamp(8, 26),
+                            ),
                             FontId::monospace(15.0),
                             if active { p.primary } else { p.on_surface },
                         );
                         painter.text(
                             Pos2::new(tx, rect.top() + 44.0),
                             Align2::LEFT_CENTER,
-                            widgets::truncate_chars(&format!("{} · {}", pr.model, pr.base_url), 44),
+                            widgets::truncate_chars(
+                                &format!("{} · {}", pr.model, pr.base_url),
+                                ((text_w / 6.6) as usize).clamp(10, 52),
+                            ),
                             FontId::monospace(11.5),
                             p.on_surface_variant,
                         );

@@ -121,7 +121,10 @@ impl ShkmApp {
                 ui.painter().text(
                     Pos2::new(model_rect.left() + 20.0, model_rect.center().y),
                     Align2::LEFT_CENTER,
-                    widgets::truncate_chars(&active_model, 28),
+                    widgets::truncate_chars(
+                        &active_model,
+                        (((title_w - 26.0) / 7.2) as usize).clamp(6, 28),
+                    ),
                     FontId::monospace(12.0),
                     model_color,
                 );
@@ -574,7 +577,7 @@ impl ShkmApp {
 
     fn chat_composer(&mut self, ui: &mut Ui, p: &Palette, time: f32) {
         let zh = self.zh;
-        let bottom_inset = if cfg!(target_os = "android") { 14.0 } else { 8.0 };
+        let bottom_inset = crate::bottom_inset();
         ui.add_space(4.0);
         widgets::centered_column(ui, 860.0, |ui| {
             let frame = Frame::NONE
@@ -628,7 +631,8 @@ impl ShkmApp {
                             .layout_no_wrap(model_label.clone(), FontId::monospace(12.0), p.on_surface)
                             .size()
                             .x
-                            .min(110.0);
+                            .min(150.0);
+                    let model_chars = (((model_btn_w - 34.0) / 7.4) as usize).clamp(6, 22);
                     let (mrect, mresp) =
                         ui.allocate_exact_size(Vec2::new(model_btn_w, 36.0), Sense::click());
                     if mresp.hovered() {
@@ -647,7 +651,7 @@ impl ShkmApp {
                     ui.painter().text(
                         Pos2::new(mrect.left() + 30.0, mrect.center().y),
                         Align2::LEFT_CENTER,
-                        widgets::truncate_chars(&model_label, 12),
+                        widgets::truncate_chars(&model_label, model_chars),
                         FontId::monospace(12.0),
                         p.on_surface_variant,
                     );
@@ -805,7 +809,7 @@ impl ShkmApp {
         if widgets::scrim(ctx, "effort", screen) {
             self.effort_sheet_open = false;
         }
-        let sheet_h = (screen.height() * 0.64).clamp(420.0, 580.0).min(screen.height() - 30.0);
+        let sheet_h = (screen.height() * 0.78).clamp(480.0, 640.0).min(screen.height() - 30.0);
         let top = screen.bottom() - sheet_h;
         let mut picked: Option<ReasoningEffort> = None;
         let mut toggle_clicked = false;
@@ -870,7 +874,8 @@ impl ShkmApp {
                                     ),
                                 );
                                 ui.add_space(8.0);
-                                let list_h = (sheet_h - 132.0).max(120.0);
+                                // 用剩余空间而不是固定扣减，保证最后一档始终可滚动到。
+                                let list_h = (ui.available_height() - crate::bottom_inset()).max(96.0);
                                 egui::ScrollArea::vertical()
                                     .id_salt("effort_scroll")
                                     .max_height(list_h)
@@ -914,7 +919,7 @@ impl ShkmApp {
         if widgets::scrim(ctx, "model", screen) {
             self.model_sheet_open = false;
         }
-        let sheet_h = (screen.height() * 0.70).clamp(380.0, 640.0).min(screen.height() - 30.0);
+        let sheet_h = (screen.height() * 0.84).clamp(480.0, 700.0).min(screen.height() - 30.0);
         let top = screen.bottom() - sheet_h;
         let providers = self.settings.providers.clone();
         let active_id = self.settings.active_provider().map(|pr| pr.id.clone());
@@ -976,13 +981,13 @@ impl ShkmApp {
                                 } else {
                                     egui::ScrollArea::vertical()
                                         .id_salt("model_scroll")
-                                        .max_height((sheet_h - 110.0).max(120.0))
+                                        .max_height((ui.available_height() - crate::bottom_inset()).max(96.0))
                                         .show(ui, |ui| {
                                             for provider in &providers {
                                                 let active = active_id.as_deref() == Some(provider.id.as_str());
                                                 ui.horizontal(|ui| {
                                                     ui.label(
-                                                        RichText::new(&provider.name)
+                                                        RichText::new(widgets::truncate_chars(&provider.name, 18))
                                                             .font(FontId::monospace(14.0))
                                                             .color(if active { p.primary } else { p.on_surface }),
                                                     );
@@ -998,6 +1003,8 @@ impl ShkmApp {
                                                         );
                                                     });
                                                 });
+                                                ui.add_space(2.0);
+                                                widgets::divider(ui, p);
                                                 let models: Vec<String> = if provider.models.is_empty() {
                                                     if provider.model.is_empty() {
                                                         Vec::new()

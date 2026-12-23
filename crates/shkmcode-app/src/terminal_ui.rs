@@ -186,10 +186,115 @@ impl ShkmApp {
             });
 
         let terminal_font = self.settings.terminal_font_size.max(10.0);
-        // 输出区
-        let quick_h = 44.0;
-        let input_h = 54.0;
-        let out_h = (ui.available_height() - quick_h - input_h - 12.0).max(120.0);
+        // 先用底部 Panel 占位（快捷按键 + 命令输入），输出区再填满剩余空间：
+        // 不再手算各控件高度，窗口或字体变化时也不会重叠、裁切。
+        let mut run = false;
+        egui::Panel::bottom("terminal_inputs")
+            .frame(Frame::NONE)
+            .show(ui, |ui| {
+                ui.add_space(2.0);
+                // 快捷按键
+                let quick_cmds: [(&str, &str, &str); 7] = [
+                    ("ESC", "esc", "ESC"),
+                    ("CTRL-C", "ctrl-c", "CTRL-C"),
+                    ("TAB", "\t", "TAB"),
+                    ("↑", "", "↑"),
+                    ("↓", "", "↓"),
+                    ("CLEAR", "__clear__", "CLEAR"),
+                    ("HOME", "cd ~", "HOME"),
+                ];
+                egui::ScrollArea::horizontal()
+                    .id_salt("term_quick_keys")
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.0;
+                            for (label, payload, _) in quick_cmds {
+                                if widgets::chip(ui, p, label, false).clicked() {
+                                    match payload {
+                                        "__clear__" => {
+                                            if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
+                                                tab.lines.clear();
+                                            }
+                                        }
+                                        "↑" => {
+                                            if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
+                                                if !tab.history.is_empty() {
+                                                    let pos = match tab.hist_pos {
+                                                        None => tab.history.len() - 1,
+                                                        Some(p) => p.saturating_sub(1),
+                                                    };
+                                                    tab.hist_pos = Some(pos);
+                                                    self.terminal.input = tab.history[pos].clone();
+                                                }
+                                            }
+                                        }
+                                        "↓" => {
+                                            if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
+                                                if let Some(pos) = tab.hist_pos {
+                                                    if pos + 1 < tab.history.len() {
+                                                        tab.hist_pos = Some(pos + 1);
+                                                        self.terminal.input = tab.history[pos + 1].clone();
+                                                    } else {
+                                                        tab.hist_pos = None;
+                                                        self.terminal.input.clear();
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        "" => {}
+                                        _ => {
+                                            if payload == "\t" {
+                                                self.terminal.input.push_str("  ");
+                                            } else {
+                                                self.terminal.input.push_str(payload);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    });
+                ui.add_space(2.0);
+                // 命令输入
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    let cwd = self
+                        .terminal
+                        .tabs
+                        .get(self.terminal.active)
+                        .map(|tab| tab.cwd.clone())
+                        .unwrap_or_else(|| self.workspace.root().to_path_buf());
+                    let prompt = format!("{} $", short_path(&cwd));
+                    let prompt_w = (ui.available_width() * 0.30).clamp(48.0, 120.0);
+                    ui.add_sized(
+                        [prompt_w, 20.0],
+                        egui::Label::new(
+                            RichText::new(prompt)
+                                .font(FontId::monospace(12.0))
+                                .color(p.primary),
+                        )
+                        .truncate(),
+                    );
+                    let run_w = 60.0;
+                    let edit_total = (ui.available_width() - run_w - 8.0).max(100.0);
+                    let resp = widgets::text_edit(
+                        ui,
+                        p,
+                        &mut self.terminal.input,
+                        t(zh, "输入命令…", "Type a command…"),
+                        13.0,
+                        (edit_total - 20.0).max(60.0),
+                    );
+                    if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                        run = true;
+                    }
+                    if widgets::glass_button(ui, p, t(zh, "执行", "Run"), true).clicked() {
+                        run = true;
+                    }
+                });
+                ui.add_space(crate::bottom_inset());
+            });
+        let out_h = (ui.available_height() - 16.0).max(96.0);
         Frame::NONE
             .fill(with_alpha(p.background, if p.dark { 0.62 } else { 0.72 }))
             .stroke(egui::Stroke::new(1.0, with_alpha(p.outline_variant, 0.5)))
@@ -233,99 +338,8 @@ impl ShkmApp {
                 });
             });
 
-        ui.add_space(4.0);
 
-        // 快捷按键
-        let quick_cmds: [(&str, &str, &str); 7] = [
-            ("ESC", "esc", "ESC"),
-            ("CTRL-C", "ctrl-c", "CTRL-C"),
-            ("TAB", "\t", "TAB"),
-            ("↑", "", "↑"),
-            ("↓", "", "↓"),
-            ("CLEAR", "__clear__", "CLEAR"),
-            ("HOME", "cd ~", "HOME"),
-        ];
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 6.0;
-            for (label, payload, _) in quick_cmds {
-                if widgets::chip(ui, p, label, false).clicked() {
-                    match payload {
-                        "__clear__" => {
-                            if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
-                                tab.lines.clear();
-                            }
-                        }
-                        "↑" => {
-                            if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
-                                if !tab.history.is_empty() {
-                                    let pos = match tab.hist_pos {
-                                        None => tab.history.len() - 1,
-                                        Some(p) => p.saturating_sub(1),
-                                    };
-                                    tab.hist_pos = Some(pos);
-                                    self.terminal.input = tab.history[pos].clone();
-                                }
-                            }
-                        }
-                        "↓" => {
-                            if let Some(tab) = self.terminal.tabs.get_mut(self.terminal.active) {
-                                if let Some(pos) = tab.hist_pos {
-                                    if pos + 1 < tab.history.len() {
-                                        tab.hist_pos = Some(pos + 1);
-                                        self.terminal.input = tab.history[pos + 1].clone();
-                                    } else {
-                                        tab.hist_pos = None;
-                                        self.terminal.input.clear();
-                                    }
-                                }
-                            }
-                        }
-                        "" => {}
-                        _ => {
-                            if payload == "\t" {
-                                self.terminal.input.push_str("  ");
-                            } else {
-                                self.terminal.input.push_str(payload);
-                            }
-                        }
-                    }
-                }
-            }
-        });
 
-        // 命令输入
-        ui.add_space(2.0);
-        let mut run = false;
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
-            let cwd = self
-                .terminal
-                .tabs
-                .get(self.terminal.active)
-                .map(|tab| tab.cwd.clone())
-                .unwrap_or_else(|| self.workspace.root().to_path_buf());
-            let prompt = format!("{} $", short_path(&cwd));
-            ui.label(
-                RichText::new(prompt)
-                    .font(FontId::monospace(12.0))
-                    .color(p.primary),
-            );
-            let avail = ui.available_width();
-            let resp = widgets::text_edit(
-                ui,
-                p,
-                &mut self.terminal.input,
-                t(zh, "输入命令…", "Type a command…"),
-                13.0,
-                (avail - 136.0).max(80.0),
-            );
-            if resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                run = true;
-            }
-            if widgets::glass_button(ui, p, t(zh, "执行", "Run"), true).clicked() {
-                run = true;
-            }
-        });
         if run {
             self.run_terminal_command();
         }
