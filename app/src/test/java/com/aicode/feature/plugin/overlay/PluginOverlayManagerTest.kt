@@ -53,7 +53,7 @@ import org.robolectric.util.ReflectionHelpers
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28, 34], manifest = Config.NONE, application = android.app.Application::class)
+@Config(sdk = [33, 34], manifest = Config.NONE, application = android.app.Application::class)
 @LooperMode(LooperMode.Mode.PAUSED)
 class PluginOverlayManagerTest {
     @get:Rule

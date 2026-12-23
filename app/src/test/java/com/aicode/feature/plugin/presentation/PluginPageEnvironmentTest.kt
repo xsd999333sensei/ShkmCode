@@ -49,6 +49,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Test
 
@@ -153,12 +154,15 @@ class PluginPageEnvironmentTest {
 
     @Test
     fun localEvents_onlyExposeLogicalPathsAndPreserveDirtySignals() = runTest {
-        val root = File("/private/plugin-data/records")
+        val isWindows = System.getProperty("os.name").lowercase().contains("windows")
+        assumeFalse("依赖 Linux/POSIX 容器路径语义；CI 在 Linux 执行", isWindows)
+        val rootPath = "/private/plugin-data/records"
+        val root = File(rootPath)
         val target = PluginWatchTarget.Local(root)
         every { paths.watchTarget("/private/plugin-data/records", any(), true) } returns target
         val changes = listOf(
-            FileChange(ChangeRoot.OTHER, root.path, root.path, ChangeKind.CREATED),
-            FileChange(ChangeRoot.OTHER, "${root.path}/item.json", "unused", ChangeKind.MODIFIED),
+            FileChange(ChangeRoot.OTHER, rootPath, rootPath, ChangeKind.CREATED),
+            FileChange(ChangeRoot.OTHER, "$rootPath/item.json", "unused", ChangeKind.MODIFIED),
             FileChange(ChangeRoot.OTHER, "/private/outside", "unused", ChangeKind.DELETED)
         )
         every { source.watch(target, true) } returns flowOf(FileChangeBatch(changes, truncated = true))

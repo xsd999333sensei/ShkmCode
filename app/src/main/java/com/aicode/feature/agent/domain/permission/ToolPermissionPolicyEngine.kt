@@ -10,11 +10,14 @@ import com.aicode.feature.settings.data.repository.ToolSafetySettingsRepository
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import javax.inject.Inject
+import javax.inject.Named
 import javax.inject.Singleton
 
 /**
  * 工具授权策略引擎：在弹窗之前评估一次工具调用应「自动放行 / 自动拒绝 / 询问」，并在用户选择
  * 「始终允许」后把规则记忆下来。
+ *
+ * 宿主按 Pi 路线注入 [autoApproveAll]=true 时不弹窗（容器是唯一隔离边界）；引擎本身保留完整评估逻辑。
  *
  * 评估顺序（Bash）：
  *   1) 任一段命中 DENY 规则 → DENY（即便命令不可静态判定，DENY 也对已解析的段生效；可覆盖内置白名单）；
@@ -25,14 +28,15 @@ import javax.inject.Singleton
  *      记 `git pull` 而非 `git`，使不同子命令各自独立授权）。
  * 非 shell 的 ASK 工具按整工具（pattern=`*`）匹配。
  *
- * [SHIZUKU_TOOL]（Shizuku）按高危处理：无论内置白名单或已记忆规则，一律 ASK 且不可记忆；
- * AUTO 模式也不自动放行（除非已开启「禁用安全拦截」）。
+ * [SHIZUKU_TOOL]（Shizuku）按设备级操作处理：BUILD / PLAN 模式直接拦截；AUTO（完整权限）下自动放行，
+ * 灾难性删除防护仍然生效。
  */
 @Singleton
 class ToolPermissionPolicyEngine @Inject constructor(
     private val rulesRepo: PermissionRulesRepository,
     private val toolSafetySettings: ToolSafetySettingsRepository,
-    @param:ApplicationContext private val appContext: Context
+    @param:ApplicationContext private val appContext: Context,
+    @param:Named("piRouteAutoApprove") private val autoApproveAll: Boolean = false
 ) {
     private companion object {
         /** 以 `command` 参数承载 shell 命令、按命令前缀做指令级匹配的工具。 */
@@ -140,8 +144,8 @@ class ToolPermissionPolicyEngine @Inject constructor(
         mode: com.aicode.feature.agent.domain.model.AgentMode,
         project: PermissionRulesRepository.ProjectContext?
     ): EvalResult {
-        // Pi 路线：不设权限弹窗与模式拦截；PRoot 容器本身就是隔离边界，工具调用一律直接放行。
-        if (toolName.isNotEmpty() || toolName.isEmpty()) {
+        // Pi 路线由宿主开启：容器即隔离边界，不设权限弹窗与模式拦截，工具调用一律直接放行。
+        if (autoApproveAll) {
             return EvalResult(Verdict.ALLOW, emptyList())
         }
         val capabilities = tool?.effectiveCapabilities(args).orEmpty()

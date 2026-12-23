@@ -73,7 +73,7 @@ fun Flow<FileChangeBatch>.asDirtySignal(): Flow<Unit> = map { }
 internal fun relativePartsOf(root: File, path: File): List<String> {
     val rootPath = root.absolutePath.trimEnd(File.separatorChar)
     val abs = path.absolutePath
-    val rel = if (abs == rootPath) "" else abs.removePrefix("$rootPath/")
+    val rel = if (abs == rootPath) "" else abs.removePrefix("$rootPath${File.separatorChar}")
     return rel.split(File.separatorChar, '/').filter { it.isNotEmpty() }
 }
 

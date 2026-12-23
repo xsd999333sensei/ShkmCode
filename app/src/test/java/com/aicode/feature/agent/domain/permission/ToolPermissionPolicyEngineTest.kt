@@ -160,10 +160,11 @@ class ToolPermissionPolicyEngineTest {
     // ── task 只读动作放行，whole DENY 仍生效 ─────────────────────────
 
     @Test
-    fun taskReadAction_allowsWithoutRules() = runTest {
+    fun taskReadAction_blockedInBuildMode() = runTest {
         val e = engine()
+        // v1.1.0 起 BUILD 模式拦截外部动态工具（EXTERNAL_TOOL），无需规则即拒绝
         val r = e.evaluate(tool(ToolCapability.EXTERNAL_TOOL), "task", terminal("read"), AgentMode.BUILD)
-        assertEquals(ToolPermissionPolicyEngine.Verdict.ALLOW, r.verdict)
+        assertEquals(ToolPermissionPolicyEngine.Verdict.DENY, r.verdict)
     }
 
     @Test
@@ -507,29 +508,26 @@ class ToolPermissionPolicyEngineTest {
     private fun shizuku(command: String) = mapOf("command" to JsonPrimitive(command))
 
     @Test
-    fun shizuku_buildMode_asksWithoutRememberable() = runTest {
+    fun shizuku_buildMode_deniedAsDeviceOperation() = runTest {
         val e = engine()
+        // BUILD 模式把 Shizuku 设备操作整体拦截，不再进入 ASK 评估
         val r = e.evaluate(tool(ToolCapability.EXECUTE_COMMANDS), "Shizuku", shizuku("pm list packages"), AgentMode.BUILD)
-        assertEquals(ToolPermissionPolicyEngine.Verdict.ASK, r.verdict)
-        assertTrue(r.rememberablePatterns.isEmpty())
-        assertNotNull(r.rememberDisabledReason)
+        assertEquals(ToolPermissionPolicyEngine.Verdict.DENY, r.verdict)
     }
 
     @Test
-    fun shizuku_safeCommandStillAsks() = runTest {
+    fun shizuku_safeCommandStillDeniedInBuild() = runTest {
         val e = engine()
-        // 内置安全白名单（ls）对 Shizuku 不适用，仍需弹窗
+        // BUILD 模式下即使命令在内置白名单内，Shizuku 设备操作仍被拦截
         val r = e.evaluate(tool(ToolCapability.EXECUTE_COMMANDS), "Shizuku", shizuku("ls -la /sdcard"), AgentMode.BUILD)
-        assertEquals(ToolPermissionPolicyEngine.Verdict.ASK, r.verdict)
-        assertTrue(r.rememberablePatterns.isEmpty())
+        assertEquals(ToolPermissionPolicyEngine.Verdict.DENY, r.verdict)
     }
 
     @Test
-    fun shizuku_rememberedAllowRuleIgnored() = runTest {
+    fun shizuku_rememberedAllowRuleIgnoredInBuild() = runTest {
         val e = engine(PermissionRule("Shizuku", "pm", PermissionDecision.ALLOW))
         val r = e.evaluate(tool(ToolCapability.EXECUTE_COMMANDS), "Shizuku", shizuku("pm list packages"), AgentMode.BUILD)
-        assertEquals(ToolPermissionPolicyEngine.Verdict.ASK, r.verdict)
-        assertTrue(r.rememberablePatterns.isEmpty())
+        assertEquals(ToolPermissionPolicyEngine.Verdict.DENY, r.verdict)
     }
 
     @Test
@@ -540,12 +538,11 @@ class ToolPermissionPolicyEngineTest {
     }
 
     @Test
-    fun shizuku_autoMode_asks() = runTest {
+    fun shizuku_autoMode_allowedWithFullPermission() = runTest {
         val e = engine()
+        // v1.1.0 起 AUTO（完整权限）放行 Shizuku；灾难性删除拦截仍生效
         val r = e.evaluate(tool(ToolCapability.EXECUTE_COMMANDS), "Shizuku", shizuku("pm list packages"), AgentMode.AUTO)
-        assertEquals(ToolPermissionPolicyEngine.Verdict.ASK, r.verdict)
-        assertTrue(r.rememberablePatterns.isEmpty())
-        assertNotNull(r.rememberDisabledReason)
+        assertEquals(ToolPermissionPolicyEngine.Verdict.ALLOW, r.verdict)
     }
 
     @Test
@@ -556,12 +553,11 @@ class ToolPermissionPolicyEngineTest {
     }
 
     @Test
-    fun shizuku_buildMode_safetyDisabled_stillAsksWithoutRememberable() = runTest {
+    fun shizuku_buildMode_safetyDisabled_stillDenied() = runTest {
         val e = engine(safetyDisabled = true)
-        // 开关仅解除 AUTO 豁免，不可记忆在 BUILD 下始终生效
+        // 开关只作用于 AUTO，BUILD 下设备操作始终被拦截
         val r = e.evaluate(tool(ToolCapability.EXECUTE_COMMANDS), "Shizuku", shizuku("pm list packages"), AgentMode.BUILD)
-        assertEquals(ToolPermissionPolicyEngine.Verdict.ASK, r.verdict)
-        assertTrue(r.rememberablePatterns.isEmpty())
+        assertEquals(ToolPermissionPolicyEngine.Verdict.DENY, r.verdict)
     }
 
     @Test
@@ -583,12 +579,11 @@ class ToolPermissionPolicyEngineTest {
     }
 
     @Test
-    fun genericTool_unrememberableCapability_asksOnce() = runTest {
+    fun genericTool_unrememberableCapability_blockedInBuildMode() = runTest {
         val e = engine()
+        // BUILD 模式拦截修改应用/容器环境的能力
         val r = e.evaluate(tool(ToolCapability.MODIFY_AGENT_CONFIG), "editFile", emptyMap(), AgentMode.BUILD)
-        assertEquals(ToolPermissionPolicyEngine.Verdict.ASK, r.verdict)
-        assertTrue(r.rememberablePatterns.isEmpty())
-        assertNotNull(r.rememberDisabledReason)
+        assertEquals(ToolPermissionPolicyEngine.Verdict.DENY, r.verdict)
     }
 
     @Test

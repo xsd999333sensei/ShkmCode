@@ -20,9 +20,12 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+
+private val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PluginFileWatchSourceTest {
@@ -108,6 +111,7 @@ class PluginFileWatchSourceTest {
 
     @Test
     fun localDirectory_dropsSymlinkEventsOutsideScope() = runTest {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val root = tmp.newFolder("watched").canonicalFile
         val outside = tmp.newFolder("outside")
         val link = File(root, "alias")

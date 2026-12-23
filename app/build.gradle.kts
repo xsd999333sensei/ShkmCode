@@ -19,67 +19,9 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
-// gitVersionName 从 git tag 动态解析，发版时无需手改版本号。
-// GitHub Actions 的 tag 构建直接取 GITHUB_REF（refs/tags/v1.14.0 -> 1.14.0）：同一提交可挂多个
-// tag（如 v1.14.0 与 v1.14.0-rc8），git describe 不保证选中触发构建的那个 tag。
-// 本地/分支构建仍用 git describe：
-//   1. 若当前 commit 刚好有 tag（如 v1.7.0 或 v1.7.0-rc1），直接提取为 "1.7.0" 或 "1.7.0-rc1"；
-//   2. 若当前 commit 比上个 tag 多了 N 个提交（如 v1.7.0-2-g04bc2fa），提取为 "1.7.0-dev.2+g04bc2fa"；
-//   3. 若无 git 环境或报错，fallback 到默认版本号 "1.7.0-dev"。
-// providers.exec 而非 Runtime.exec：配置缓存要求配置阶段的外部进程调用登记为 provider 输入，
-// 直接 fork 会让缓存条目被丢弃（external process started）。
-val gitHubTagVersion = providers.environmentVariable("GITHUB_REF").getOrElse("")
-    .takeIf { it.startsWith("refs/tags/v") }
-    ?.removePrefix("refs/tags/v")
-    ?.takeIf { it.isNotEmpty() }
-val gitDescribeOutput = providers.exec {
-    workingDir = rootProject.projectDir
-    commandLine("git", "describe", "--tags", "--always", "--dirty")
-    isIgnoreExitValue = true
-}.standardOutput.asText
-
-fun gitVersionName(): String = gitHubTagVersion ?: try {
-    val raw = gitDescribeOutput.get().trim()
-    if (raw.startsWith("v")) {
-        val version = raw.substring(1) // 去掉开头的 'v'
-        // 如 "1.7.0"、"1.7.0-rc1" 或 "1.7.0-2-g04bc2fa"
-        // 将 git describe 格式 "1.7.0-2-g04bc2fa" 转为规范语义化版本 "1.7.0-dev.2+g04bc2fa"
-        val devRegex = Regex("""^(\d+\.\d+\.\d+(?:-[a-zA-Z0-9]+)?)-(\d+)-g([0-9a-f]+)(.*)$""")
-        val match = devRegex.matchEntire(version)
-        if (match != null) {
-            val (base, count, hash, dirty) = match.destructured
-            "$base-dev.$count+$hash$dirty"
-        } else {
-            version
-        }
-    } else if (raw.isNotEmpty()) {
-        "1.7.0-dev+$raw"
-    } else {
-        "1.7.0-dev"
-    }
-} catch (e: Exception) {
-    "1.7.0-dev"
-}
-
-// versionCode 从 git 提交数自动生成：随每次提交单调递增，无需手动维护，
-// 杜绝"升 versionName 忘升 versionCode"导致升级判定失效。
-// 工作目录用 rootProject.projectDir（仓库根），无 git 环境（如下载 zip 构建）时 fallback 到 1。
-// CI 额外校验 versionCode 单调（见 .github/workflows/android-release.yml），防 rebase/squash 改写历史导致回退。
-val gitCommitCountOutput = providers.exec {
-    workingDir = rootProject.projectDir
-    commandLine("git", "rev-list", "--count", "HEAD")
-    isIgnoreExitValue = true
-}.standardOutput.asText
-
-fun gitCommitCount(): Int = try {
-    gitCommitCountOutput.get().trim().toIntOrNull() ?: 1
-} catch (e: Exception) {
-    1
-}
-
-// AI 内置文档（~/.aicode/docs）的源在仓库根的 docs-site/docs：同一份 Markdown 既构建 VitePress
+// AI 内置文档（~/.shkmcode/docs）的源在仓库根的 docs-site/docs：同一份 Markdown 既构建 VitePress
 // 文档站，也在这里复制进 assets/docs 打进 APK，保证「站上看到的」与「AI 读到的」永远一致。
-// 用纯 Gradle Copy 实现，APK 构建不依赖 Node —— CI 与 F-Droid 只装 JDK+Gradle 即可。
+// 用纯 Gradle Copy 实现，APK 构建不依赖 Node。
 val aiDocsGeneratedDir = layout.buildDirectory.dir("generated/aiDocs")
 val syncAiDocs = tasks.register<Sync>("syncAiDocs") {
     description = "把 docs-site/docs 下的用户文档复制进 assets/docs，供 AI 在容器内查阅"
@@ -117,8 +59,9 @@ android {
         // targetSdk 36（Android 16）：Android 17 设备可直接运行；已声明 MANAGE_EXTERNAL_STORAGE
         // 适配 Android 11+ 共享存储访问，以及前台服务权限。
         targetSdk = 36
-        versionCode = 17
-        versionName = "2.8.0"
+        // 版本号唯一事实源：发版时 versionCode 与 versionName 必须同步递增。
+        versionCode = 18
+        versionName = "3.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -173,9 +116,9 @@ android {
     }
 
     buildTypes {
-        // debug 加包名后缀 .debug → applicationId 变 com.aicode.debug，与 release（com.aicode）
+        // debug 加包名后缀 .debug → applicationId 变 com.shkmcode.app.debug，与 release（com.shkmcode.app）
         // 可同机共存、互不覆盖。IDE 跑 debug 不再因签名不同卸载已装的正式版。
-        // 注意：因 applicationId 不同，debug 变体私有目录为 /data/data/com.aicode.debug/，
+        // 注意：因 applicationId 不同，debug 变体私有目录为 /data/data/com.shkmcode.app.debug/，
         // release 已解压的容器 rootfs 与工作区项目在 debug 下不可见（需重新解压/clone），属预期隔离行为。
         debug {
             applicationIdSuffix = ".debug"
@@ -195,8 +138,7 @@ android {
             }
         }
         // beta 测试版：继承 release 的全部配置（签名/R8/资源压缩/proguard），仅包名后缀 .beta
-        // → applicationId 变 com.aicode.beta，可与正式版同机共存、互不覆盖。
-        // 由 .github/workflows/beta.yml 在 push main 时构建并上传 Artifacts，供测机验证。
+        // → applicationId 变 com.shkmcode.app.beta，可与正式版同机共存、互不覆盖（手动构建）。
         create("beta") {
             initWith(getByName("release"))
             applicationIdSuffix = ".beta"
@@ -208,7 +150,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // sora-editor 的 language-textmate 在 API 33 以下设备必须依赖核心库脱糖（minSdk 26）。
+        // sora-editor 的 language-textmate 需要核心库脱糖（minSdk 33，按依赖要求保留）。
         isCoreLibraryDesugaringEnabled = true
     }
 
@@ -259,11 +201,9 @@ android {
         }
     }
 
-    // targetSdk 故意锁定 28（原因见 defaultConfig 处注释），代价是不进 Google Play——故关闭该平台的过期 targetSdk 检查。
-    // 同时关闭 release 构建的 lint 检查：本仓库只出 GitHub Release 不上 Play，
+    // 关闭 release 构建的 lint 检查：本仓库只出 GitHub Release 不上 Play，
     // lintVital 在 R8/打包阶段额外吃 CPU 与内存（2 核 7GB runner 易 OOM），且其发现不阻塞发布。
     lint {
-        disable += "ExpiredTargetSdkVersion"
         checkReleaseBuilds = false
         abortOnError = false
     }
@@ -278,7 +218,7 @@ android {
 
     // 迁移测试（MigrationTestHelper）在 Robolectric 下从合并后的 assets 读 Room 导出的 schema，
     // 路径为 <databaseClass 全限定名>/<version>.json；AGP 不会把 unit test sourceSet 的 assets
-    // 合并进 Robolectric 的 assets（test_config.properties 指向 mergeUniversalDebugAssets），
+    // 合并进 Robolectric 的 assets（test_config.properties 指向各变体的 merge*Assets），
     // 故挂在 debug 变体上：迁移测试只跑 universalDebug，release 包不会带上 schema。
     sourceSets {
         getByName("debug").assets.srcDir("$projectDir/schemas")
@@ -429,7 +369,7 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// 迁移版本号对账：本地手动跑 `./gradlew checkMigrations`（CI 在 workflow 里直接跑脚本）。
+// 迁移版本号对账：`./gradlew checkMigrations`（或 `python3 scripts/check_migrations.py`）。
 // 校验迁移编号连续、SCHEMA_VERSION 一致、已发布迁移未被篡改/复用（详见 scripts/check_migrations.py）。
 tasks.register<Exec>("checkMigrations") {
     commandLine("python3", "scripts/check_migrations.py")

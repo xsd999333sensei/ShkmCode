@@ -14,20 +14,20 @@ class PluginThemeTokensTest {
     fun lightTextFields_useAppOutlineAndFocusedSurface() {
         val variables = PluginThemeTokens.variables(lightTheme.colorScheme, lightTheme.semanticColors, 1f)
 
-        assertEquals("#E5E5EA", variables["--aicode-text-field-border"])
+        assertEquals("#D8DDE9", variables["--aicode-text-field-border"])
         assertEquals("#FFFFFF", variables["--aicode-text-field-focused-bg"])
-        assertEquals("rgba(229,229,234,0.502)", variables["--aicode-text-field-disabled-border"])
-        assertEquals("rgba(15,23,42,0.380)", variables["--aicode-text-field-disabled-text"])
+        assertEquals("rgba(216,221,233,0.502)", variables["--aicode-text-field-disabled-border"])
+        assertEquals("rgba(63,67,78,0.380)", variables["--aicode-text-field-disabled-text"])
     }
 
     @Test
     fun darkTextFields_useAppOutlineAlphaAndFocusedSurface() {
         val variables = PluginThemeTokens.variables(darkTheme.colorScheme, darkTheme.semanticColors, 1f)
 
-        assertEquals("rgba(51,65,85,0.600)", variables["--aicode-text-field-border"])
-        assertEquals("rgba(19,39,63,0.800)", variables["--aicode-text-field-focused-bg"])
-        assertEquals("rgba(51,65,85,0.302)", variables["--aicode-text-field-disabled-border"])
-        assertEquals("rgba(234,242,255,0.380)", variables["--aicode-text-field-disabled-text"])
+        assertEquals("rgba(51,55,67,0.600)", variables["--aicode-text-field-border"])
+        assertEquals("rgba(32,36,47,0.800)", variables["--aicode-text-field-focused-bg"])
+        assertEquals("rgba(51,55,67,0.302)", variables["--aicode-text-field-disabled-border"])
+        assertEquals("rgba(226,226,232,0.380)", variables["--aicode-text-field-disabled-text"])
     }
 
     @Test
@@ -35,8 +35,8 @@ class PluginThemeTokensTest {
         val light = PluginThemeTokens.variables(lightTheme.colorScheme, lightTheme.semanticColors, 1f)
         val dark = PluginThemeTokens.variables(darkTheme.colorScheme, darkTheme.semanticColors, 1f)
 
-        assertEquals("#EAF4FF", light["--aicode-dialog-surface"])
-        assertEquals("#13273F", dark["--aicode-dialog-surface"])
+        assertEquals("#E8ECF5", light["--aicode-dialog-surface"])
+        assertEquals("#20242F", dark["--aicode-dialog-surface"])
     }
 
     @Test

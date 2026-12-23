@@ -19,12 +19,15 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.nio.file.Files
+
+private val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
 class PermissionRulesRepositoryTest {
 
@@ -74,6 +77,7 @@ class PermissionRulesRepositoryTest {
 
     @Test
     fun loadEffectiveRules_absoluteProjectLink_loadsExistingRules() = runBlocking {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         File(target, "permissions.json").writeText("""{"permissions":{"allow":["readFile"],"deny":["writeFile"]}}""")
         assertEquals(
             listOf(
@@ -86,6 +90,7 @@ class PermissionRulesRepositoryTest {
 
     @Test
     fun explicitProjectRules_keepCapturedTargetAfterWorkspaceAndEnvironmentChange() = runBlocking {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val existing = PermissionRule("readFile", "*")
         File(target, "permissions.json").writeText("""{"permissions":{"allow":["readFile"]}}""")
         val project = repository.captureProject(workspaceDir.absolutePath)
@@ -127,6 +132,7 @@ class PermissionRulesRepositoryTest {
 
     @Test
     fun addRule_absoluteProjectLink_createsFileAndPreservesLink() = runBlocking {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val rule = PermissionRule("readFile", "*")
         repository.add(PermissionScope.PROJECT, rule)
         val saved = File(target, "permissions.json")

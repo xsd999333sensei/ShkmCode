@@ -22,12 +22,22 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -99,10 +109,70 @@ internal fun ModelIconButton(
 }
 
 /**
+ * Codex 风格的「思考流速」光带：一道钟形微光沿底边持续流动，档位越高流得越快。
+ *
+ * 曲线与 openai/codex `shimmer.rs` 一致（复用 [shimmerIntensity] 的余弦钟形），速度由
+ * [ReasoningEffort.meteorSpeedFactor] 决定；光带绘制在控件底边，不影响文字可读性。
+ * 进度只在绘制阶段读取，不触发重组；关闭动画时退化为静态底线。
+ */
+@Composable
+private fun Modifier.effortFlowTrack(
+    color: Color,
+    speed: Float,
+    periodMs: Int = 1600
+): Modifier {
+    if (!chatAnimationsEnabled()) return this
+    val effectiveSpeed = speed.coerceAtLeast(0.2f)
+    val effectivePeriodMs = (periodMs / effectiveSpeed).toInt().coerceAtLeast(120)
+    val progress by produceState(0f, effectivePeriodMs) {
+        var startNs = 0L
+        while (true) {
+            withFrameNanos { now ->
+                if (startNs == 0L) startNs = now
+                value = ((now - startNs) % (effectivePeriodMs * 1_000_000L)) / (effectivePeriodMs * 1_000_000f)
+            }
+        }
+    }
+    return drawWithCache {
+        val trackH = 2.5.dp.toPx()
+        val band = size.width * 0.55f
+        val colors = List(16) { i ->
+            val d = i / 15f * 2f - 1f
+            color.copy(alpha = 0.85f * shimmerIntensity(d))
+        }
+        val brush = Brush.linearGradient(
+            colors = colors,
+            start = Offset(-band / 2f, 0f),
+            end = Offset(band / 2f, 0f)
+        )
+        onDrawWithContent {
+            drawContent()
+            val top = size.height - trackH
+            // 静态淡底轨，让「流速」在光带离开时仍有轨道参照。
+            drawRect(color = color.copy(alpha = 0.12f), topLeft = Offset(0f, top), size = Size(size.width, trackH))
+            val center = -band + progress * (size.width + 2 * band)
+            clipRect {
+                translate(left = center) {
+                    drawRect(
+                        brush = brush,
+                        topLeft = Offset(-band / 2f, top),
+                        size = Size(band, trackH),
+                        blendMode = BlendMode.SrcOver
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
  * 思考强度选择器：图标按钮 → 底部弹层，「思考」总开关 + 只列模型真实支持的档位。
  *
  * 档位集合与「实际生效」全部来自 [ReasoningResolver]，与请求侧完全同源：
  * 最高只到「高」的模型不会再列出「最高」，思考恒开 / 端点不认「关闭」时也会明确提示。
+ *
+ * 输入栏按钮与弹层各档位行底部均带 Codex 风格流速光带：档位越高流得越快，
+ * 关思考（[ReasoningEffort.NONE]）时只留静态淡轨，选档时即可直观对比强度。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,12 +210,22 @@ internal fun ReasoningEffortSelector(
         else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
     }
 
-    // 闪电 + 当前档位：整块可点，点开同一个弹层。
+    // 实际生效档位决定流速：真被降级时跟着降级后的档位走，与请求侧一致。
+    val flowLevel = if (thinkingOn) (plan.effectiveLevel ?: effort) else null
+    val flowSpeed = flowLevel?.meteorSpeedFactor() ?: 0f
+
+    // 闪电 + 当前档位：整块可点，点开同一个弹层；底边是随档位加速的 Codex 流速光带。
     Row(
         modifier = Modifier
             .height(36.dp)
             .clip(RoundedCornerShape(Radius.sm))
             .clickable(enabled = enabled) { showSheet = true }
+            .then(
+                if (thinkingOn) Modifier.effortFlowTrack(
+                    color = MaterialTheme.colorScheme.primary,
+                    speed = flowSpeed
+                ) else Modifier
+            )
             .padding(horizontal = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -239,6 +319,15 @@ internal fun ReasoningEffortSelector(
                                 showSheet = false
                                 onChange(e)
                             }
+                            // 每行按自身档位流速流动：从上往下逐级加快，选档时即可直观对比。
+                            .effortFlowTrack(
+                                color = if (selected || effectiveWhenOff) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                speed = e.meteorSpeedFactor()
+                            )
                             .padding(horizontal = Spacing.md, vertical = Spacing.md),
                         verticalAlignment = Alignment.CenterVertically
                     ) {

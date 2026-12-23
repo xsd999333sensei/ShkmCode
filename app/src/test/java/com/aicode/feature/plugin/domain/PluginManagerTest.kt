@@ -30,10 +30,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+
+private val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
 class PluginManagerTest {
 
@@ -132,6 +135,7 @@ class PluginManagerTest {
 
     @Test
     fun themeContent_rejectsAnAssetSymlinkOutsideThePackage() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val dir = tmp.newFolder()
         val outside = tmp.newFile("outside.jpg").apply { writeText("不是包内文件") }
         val theme = File(dir, PluginFixtures.THEME_FILE).apply { parentFile?.mkdirs() }

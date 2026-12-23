@@ -7,9 +7,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+
+private val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
 class LspWorkspaceUrisTest {
 
@@ -18,6 +21,7 @@ class LspWorkspaceUrisTest {
 
     @Test
     fun roundTripsSpacesUnicodePercentHashQuestionAndAmpersand() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val root = temporary.newFolder("workspace")
         val relative = "目录 with space/a b%#?中文&x.kt"
         val file = File(root, relative).apply {
@@ -42,6 +46,7 @@ class LspWorkspaceUrisTest {
 
     @Test
     fun acceptsAbsoluteAndRelativeEditorPathsWithoutChangingTheUri() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val root = temporary.newFolder("workspace")
         val file = File(root, "src/Main.kt").apply {
             parentFile.mkdirs()
@@ -122,6 +127,7 @@ class LspWorkspaceUrisTest {
 
     @Test
     fun rejectsSymlinkEscapesButAllowsInternalLinks() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val root = temporary.newFolder("workspace")
         val outside = temporary.newFolder("outside")
         val outsideFile = File(outside, "secret.kt").apply { writeText("secret") }

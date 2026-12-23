@@ -21,9 +21,10 @@ class AgentConfigSourcesTest {
     fun skillIndexIsSharedAndLoadingReadsOnlySelectedFile() {
         val directory = temp.newFolder("selected")
         val file = File(directory, "SKILL.md").apply { writeText("---\nname: selected\n---\nnew body") }
+        val filePath = file.path.replace('\\', '/')
         val files = (0 until 300).associate { index ->
             "${temp.root}/skill-$index/SKILL.md" to "---\nname: skill-$index\n---\nbody $index"
-        } + (file.path to "---\nname: selected\n---\nold body")
+        } + (filePath to "---\nname: selected\n---\nold body")
         val reads = mutableListOf<String>()
         val snapshot = AgentConfigSnapshot(temp.root.path, "revision-1", files)
         val provider = provider(snapshot, reads)
@@ -34,7 +35,7 @@ class AgentConfigSourcesTest {
         assertSame(first, source.listSkills())
         assertEquals(emptyList<String>(), reads)
         assertEquals("new body", source.loadInstructions("SELECTED"))
-        assertEquals(listOf(file.path), reads)
+        assertEquals(listOf(filePath), reads)
     }
 
     @Test

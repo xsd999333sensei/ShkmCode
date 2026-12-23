@@ -244,7 +244,7 @@ class AgentDefinitionTest {
     fun capability_planModeShowsWriteAndExecBlocked() {
         val summary = def().capabilitySummary(AgentMode.PLAN)
 
-        assertEquals("文件读取 是 · 文件修改 否（PLAN 只读） · 执行命令 否（PLAN 只读）", summary)
+        assertEquals("文件读取 是 · 文件修改 否（计划只读） · 执行命令 否（计划只读）", summary)
     }
 
     /** PLAN 下写/命令一律标注只读受限：定义本身只读时也统一带后缀，主代理不必猜原因。 */
@@ -252,7 +252,7 @@ class AgentDefinitionTest {
     fun capability_planModeAlwaysMarksWriteAndExecBlocked() {
         val summary = def(allowed = listOf("readFile", "search")).capabilitySummary(AgentMode.PLAN)
 
-        assertEquals("文件读取 是 · 文件修改 否（PLAN 只读） · 执行命令 否（PLAN 只读）", summary)
+        assertEquals("文件读取 是 · 文件修改 否（计划只读） · 执行命令 否（计划只读）", summary)
     }
 
     /**
@@ -264,7 +264,7 @@ class AgentDefinitionTest {
     fun capability_definitionPinnedPlan_blocksEvenUnderBuildParent() {
         val summary = def(mode = AgentMode.PLAN).capabilitySummary(AgentMode.BUILD)
 
-        assertEquals("文件读取 是 · 文件修改 否（PLAN 只读） · 执行命令 否（PLAN 只读）", summary)
+        assertEquals("文件读取 是 · 文件修改 否（计划只读） · 执行命令 否（计划只读）", summary)
     }
 
     /** 定义想放宽（mode: auto）不会放大权限：仍按父会话模式判定，AUTO 父下写与命令可用。 */
@@ -272,7 +272,7 @@ class AgentDefinitionTest {
     fun capability_definitionCannotEscalateBeyondParent() {
         // 父 PLAN 时定义写 auto 也不放开（limitedBy 收敛回父模式）
         assertEquals(
-            "文件读取 是 · 文件修改 否（PLAN 只读） · 执行命令 否（PLAN 只读）",
+            "文件读取 是 · 文件修改 否（计划只读） · 执行命令 否（计划只读）",
             def(mode = AgentMode.AUTO).capabilitySummary(AgentMode.PLAN)
         )
         // 父 AUTO 且定义无 mode：正常继承，写与命令可用

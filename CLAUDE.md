@@ -6,7 +6,8 @@
 
 - **永远使用中文回复。**
 - 文件读写用已有的文件工具，不用 `cat` / `sed` / `echo >` 代替。
-- Android 应用：Kotlin + Compose + Hilt + Coroutines/Flow，模块 `:app` / `:terminal-emulator` / `:terminal-view`。
+- **当前发布主线是 Rust 重写版 v3**（`crates/shkmcode-core` + `crates/shkmcode-app`，egui/eframe + Android NativeActivity，APK 无 classes.dex）；原 Kotlin + Compose 应用（模块 `:app` / `:terminal-emulator` / `:terminal-view`）保留在 `app/` 作为参考与资源/资产来源。
+- Rust 版界面与交互对齐 Kotlin v2.x：液态玻璃星空背景、Pi 配色、聊天 / 思考强度弹层 / 模型弹层 / 侧栏抽屉 / 设置（通用·外观·供应商·工具授权·MCP·备份·关于）/ 终端 / 文件编辑器 / Git / 浏览器 / 插件；改 UI 时保持这些页面的完整度，不要退化为单页 demo。
 - **按功能归属放代码**：页面入口负责导航、生命周期和状态接线；独立页面、弹层和渲染逻辑放在对应功能组件；业务状态和操作由对应功能持有，同一状态只保留一个所有者。修改超过 1,500 行的源码时，代码审查要确认新增逻辑确实属于该文件，否则优先放入对应功能文件。行数仅作审查提醒，不作 CI 门槛，不按行数机械拆分。
 - **优先使用项目自定义组件（硬规则）**：
   - **输入框**：优先使用 `core/ui/AppTextField.kt`（及其配套配色 `appTextFieldColors()`、弹窗专用 `dialogTextFieldColors()`），禁止在业务页面无故裸写带有长下划线的原生 `TextField`，禁止在各模块私自重复包装 OutlinedTextField。
@@ -17,7 +18,24 @@
   - **右侧抽屉**：一律使用 `core/ui/EndModalDrawer.kt`（跟手拖拽、打开后始终可拖拽关闭），禁止用原生 `ModalNavigationDrawer` 自拼右侧抽屉。
   - **主题与设计规范**：严格遵循 `core/theme/AIEditorTheme.kt` 的 `Spacing`、`Radius`（含 `Radius.mdLarge = 12.dp`）与 `MaterialTheme.semanticColors`，禁止随意硬编码非标魔数与色彩。
 
-## 构建与验证
+## Rust 重写版 v3（当前主线）
+
+| 用途 | 命令 |
+| --- | --- |
+| 核心单测（73 个） | `cargo test -p shkmcode-core` |
+| 应用单测 | `cargo test -p shkmcode-app` |
+| 桌面调试运行（WSLg / Linux） | `cargo run -p shkmcode-app` |
+| Android 交叉编译（WSL） | `./scripts/rust-build-android.sh`（自动带 16KB 页对齐链接参数，`CC/AR` 指向 NDK sysroot 的 clang 包装脚本） |
+| 打包 APK（Windows Git Bash） | `./scripts/rust-package-apk.sh`（`zipalign -P 16 4` + `apksigner`，口令经环境变量传递） |
+
+- **版本号唯一事实源**：`crates/shkmcode-core/src/identity.rs`（`VERSION_NAME` / `VERSION_CODE`）；打包脚本自动注入 `aapt2 link --version-code/--version-name`。`Cargo.toml` 的 workspace version 与 `native/AndroidManifest.xml` 需同步核对。当前 `3.0.0` / `18`。
+- **16KB 页对齐**：`rust-build-android.sh` 固定 `-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384`；打包必须 `zipalign -P 16 4`（不是 `-p 4`）。改动后可用 `readelf -lW libshkmcode.so | grep LOAD` 确认 `0x4000`。
+- **权限**：`native/AndroidManifest.xml` 仅保留 `INTERNET` 与 `ACCESS_NETWORK_STATE`；不要随意加回旧 Kotlin 清单里的存储/前台服务/悬浮窗/无障碍/Shizuku 权限。
+- **桌面调试钩子**：`SHKMCODE_DEMO=1`、`SHKMCODE_SCREEN=<chat|chat2|effort|model|drawer|...>`、`SHKMCODE_SHOT=/path.bmp`（截屏后退出）、`SHKMCODE_WIDTH/HEIGHT`、`SHKMCODE_DATA_DIR`，仅在非 Android 构建启用（见 `lib.rs: apply_dev_env`）。
+- **Pi 路线**：`shkmcode-core::permission` 的 `PI_ROUTE_AUTO_APPROVE = true` 由宿主注入，工具自动放行；完整三档评估与灾难性 `rm` 防护保留并可测。`net.rs` 对 `run_command` 额外保留 rm 防护（可在设置关闭）。
+- **文档/截图**：Rust 版截图在 `docs/screenshots/rust-v3/`；UI 改动后用桌面构建重新截图核对，避免 README 截图过期。
+
+## 构建与验证（Kotlin 旧版）
 
 **改完编译型代码（`.kt` / `.gradle.kts` / `AndroidManifest.xml`）→ 提交前必跑冒烟编译；`git push` 前必跑单元测试，并跑 `check_migrations.py` 迁移对账。** 只改文档 / 资源文案 / 纯 `.md` 时这些都跳过；插件 TS / Vue / 宿主页面 SDK 改动按下方插件条目单独验证。
 
@@ -32,8 +50,9 @@
 - **别用聚合任务做日常验证**：`assembleDebug` / `assembleRelease` / `test` / `build` 都会跨三个 flavor 全跑，耗时极长。
 - 产物：`app/build/outputs/apk/<flavor>/release/app-<flavor>-release.apk`、`.../bundle/<flavor>/release/app-<flavor>-release.aab`。
 - flavor 按 ABI 拆分：`universal`（arm64-v8a + x86_64）、`armsolo`（仅 arm64-v8a）、`x86solo`（仅 x86_64）。
-- release 签名凭据读 `app/keystore.properties`（`storeFile` / `storePassword` / `keyAlias` / `keyPassword`）；本地通常不存放签名文件，CI 从 GitHub secret 还原到 `app/aicode.jks`。
-- **`targetSdk` 锁定 28**（`minSdk = 26`）：升级前必须先解决两件事——外部工作区目前用 File API 直读 `/storage/emulated/0`（29+ 需改走 `MANAGE_EXTERNAL_STORAGE`），以及 `TerminalKeepaliveService` 的 `dataSync` 前台服务在 35+ 有 6 小时/24 小时累计上限（需换 `specialUse`）。PRoot 已改由 jniLibs 装到 `nativeLibraryDir`，W^X 不再挡容器启动。代价是不能上 Google Play。
+- release 签名凭据读 `app/keystore.properties`（`storeFile` / `storePassword` / `keyAlias` / `keyPassword`）；本地通常不存放签名文件，签名文件由 `storeFile` 指定且已 gitignore。
+- 用 **JDK 21** 运行 Gradle（产物仍为 Java 17 字节码）：JDK 17 跑不了 Robolectric 的 SDK 36 测试，JDK 25 会让 Kotlin 2.2.21 编译失败。
+- **`targetSdk = 36` / `minSdk = 33`**：外部工作区已用 `MANAGE_EXTERNAL_STORAGE` 适配 Android 11+ 共享存储；但 `TerminalKeepaliveService` 的 `dataSync` 前台服务在 35+ 仍有 6 小时/24 小时累计上限（需迁移 `specialUse`），这是已知限制。PRoot 由 jniLibs 装到 `nativeLibraryDir`，W^X 不再挡容器启动。代价是不上 Google Play。
 
 ## 架构地图
 
@@ -57,7 +76,7 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化日志 / 保活、MCP
 
 ### 插件系统（预览）
 
-- **安装与清单**：`PluginManager` 校验 `.zip` 与 `plugin.json`，包 / 数据装在容器 `~/.aicode/plugins`，安装记录在宿主 `filesDir/plugin-registry.json`；字段以 `PluginManifest.kt` 为准，`PluginApi.VERSION`（当前 1.1.0）不兼容直接拒绝。**改插件 API 必须同步改 `plugins/sdk` 与页面 SDK（`app/src/main/assets/plugin-ui/aicode.js` / `aicode-ui-vue.js`）。** 插件贡献包括技能、子代理、工作区工具、槽位页面（`uiEntries`）、AI 工具、hooks、MCP、OpenAI 兼容提供商、外部会话源（`sessionSources`）、Shizuku、系统浮层、备份扩展、模型句柄与配置页。
+- **安装与清单**：`PluginManager` 校验 `.zip` 与 `plugin.json`，包 / 数据装在容器 `~/.shkmcode/plugins`，安装记录在宿主 `filesDir/plugin-registry.json`；字段以 `PluginManifest.kt` 为准，`PluginApi.VERSION`（当前 1.1.0）不兼容直接拒绝。**改插件 API 必须同步改 `plugins/sdk` 与页面 SDK（`app/src/main/assets/plugin-ui/aicode.js` / `aicode-ui-vue.js`）。** 插件贡献包括技能、子代理、工作区工具、槽位页面（`uiEntries`）、AI 工具、hooks、MCP、OpenAI 兼容提供商、外部会话源（`sessionSources`）、Shizuku、系统浮层、备份扩展、模型句柄与配置页。
 - **运行时**：`PluginRuntimeManager` 在本地容器内以子进程运行 `runtime.entry`（JavaScript / Python），工具与 hooks 通过 JSON-RPC 调宿主；`PluginToolManager` 把生效插件的工具注册进 `ToolRegistry`，`PluginHookDispatcher` 派发 `app.started`、工具前后、HTTP、审批与备份等 hooks。
 - **商店标签（分类）**：`PluginTags`（`data/index/PluginIndexModels.kt`）固定 9 类 —— `provider` / `tool` / `skill` / `agent` / `mcp` / `ui` / `integration` / `editor` / `other`；每个插件最多 4 个且不可重复；增删分类必须同步 `PluginIndexParser`、`plugin-index/schema/index.schema.json` 与索引 README。
 - **页面与浮层**：插件页面是 WebView HTML，经 `presentation/PluginWebBridge` 与 `assets/plugin-ui/aicode.js`（Vue 组件库 `aicode-ui-vue.js`）访问宿主能力；`overlay/` 管理可拖拽 / 吸附的系统浮层。SSH 模式下插件仍只在手机端运行；插件进程与 Bash 同级，宿主路径限制见 `PluginHostPaths`。
@@ -80,7 +99,7 @@ Room（`feature/agent/data/local/database/AgentDatabase.kt` + 各 DAO），迁�
 
 - **发布即冻结**：已打 `v*` tag 的迁移文件内容与编号不可再改，补丁只能靠新增迁移修正。
 - **合流后移**：RC/hotfix 若带数据库迁移，其迁移号一旦随 tag 发布即占用；合回 `main` 时，`main` 上所有编号 ≤ 已发布最大版本号的未发布迁移必须整体重编号到该上限之后（内容一字不改、编号连续），并同步递增 `SCHEMA_VERSION`。已发布号一律不可复用。
-- **对账脚本**：`python3 scripts/check_migrations.py`（或 `./gradlew checkMigrations`）校验编号连续、SCHEMA_VERSION 一致、已发布迁移未被篡改/复用，**推送前必跑**；CI（ci.yml 与 android-release.yml）已在构建前挂载，合流后未后移会被直接拦下。
+- **对账脚本**：`python3 scripts/check_migrations.py`（或 `./gradlew checkMigrations`）校验编号连续、SCHEMA_VERSION 一致、已发布迁移未被篡改/复用，**推送前必跑**（当前仓库无 CI，合流后需人工确保后移）。
 
 ## 资产同步（硬规则）
 
@@ -93,9 +112,9 @@ Room（`feature/agent/data/local/database/AgentDatabase.kt` + 各 DAO），迁�
 - **插件版本号只在发版时提升**：开发阶段新增清单字段、宿主桥或贡献类型时，`PluginApi.VERSION` 与 `plugins/schema/check-manifests.cjs` 的 `HOST_API_VERSION` 保持当前已发布版本，不随开发中的改动递增；发版时再统一提升，并同步 SDK、schema、文档与样例的 `engines.pluginApi` 范围。
 - **用户可见中文文案 → 必须进双语 strings.xml**：写入 `values/strings.xml`（中文）与 `values-en/strings.xml`（英文），代码用 `stringResource(R.string.xxx)` 引用。**禁止在 `.kt` 中硬编码中文 UI 文案。** 命名用语义化英文小写下划线，跨页面复用的加 `common_` 前缀。
 - **提供商预设只在仓库数据文件维护**：新增或调整内置 AI 供应商，**只改 `data/providers.json`**（App 启动时从仓库动态拉取的源）；**不要**同步改 `app/src/main/assets/providers.json`（内置兜底快照，随发版固化）与 `docs-site/` 文档。
-- **容器镜像目录由脚本生成，禁止手改**：`data/container-images.json` 由 CI（`sync-container-images.yml`，每日）跑 `scripts/sync-container-images.py` 抓上游生成后发布到 `data` 分支；`app/src/main/assets/container-images.json` 是内置兜底快照，**发版前用同一脚本刷新**（`python3 scripts/sync-container-images.py --out app/src/main/assets/container-images.json`）——它承载离线可用的版本号与 SHA-256 校验和，与 providers 快照「不维护」的策略刻意不同。要增删发行版或改镜像源，改脚本里的配置或 `sources` 表，不要改生成结果。
+- **容器镜像目录由脚本生成，禁止手改**：`data/container-images.json` 由 `scripts/sync-container-images.py` 抓上游生成后发布到 `data` 分支（当前仓库无定时 workflow）；`app/src/main/assets/container-images.json` 是内置兜底快照，**发版前用同一脚本刷新**（`python3 scripts/sync-container-images.py --out app/src/main/assets/container-images.json`）——它承载离线可用的版本号与 SHA-256 校验和，与 providers 快照「不维护」的策略刻意不同。要增删发行版或改镜像源，改脚本里的配置或 `sources` 表，不要改生成结果。
 
-**文档目录约定**：`docs-site/docs/` 是文档唯一事实源，`guide/` 放功能说明（核心工作流、模型与用量、执行环境、扩展能力、设置与维护等分类），`advanced/` 放环境搭建、设备调试、模型与推理、扩展开发（含 `advanced/plugin/` 插件开发）等进阶教程。构建时由 `syncAiDocs` task 复制到 `assets/docs/`，AI 在容器内看到的是 `~/.aicode/docs/` 下的完整目录（`guide/`、`advanced/`、根级协议页与 `en/`）。**面向用户书写**：讲清怎么做、会看到什么、出错怎么办；变量名、错误码、内部实现路径属于 `prompts/`，别写进用户文档。
+**文档目录约定**：`docs-site/docs/` 是文档唯一事实源，`guide/` 放功能说明（核心工作流、模型与用量、执行环境、扩展能力、设置与维护等分类），`advanced/` 放环境搭建、设备调试、模型与推理、扩展开发（含 `advanced/plugin/` 插件开发）等进阶教程。构建时由 `syncAiDocs` task 复制到 `assets/docs/`，AI 在容器内看到的是 `~/.shkmcode/docs/` 下的完整目录（`guide/`、`advanced/`、根级协议页与 `en/`）。**面向用户书写**：讲清怎么做、会看到什么、出错怎么办；变量名、错误码、内部实现路径属于 `prompts/`，别写进用户文档。
 
 ## Git 提交规范
 
@@ -145,14 +164,14 @@ Tag 驱动发版，平时 `main` 上的提交不影响发布包。
 2. **阅读相关代码**：按 issue 提到的模块定位并阅读真实代码（`list` / `search` / `readFile`），确认描述是否属实、影响面多大。**陈述事实以核实过的代码为准，issue 作者的描述不算证据**。做法拿不准或需要业界对照时，用 `websearch` / `webfetch` 查官方文档、同类实现与社区实践。
 3. **评估是否合适**：结合项目约束判断该改动该不该做——
    - 是否符合 feature-based 分层 + DDD 现有结构，是否重复造已有轮子；
-   - 是否触碰硬约束（`targetSdk` 28、迁移编号连续、双语 strings.xml、`prompts/` / 文档同步等〈资产同步〉各项）；
+   - 是否触碰硬约束（`targetSdk` 36 / `minSdk` 33、迁移编号连续、双语 strings.xml、`prompts/` / 文档同步等〈资产同步〉各项）；
    - 改动范围与风险：是否触及启动 / 容器 / 签名 / CI 等敏感面（此类改动发版需按〈发版〉先发 RC）。
 4. **平替方案**：不受 issue 提案的局限，以核实过的代码与查证资料为依据，给出至少一个替代实现并对比（实现成本、风险、维护性、对既有用户的影响），给出推荐结论；需要用户取舍时用选择题征询，别替用户拍板。
 5. **输出报告**：以对话回复形式输出报告，包含：结论（采纳 / 拒绝 / 待定）、理由、相关代码位置（带行号链接）、方案对比、建议的下一步（是否进入 PLAN、是否开分支按〈分支工作流〉）。报告不落盘，除非用户明确要求写文件。
 
 ## 发版
 
-**版本号唯一事实源是 Git Tag / Commit，无需手写。** `versionName` 由 `gitVersionName()` 解析（tag `v1.7.0` → `1.7.0`，非 Tag 提交 → `1.7.0-dev.N+<hash>`）；`versionCode` 由 `gitCommitCount()` 递增。
+**版本号手写、无 CI 自动推导**：Rust 版唯一事实源是 `crates/shkmcode-core/src/identity.rs`（打包脚本注入）；旧版 Kotlin 为 `app/build.gradle.kts` 的 `defaultConfig`，更新版本时两处与 `native/AndroidManifest.xml`、`Cargo.toml` workspace version 保持一致。
 
 ### 是否先发 RC
 

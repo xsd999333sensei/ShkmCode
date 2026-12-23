@@ -47,6 +47,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -60,7 +61,7 @@ import org.robolectric.annotation.RealObject
 
 @RunWith(RobolectricTestRunner::class)
 @Config(
-    sdk = [28],
+    sdk = [33],
     manifest = Config.NONE,
     application = android.app.Application::class,
     shadows = [FileChangeHubTest.RecordingFileObserver::class]
@@ -702,6 +703,8 @@ class FileChangeHubTest {
 
     @Test
     fun sharedDirectory_oneCollectorLeavingKeepsObserverAndEvents() = runTest {
+        val isWindows = System.getProperty("os.name").lowercase().contains("windows")
+        assumeFalse("依赖 Linux/POSIX 容器路径语义；CI 在 Linux 执行", isWindows)
         val root = directory("/watch/shared")
         val fileChangeHub = hub()
         val flow = fileChangeHub.watchHostDir(

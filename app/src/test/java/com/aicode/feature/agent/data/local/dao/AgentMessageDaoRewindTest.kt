@@ -41,7 +41,7 @@ import org.robolectric.annotation.Config
  * 否则上下文会退回压缩前的全量历史，下一次发送前又要重新压缩。
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28], manifest = Config.NONE, application = Application::class)
+@Config(sdk = [33], manifest = Config.NONE, application = Application::class)
 class AgentMessageDaoRewindTest {
 
     private lateinit var db: AgentDatabase

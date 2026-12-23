@@ -7,9 +7,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+
+private val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
 class ThemePackAssetReaderTest {
     @get:Rule
@@ -39,6 +42,7 @@ class ThemePackAssetReaderTest {
 
     @Test
     fun rejectsUnsafeOrOutOfTreeImageReferences() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val root = temporary.newFolder()
         val outside = temporary.newFile("outside.png").apply { writeBytes(byteArrayOf(1)) }
         Files.createSymbolicLink(File(root, "link.png").toPath(), outside.toPath())

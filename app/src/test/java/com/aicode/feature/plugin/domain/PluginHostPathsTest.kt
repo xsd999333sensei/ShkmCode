@@ -24,10 +24,13 @@ import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+
+private val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
 class PluginHostPathsTest {
     @get:Rule
@@ -50,7 +53,7 @@ class PluginHostPathsTest {
             }
         }
         every { fileAccess.resolvePath(any(), any()) } answers {
-            File(firstArg<String>()).toPath().normalize().toString()
+            File(firstArg<String>()).toPath().normalize().toString().replace('\\', '/')
         }
         paths = PluginHostPaths(fileAccess, homeResolver, { WORKSPACE }, PLUGIN_ID)
     }
@@ -371,6 +374,7 @@ class PluginHostPathsTest {
 
     @Test
     fun mutation_resolvesLinkBeforeParentAndPreservesFinalLinkOperations() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         useBackendPathResolution()
         val workspace = File(tmp.root, "workspace")
         File(tmp.root, "shkmcode/plugins").mkdirs()
@@ -391,6 +395,7 @@ class PluginHostPathsTest {
 
     @Test
     fun watch_rejectsAliasesAndLinksToBroadScopes() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         useBackendPathResolution()
         val workspace = File(tmp.root, "workspace")
         Files.createSymbolicLink(File(workspace, "home").toPath(), File(HOME).toPath())
@@ -408,6 +413,7 @@ class PluginHostPathsTest {
 
     @Test
     fun copyAndRename_rejectBackendNestedAliases() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         useBackendPathResolution()
         val workspace = File(tmp.root, "workspace")
         File(workspace, "dir").mkdirs()

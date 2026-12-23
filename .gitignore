@@ -61,3 +61,6 @@ keystore/
 app/keystore/
 app/keystore.properties
 *.jks
+
+# Rust 重写构建产物
+target/

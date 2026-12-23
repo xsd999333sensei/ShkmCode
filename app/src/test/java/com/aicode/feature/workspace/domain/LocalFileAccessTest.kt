@@ -12,6 +12,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -23,6 +24,8 @@ import java.nio.file.FileSystemLoopException
 import java.nio.file.Files
 import kotlin.io.FileAlreadyExistsException
 import kotlin.io.NoSuchFileException
+
+private val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
 /**
  * LocalFileAccess：以真实临时目录（TemporaryFolder）为宿主的 java.io.File 文件操作。
@@ -62,6 +65,7 @@ class LocalFileAccessTest {
 
     @Test
     fun absoluteDirectoryLink_readsAndWritesTarget() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val access = linkedAccess()
         val target = tmp.newFolder("target")
         File(target, "probe.txt").writeText("original")
@@ -76,6 +80,7 @@ class LocalFileAccessTest {
 
     @Test
     fun absoluteFileLink_writePreservesLinkAndUpdatesTarget() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val access = linkedAccess()
         val target = tmp.newFile("target.txt").apply { writeText("original") }
         val link = File(tmp.root, "link.txt").toPath()
@@ -87,6 +92,7 @@ class LocalFileAccessTest {
 
     @Test
     fun absoluteFileLink_writeFileUpdatesTargetAndCleansTempFiles() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val access = linkedAccess()
         val target = tmp.newFile("target.txt").apply { writeText("original") }
         val link = File(tmp.root, "link.txt").toPath()
@@ -105,6 +111,7 @@ class LocalFileAccessTest {
 
     @Test
     fun absoluteDirectoryLink_fingerprintTracksAtomicWrite() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val access = linkedAccess()
         val target = tmp.newFolder("target")
         File(target, "probe.txt").writeText("original")
@@ -155,6 +162,7 @@ class LocalFileAccessTest {
 
     @Test
     fun renameAndMove_absoluteLink_preserveLinkAndTarget() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val access = linkedAccess()
         val target = tmp.newFile("target.txt").apply { writeText("keep") }
         Files.createSymbolicLink(File(tmp.root, "link").toPath(), File("/root/workspace/target.txt").toPath())
@@ -373,6 +381,7 @@ class LocalFileAccessTest {
 
     @Test
     fun resolvePath_matchesBackendLinkAndParentSemantics() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val access = linkedAccess()
         tmp.newFolder("target", "nested")
         Files.createSymbolicLink(File(tmp.root, "link").toPath(), File("target/nested").toPath())

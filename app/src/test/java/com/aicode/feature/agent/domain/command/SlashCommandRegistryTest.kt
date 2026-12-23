@@ -67,8 +67,10 @@ class SlashCommandRegistryTest {
 
     @Test
     fun commands_builtinsFirstThenSkills() {
+        // 构造时 init 会后台 refresh；先让技能快照就绪，避免后台刷新用空列表覆盖显式刷新结果
+        skillsForTest = listOf(skill("pdf-report", "生成 PDF 报告"), skill("aaa", "最前"))
         val registry = registry(usage, compress, init)
-        prepare(registry, listOf(skill("pdf-report", "生成 PDF 报告"), skill("aaa", "最前")))
+        runBlocking { registry.refresh() }
 
         // 内置命令一组（组内字母序）在前，技能一组（组内字母序）在后，两组不交叉。
         assertEquals(

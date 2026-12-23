@@ -30,7 +30,7 @@ import org.robolectric.annotation.LooperMode
 import org.robolectric.shadows.ShadowChoreographer
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28], manifest = Config.NONE, application = android.app.Application::class)
+@Config(sdk = [33], manifest = Config.NONE, application = android.app.Application::class)
 @LooperMode(LooperMode.Mode.PAUSED)
 class PluginOverlayWindowTest {
     private lateinit var window: PluginOverlayWindow

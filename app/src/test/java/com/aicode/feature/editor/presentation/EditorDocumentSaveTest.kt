@@ -42,7 +42,7 @@ import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28], manifest = Config.NONE, application = Application::class)
+@Config(sdk = [33], manifest = Config.NONE, application = Application::class)
 class EditorDocumentSaveTest {
     @Test
     fun delayedSaveCannotReplaceAnotherTabsDraftOrNewerEdits() = withEditor { vm, files, access ->

@@ -85,32 +85,53 @@ import compose.icons.feathericons.AlertCircle
 import com.aicode.core.ui.ExpandableChevronIcon
 import compose.icons.feathericons.Clock
 import compose.icons.feathericons.Key
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlinx.coroutines.delay
 
-/** 涟漪高光一个来回的周期（ms）。 */
-private const val RIPPLE_PERIOD_MS = 1600
-
-/** 高光带宽度占内容宽度的比例：太宽像整段变色，太窄看不出来。 */
-private const val RIPPLE_BAND_RATIO = 0.5f
-
-/** 高光带边缘的不透明度（渐变两端）。 */
-private const val RIPPLE_EDGE_ALPHA = 0.12f
-
 /**
- * 高光带峰值不透明度。
- *
- * 高光是白色（主流做法）：深色主题下把字「打亮」，浅色主题下把字朝背景方向提亮成一道光泽。
- * 峰值不能太高——浅色主题下白色 0.85 会直接把字擦掉，0.5 左右是「亮一下但仍认得出字」。
+ * 微光扫过一个来回的周期（ms）。对齐 openai/codex `shimmer.rs` 的 2.0s 量级，
+ * 移动端思考往往只有一两秒，取 1600ms 保证一次响应内能完整扫过；
+ * 实际周期再除以思考档位速度倍率（见 [LocalReasoningMeteorSpeed]）。
  */
-private const val RIPPLE_PEAK_ALPHA = 0.5f
+private const val SHIMMER_PERIOD_MS = 1600
+
+/** 微光带宽度占内容宽度的比例：太宽像整段变色，太窄看不出来。 */
+private const val SHIMMER_BAND_RATIO = 0.65f
+
+/** 微光带渐变的采样点数：越多越贴近 Codex 的逐字钟形曲线，16 点在手机上已足够平滑。 */
+private const val SHIMMER_SAMPLES = 16
 
 /**
- * 思考动画速度倍率（由当前会话的思考档位决定）：档位越高，流星/高光扫过越快。
+ * 微光峰值不透明度。
+ *
+ * 微光是白色（Codex / 主流 shimmer 的做法）：深色主题下把字「打亮」，浅色主题下把字朝
+ * 背景方向提亮成一道光泽。0.72 是可见度与可读性的折中——比旧版 0.5 更易察觉，
+ * 又不至于像 0.85 那样在浅色主题下把字擦掉。
+ */
+private const val SHIMMER_PEAK_ALPHA = 0.72f
+
+/**
+ * Codex `shimmer.rs` 的钟形微光强度：`0.5 * (1 + cos(PI * d))`，[d] 是到光带中心的归一化距离。
+ *
+ * [d] 为 0（光带中心）时返回 1.0（最亮），绝对值 >= 1（光带边缘及以外）返回 0.0。
+ * 抽成纯函数便于单测校验曲线形状，并与绘制层共用同一套参数。
+ */
+internal fun shimmerIntensity(d: Float): Float {
+    if (d <= -1f || d >= 1f) return 0f
+    return (0.5f * (1f + cos(PI.toFloat() * d))).coerceIn(0f, 1f)
+}
+
+/**
+ * 思考动画速度倍率（由当前会话的思考档位决定）：档位越高，微光扫过越快。
  * 由 AIChatPanel 在会话根节点注入，ThinkingBubble / ReasoningBubble / RippleText 自动生效。
+ *
+ * 名称沿用历史（Meteor）——改造为 Codex 微光后语义是「微光速度倍率」，为兼容 AIChatPanel
+ * 的注入点保留原名。
  */
 internal val LocalReasoningMeteorSpeed = staticCompositionLocalOf { 1f }
 
-/** 思考档位 → 流星动画速度倍率（NONE 最慢，MAX 最快）。 */
+/** 思考档位 → 微光扫过速度倍率（NONE 最慢，MAX 最快）。 */
 internal fun ReasoningEffort.meteorSpeedFactor(): Float = when (this) {
     ReasoningEffort.NONE -> 0.55f
     ReasoningEffort.MINIMAL -> 0.75f
@@ -122,19 +143,20 @@ internal fun ReasoningEffort.meteorSpeedFactor(): Float = when (this) {
 }
 
 /**
- * 涟漪高光：一条中间亮、两端透明的高光带周期性从左划到右。
+ * Codex 风格的微光高光：一道钟形亮带周期性从左扫到右，逐字「亮起再暗下」。
  *
- * 用 [BlendMode.SrcAtop] 叠在已绘制内容上——它只作用在不透明像素上，所以不会在空白处
- * 画出一条色带方块。高光默认白色（Claude Code / 主流 shimmer 的做法）；浅色主题下白色会在
- * 文字像素上把字朝背景提亮，形成一道掠过的光泽，而不是盖上一层灰。
+ * 曲线与 openai/codex `shimmer.rs` 一致（[shimmerIntensity] 的余弦钟形），比旧的五段线性
+ * 渐变更柔：中心最亮、两端平滑归零，不会出现色带硬边。用 [BlendMode.SrcAtop] 叠在已绘制
+ * 内容上——只作用在不透明像素上，故不会在空白处画出色块。微光默认白色：深色主题下把字
+ * 「打亮」，浅色主题下把字朝背景提亮成一道光泽。
  *
- * 渐变缓存在 [drawWithCache] 中，进度只在绘制阶段读取，避免逐帧重建 brush 或重组。
+ * 渐变采样在 [drawWithCache] 中缓存，进度只在绘制阶段读取，避免逐帧重建 brush 或重组。
  */
 @Composable
 internal fun Modifier.rippleHighlight(
     highlight: Color = Color.White,
-    bandRatio: Float = RIPPLE_BAND_RATIO,
-    periodMs: Int = RIPPLE_PERIOD_MS
+    bandRatio: Float = SHIMMER_BAND_RATIO,
+    periodMs: Int = SHIMMER_PERIOD_MS
 ): Modifier {
     if (!chatAnimationsEnabled()) return this
     val speed = LocalReasoningMeteorSpeed.current.coerceAtLeast(0.2f)
@@ -150,14 +172,13 @@ internal fun Modifier.rippleHighlight(
     }
     return drawWithCache {
         val band = size.width * bandRatio
+        // 沿光带均匀采样余弦钟形强度，中心 alpha 最高、两端为 0（Codex shimmer 的逐字观感）。
+        val colors = List(SHIMMER_SAMPLES) { i ->
+            val d = i / (SHIMMER_SAMPLES - 1).toFloat() * 2f - 1f
+            highlight.copy(alpha = SHIMMER_PEAK_ALPHA * shimmerIntensity(d))
+        }
         val brush = Brush.linearGradient(
-            colors = listOf(
-                Color.Transparent,
-                highlight.copy(alpha = RIPPLE_EDGE_ALPHA),
-                highlight.copy(alpha = RIPPLE_PEAK_ALPHA),
-                highlight.copy(alpha = RIPPLE_EDGE_ALPHA),
-                Color.Transparent
-            ),
+            colors = colors,
             start = Offset(-band / 2f, 0f),
             end = Offset(band / 2f, 0f)
         )
@@ -208,8 +229,11 @@ internal fun RippleText(
 }
 
 /**
- * Codex 风格的「流星」思考动画：一颗带渐变拖尾的流星在轨道上划过，头部带光点。
- * 速度由 [LocalReasoningMeteorSpeed] 决定（思考档位越高越快），关闭动画时退化为静态色点。
+ * 思考态的「流星」动画：一颗带渐变拖尾的流星在轨道上划过，头部带光点。
+ *
+ * 与文字的 Codex 钟形微光并存：流星提供明确的运动锚点（尤其在浅色/Pi 主题下微光对比弱），
+ * 微光负责文字掠过的层次感。速度由 [LocalReasoningMeteorSpeed] 决定（思考档位越高越快），
+ * 关闭动画时退化为静态色点。
  */
 @Composable
 internal fun ThinkingOrb(
@@ -274,7 +298,7 @@ internal fun ThinkingOrb(
 }
 
 /**
- * 统一的「正在忙什么」状态行：涟漪高光文案（+ 可选的三点跳动）。
+ * 统一的「正在忙什么」状态行：Codex 风格微光文案（+ 可选的三点跳动）。
  *
  * 高光只盖在文案上，三个跳动的点是独立的动画，不参与高光（两层动画叠在一起会糊）。
  * 外层 [modifier]（撑满宽度、定高）交给容器，内层内容按自身宽度靠左排。
@@ -302,7 +326,10 @@ internal fun AgentBusyIndicator(
 }
 
 /**
- * 等待模型响应时的状态行：涟漪高光的文案 + 三个跳动的点，不套描边卡片。
+ * 等待模型响应时的状态行：流星 + Codex 风格微光文案 + 三个跳动的点，不套描边卡片。
+ *
+ * 流星提供清晰的运动锚点（浅色主题下文字微光对比度弱时尤为必要），文字微光与跳动三点
+ * 叠加出层次感；三者都随 [LocalReasoningMeteorSpeed] 联动，关闭动画时退化为静态。
  *
  * [label] 由调用方决定说「正在思考」还是更具体的场景（模型已在吐某次工具调用的参数时，
  * 说「正在编辑文件」），见 [toolRunningLabelRes]。

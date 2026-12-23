@@ -112,6 +112,11 @@ import com.aicode.feature.workspace.data.repository.WorkspaceRepository
 @InstallIn(SingletonComponent::class)
 object AgentModule {
 
+    /** Pi 路线：容器是隔离边界，宿主侧不弹权限窗；策略引擎保留完整评估逻辑供独立使用与测试。 */
+    @Provides
+    @Named("piRouteAutoApprove")
+    fun providePiRouteAutoApprove(): Boolean = true
+
     @Provides
     @Singleton
     fun provideAgentDatabase(@ApplicationContext context: Context): AgentDatabase {

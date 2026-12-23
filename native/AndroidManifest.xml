@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ShkmCode（Rust 重写版 v3）—— 纯 Rust 应用，APK 内无 Kotlin/Java 代码（hasCode="false"）。
+     包名 / versionCode / versionName / minSdk / targetSdk 与原 app/build.gradle.kts 的
+     defaultConfig 对齐（com.shkmcode.app / 18 / 3.0.0 / 33 / 36）；打包脚本会用
+     crates/shkmcode-core/src/identity.rs 的版本号通过 aapt2 link 再次注入，确保单一事实源。
+     权限只保留 Rust 版实际用到的网络访问：INTERNET / ACCESS_NETWORK_STATE。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.shkmcode.app"
+    android:versionCode="18"
+    android:versionName="3.0.0">
+
+    <!-- 支持 Android 13（API 33）至 Android 17（API 37） -->
+    <uses-sdk
+        android:minSdkVersion="33"
+        android:targetSdkVersion="36"
+        android:maxSdkVersion="37" />
+
+    <!-- 聊天 / 拉取模型 / 浏览器抓取走 HTTPS；自定义供应商可能配置本地 http 端点（usesCleartextTraffic） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <uses-feature
+        android:glEsVersion="0x00030000"
+        android:required="true" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:hasCode="false"
+        android:extractNativeLibs="true"
+        android:usesCleartextTraffic="true"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name="android.app.NativeActivity"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|keyboard|navigation|uiMode|density"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="shkmcode" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

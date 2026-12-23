@@ -9,12 +9,15 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.nio.file.FileSystemLoopException
 import java.nio.file.Files
+
+private val isWindows = System.getProperty("os.name").lowercase().contains("windows")
 
 /**
  * WorkspacePathMapper：容器路径 ↔ 宿主真实路径互转。
@@ -158,6 +161,7 @@ class WorkspacePathMapperTest {
 
     @Test
     fun resolveFile_absoluteDirectoryLink_mapsTargetToWorkspace() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val mapper = filesystemMapper()
         val target = mapper.toHostFile("target").apply { mkdirs() }
         File(target, "probe.txt").writeText("test")
@@ -168,6 +172,7 @@ class WorkspacePathMapperTest {
 
     @Test
     fun resolveHostFile_projectPermissionsLink_mapsTargetAndMissingFile() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val mapper = filesystemMapper()
         val target = mapper.toHostFile("project/.shkmcode").apply { mkdirs() }
         Files.createSymbolicLink(mapper.toHostFile(".shkmcode").toPath(), File("/root/workspace/project/.shkmcode").toPath())
@@ -176,6 +181,7 @@ class WorkspacePathMapperTest {
 
     @Test
     fun resolveFile_relativeLinksAndParentSegments_resolveAfterLink() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val mapper = filesystemMapper()
         mapper.toHostFile("target/sub").mkdirs()
         Files.createSymbolicLink(mapper.toHostFile("relative").toPath(), File("target/sub").toPath())
@@ -185,6 +191,7 @@ class WorkspacePathMapperTest {
 
     @Test
     fun resolveFile_absoluteLinks_mapRootfsAndGlobalConfig() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val mapper = filesystemMapper()
         Files.createSymbolicLink(mapper.toHostFile("system").toPath(), File("/etc").toPath())
         Files.createSymbolicLink(mapper.toHostFile("global").toPath(), File("/root/.shkmcode").toPath())
@@ -194,6 +201,7 @@ class WorkspacePathMapperTest {
 
     @Test
     fun resolveFile_noFollowFinalLink_stillResolvesParentLinks() {
+        assumeFalse("依赖 Linux/POSIX 符号链接与容器路径语义；CI 在 Linux 执行", isWindows)
         val mapper = filesystemMapper()
         mapper.toHostFile("target").mkdirs()
         Files.createSymbolicLink(mapper.toHostFile("parent").toPath(), File("/root/workspace/target").toPath())

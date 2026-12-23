@@ -1,0 +1,9 @@
+[package]
+name = "shkmcode-core"
+version.workspace = true
+edition.workspace = true
+description = "ShkmCode Rust 重写的核心领域逻辑（档位、思考动画参数、权限策略、路径处理）"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -170,7 +170,9 @@ class RemoteSftpFileAccessSafetyTest {
             assertEquals("photo.png", local.name)
             assertEquals("data", local.readText())
             assertTrue(local.parentFile?.name?.startsWith("aicode_remote_") == true)
-            verify { sftp.get("/root/workspace/images/photo.png", match<String> { it.endsWith("/photo.png") }) }
+            verify { sftp.get("/root/workspace/images/photo.png", match<String> {
+                it.replace('\\', '/').endsWith("/photo.png")
+            }) }
         } finally {
             local.parentFile?.deleteRecursively()
         }

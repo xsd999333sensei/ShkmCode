@@ -85,5 +85,5 @@
 通过「添加外部工作区」添加的目录仍在原来的手机路径里。远程 SSH 工作区的文件则在服务器上，不在手机的 `projects/` 目录中。
 
 ::: details 其他访问方式
-也可在本地终端运行 `cd ~/.shkmcode` 查看配置，或请 AI 打开相应文件。已 root 的设备可以直接查看 `/data/data/com.aicode/files/`（部分系统是 `/data/user/0/com.aicode/files/`），其中本地项目在 `projects/`，配置在 `shkmcode/`，容器系统在 `rootfs/`。调试包用的是独立的 `com.aicode.debug` 目录。
+也可在本地终端运行 `cd ~/.shkmcode` 查看配置，或请 AI 打开相应文件。已 root 的设备可以直接查看 `/data/data/com.shkmcode.app/files/`（部分系统是 `/data/user/0/com.shkmcode.app/files/`），其中本地项目在 `projects/`，配置在 `shkmcode/`，容器系统在 `rootfs/`。调试包用的是独立的 `com.shkmcode.app.debug` 目录。
 :::

@@ -108,7 +108,7 @@ class ApkVerifier @Inject constructor(
 /**
  * 更新包是否值得安装：versionCode 更高，或 versionCode 相同但 versionName 更高。
  *
- * 同一 commit 上先打 rc、后打正式 tag 时两者 versionCode 相等（versionCode = git 提交数），
+ * 同一版本名下先出 rc、后出正式包时两者 versionCode 可能相等（均由维护者手写），
  * 只比 versionCode 会把「rc 升正式版」误判成不更新。版本名缺失时无法证明更新，按不更新处理。
  */
 internal fun isNewerInstall(

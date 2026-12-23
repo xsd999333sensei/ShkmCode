@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28], manifest = Config.NONE, application = Application::class)
+@Config(sdk = [33], manifest = Config.NONE, application = Application::class)
 class SoraBufferLifecycleTest {
     @Test
     fun reattachingADocumentRetainsItsOwnUndoAndRedo() {

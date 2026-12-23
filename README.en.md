@@ -1,150 +1,101 @@
 <p align="center">
-  <img src="docs/icon.webp" width="112" alt="AiCode" />
-  <h1 align="center">AiCode</h1>
-  <p align="center">
-    Universal AI Coding Agent for Android · Linux dev environment · Local & remote SSH
-    <br />
-    <a href="README.md">中文</a> · <a href="README.en.md">English</a>
-  </p>
+  <img src="app/src/main/res/drawable/ic_shkm_foreground.xml" width="96" alt="ShkmCode icon" />
+  <h1 align="center">ShkmCode</h1>
+  <p align="center">A Pi-route AI coding workstation on Android · Rust rewrite v3</p>
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="License GPL-3.0" /></a>
-  <img src="https://img.shields.io/badge/Platform-Android-green.svg" alt="Android Platform" />
-  <a href="https://github.com/jieapi/aicode/releases"><img src="https://img.shields.io/github/v/release/jieapi/aicode?display_name=tag&include_prereleases" alt="Latest Release" /></a>
-  <a href="https://ifdian.net/a/jieapi"><img src="https://img.shields.io/badge/Sponsor-Afdian-946ce6.svg" alt="Sponsor on Afdian" /></a>
-</p>
-
-> I've been a bit busy lately, so replies may be slow. If you run into any problems, please open an [Issue](https://github.com/jieapi/aicode/issues) — I'll handle them all together once things settle down. Thanks for your patience and support.
-
-<p align="center">
-  <a href="https://trendshift.io/repositories/193355?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-193355" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/193355" alt="jieapi%2FAiCode | Trendshift" width="250" height="55"/></a>
-</p>
-
-<p align="center">
-  <table>
-    <tr>
-      <td align="center"><img src="docs/screenshots/home.png" alt="AiCode home - AI chat interface with code generation and Markdown rendering" width="270"/></td>
-      <td align="center"><img src="docs/screenshots/git.png" alt="AiCode Git integration - visual commit history and branch management" width="270"/></td>
-    </tr>
-    <tr>
-      <td align="center">Home · AI Chat</td>
-      <td align="center">Git · Commit History</td>
-    </tr>
-    <tr>
-      <td align="center"><img src="docs/screenshots/container.png" alt="AiCode container settings - container image management" width="270"/></td>
-      <td align="center"><img src="docs/screenshots/models.png" alt="AiCode model list - multi-provider model management" width="270"/></td>
-    </tr>
-    <tr>
-      <td align="center">Container · Image Manager</td>
-      <td align="center">Models · Provider List</td>
-    </tr>
-  </table>
+  <img src="https://img.shields.io/badge/Platform-Android%2013--17-3DDC84?logo=android&logoColor=white" alt="Android 13–17" />
+  <img src="https://img.shields.io/badge/Rust-1.100%2B-DEA584?logo=rust&logoColor=white" alt="Rust" />
+  <img src="https://img.shields.io/badge/UI-egui%20%2F%20eframe-7F52FF" alt="egui/eframe" />
+  <img src="https://img.shields.io/badge/APK-17MB%20(release)-success" alt="APK 17MB" />
+  <img src="https://img.shields.io/badge/License-GPL--3.0-blue" alt="License GPL-3.0" />
 </p>
 
 ---
 
 ## Overview
 
-AiCode is a universal AI coding agent that runs on Android, packing a full Linux development environment into your phone: it bundles an Alpine Linux container and terminal, and the AI agent can read and write files, run shell commands and run build tools, so writing, debugging and building all happen on-device. A remote SSH server can also serve as the execution backend, turning your phone into a mobile workstation for remote projects.
+**ShkmCode v3.0.0** is a **pure Rust rewrite** of ShkmCode. It renders the original AiCode / ShkmCode liquid-glass starfield UI directly on Android's `NativeActivity` with `egui / eframe` (OpenGL) — the APK contains **no Kotlin/Java code (no classes.dex)**.
 
-There is nothing to set up beforehand: install the app, configure a model under AI Vendors, and you can start coding — no computer, no environment to build yourself. AiCode ships no models and locks you into no vendor: it supports the OpenAI / Anthropic / Gemini protocols plus custom providers, with models, keys and endpoints all configured by you.
+- Pi route kept from v2.x: no permission dialogs, no subagents, no plan mode; the workspace sandbox is the boundary and tools are auto-approved
+- Full chat pipeline: OpenAI-compatible / Anthropic / Gemini, SSE streaming, reasoning content and tool-call loops
+- Local workspace tools: `list_files`, `read_file`, `write_file`, `edit_file`, `search_code`, `run_command`
+- Liquid-glass UI: starfield + galaxy band + meteor shower backdrop, Pi light/dark palettes, wide two-pane layout (chat + file tree)
+- Codex-style thinking motion: cosine bell shimmer, trailing meteor, bouncing dots, 7-level effort flow track
+- 16 provider presets (OpenAI / Anthropic / Google / DeepSeek / xAI / Qwen / Z.AI / Kimi / MiniMax / OpenRouter / OpenCode Go / NVIDIA NIM / MiMo / AiCode / SiliconFlow / Qiniu) + custom providers + online model fetching
+- Dedicated pages for terminal, files & editor, Git, web fetch browser, extensions & plugins, MCP, backup/restore, about
 
-## Sponsors
+APK: `ShkmCode-v3.0.0-release.apk` (~17 MB, `arm64-v8a` + `x86_64`, Android 13–17, 16 KB page aligned)
 
-| Icon | Description |
-|------|-------------|
-| <img src="https://www.rainyun.com/favicon.ico" width="24" alt="RainYun" /> | **[RainYun](https://www.rainyun.com/logins_)** — Sponsor of this project's server; a Chinese cloud provider specializing in VPS and game hosting (one-click Minecraft and other game servers), plus bare-metal machines and object storage; discounts for new users |
-| <img src="https://net.arsn.cn/favicon.png" width="24" alt="FlowLoss" /> | **[FlowLoss](https://net.arsn.cn/)** — Network dashboard with traffic usage, speed tests, multi-region IP lookup and real-time latency checks |
+## Screenshots
 
-## Advertisement
+| Chat (streaming) | Markdown + tool card | Light theme |
+| --- | --- | --- |
+| ![chat](docs/screenshots/rust-v3/chat-streaming.png) | ![chat2](docs/screenshots/rust-v3/chat-markdown-tools.png) | ![light](docs/screenshots/rust-v3/chat-light.png) |
 
-| Icon | Description |
-|------|-------------|
-| <img src="https://www.qiniu.com/favicon.ico" width="24" alt="Qiniu" /> | **[Qiniu Cloud AI](https://s.qiniu.com/vUryau)** — New users get 3,000,000 free tokens on sign-up (valid for 2 years), covering 50+ popular models |
+| Reasoning effort sheet | Model sheet | Drawer (sessions) |
+| --- | --- | --- |
+| ![effort](docs/screenshots/rust-v3/reasoning-effort-sheet.png) | ![model](docs/screenshots/rust-v3/model-sheet.png) | ![drawer](docs/screenshots/rust-v3/drawer-sessions.png) |
 
-## Features
+| Wide two-pane | Providers | Provider editor |
+| --- | --- | --- |
+| ![wide](docs/screenshots/rust-v3/wide-two-pane.png) | ![providers](docs/screenshots/rust-v3/providers.png) | ![editor](docs/screenshots/rust-v3/provider-editor.png) |
 
-### AI Agent
+More screenshots (settings, appearance, permissions, terminal, files, plugins, Git, browser, MCP, backup, about) live under `docs/screenshots/rust-v3/`.
 
-- **AI Agent** — Built-in tools for file read/write/edit, shell execution, background terminal, code & web search, image recognition, todo lists, and more; streaming output with live Markdown rendering and automatic context compression
-- **Built-in browser** — A multi-tab WebView browser the AI can drive to navigate, click, fill forms and take screenshots to complete web tasks; supports night mode and local file previews
-- **Parallel subagents** — Spawn subagents with their own isolated context to research, review or compare approaches in the background without blocking the current chat; a read-only **Explore** subagent is built in, and you can define your own with a custom model, tool set and prompt
-- **Three run modes** — BUILD for normal development, PLAN for read-only planning (writes blocked at the tool layer), AUTO to approve everything without prompts — pick the permission scope you trust
-- **Checkpoints & Undo** — Snapshots are recorded before the agent edits code; one-tap rollback of code, chat history, or both
-- **Skills & Auto Memory** — Global/project-level skills and long-term memory let the AI reuse experience and project conventions across sessions
-- **MCP Protocol** — Connect to local (stdio) or remote (HTTP) MCP servers to dynamically extend AI tool capabilities
-- **Plugin system (preview)** — Install plugins from a local `.zip` or the built-in plugin store to add skills, subagents, AI tools, MCP servers, OpenAI-compatible providers, settings/sidebar pages, run hooks and more in one package, with unified enable/disable and uninstall; plugin logic runs in a container subprocess rather than in the app process. A TypeScript SDK and template are provided for building your own (see the [plugin docs](https://aicode.murk.top/guide/plugins))
-- **Tool permissions & custom prompts** — Per-tool authorization rules; system prompts can be overridden by the user and survive app upgrades
+## Build
 
-### Models & Providers
+Requirements: Rust (Android targets `aarch64-linux-android`, `x86_64-linux-android`), Android NDK r28, system clang on WSL Ubuntu 24.04, Android SDK build-tools 35.0.1 + platform 36, Python, Windows Git Bash for packaging, and `app/keystore.properties` + keystore for signing.
 
-- **Model-agnostic** — No bundled models and no vendor lock-in: models, keys and endpoints are yours to configure
-- **Protocol support** — Compatible with the OpenAI / Anthropic / Gemini protocols, with presets for several official providers and support for custom ones; model lists and pricing are customizable
-- **Multiple keys** — Configure several keys per provider with sequential or round-robin rotation; reasoning effort is adjustable
+```bash
+# Cross-compile (WSL, 16 KB max-page-size link flags applied automatically)
+./scripts/rust-build-android.sh
+# -> build/rust-jniLibs/{arm64-v8a,x86_64}/libshkmcode.so
 
-### Development Environment
+# Package + align (zipalign -P 16 4) + sign (Windows Git Bash)
+./scripts/rust-package-apk.sh
+# -> build/rust-outputs/ShkmCode-v3.0.0-release.apk
+```
 
-- **Built-in Terminal & Container** — A local Linux container built on Termux and PRoot with a built-in Alpine image; supports custom rootfs images and host directory mounts; multi-tab terminals that can stay alive in the background
-- **Remote SSH Mode** — Use a remote SSH server as the execution backend: commands, files and terminal all act on the remote project
-- **Shizuku backend** — With Shizuku, the AI can run shell and adb commands on the host Android system to debug or operate other devices (requires per-call approval)
-- **File tree & code editor** — An indented file tree that opens files in a full-screen editor with syntax highlighting for mainstream languages and Markdown preview; `file:line` links in AI replies jump straight to that line, in both local and remote SSH workspaces
-- **Git Integration** — Visual management of status, branches, commit history, diffs and tags, plus staging/discarding changes, sign-off and credentials
-- **Workspace Sync** — SFTP / FTP synchronization with a built-in FTP server for desktop file management
+Desktop debugging (WSLg / Linux / macOS) and tests:
 
-### Experience
+```bash
+cargo run -p shkmcode-app
+cargo test -p shkmcode-core
+cargo test -p shkmcode-app
+# Dev hooks: SHKMCODE_DEMO=1, SHKMCODE_SCREEN=<name>, SHKMCODE_SHOT=/path.bmp,
+# SHKMCODE_WIDTH / SHKMCODE_HEIGHT, SHKMCODE_DATA_DIR=...
+```
 
-- **Tablet & large screen** — Layout adapts to window width: a persistent sidebar on wide screens with code or terminal beside the chat, falling back to a single pane when narrow
-- **Token stats** — Usage and cost estimates per provider and model, with a drill-down into individual calls
-- **Appearance & language** — Light/dark themes, preset color schemes, Material You colors, custom background images, and a bilingual (Chinese/English) UI
-- **Network proxy** — Configure a global proxy and per-provider proxies separately
-- **Backup & Restore** — Encrypted export/import of provider configs, credentials, chat history and workspace files
+Version single source of truth: `crates/shkmcode-core/src/identity.rs` (`VERSION_NAME = "3.0.0"`, `VERSION_CODE = 18`); the packaging script injects it into the APK.
 
-## Getting Started
+The legacy Kotlin/Compose app (v2.x) is retained under `app/` as reference and resource/asset source. Gradle builds require **JDK 21** (bytecode target is still Java 17).
 
-| Item | Description |
-|------|-------------|
-| System requirements | Android 8.0+ (API 26), arm64-v8a / x86_64 |
-| Download | [GitHub Releases](https://github.com/jieapi/aicode/releases/latest): pick `armsolo` for real devices, `x86solo` for emulators, `universal` for both |
-| Quick start | Settings → AI Vendors to add a model → Container & Images to pick local or SSH → new session and chat |
-| Changelog | [Releases](https://github.com/jieapi/aicode/releases) (all versions & notes) |
-| User guide | [Online docs](https://aicode.murk.top): quick start, user manual and advanced guides (same content as the in-app docs) |
+## Project layout
 
-## Support & Sponsor
+```
+crates/shkmcode-core/   pure domain logic (identity, providers, settings, session, chat protocols + SSE,
+                        workspace tools, permission policy, reasoning, shimmer/thinking, palette)
+crates/shkmcode-app/    Android NativeActivity + egui UI and desktop debug binary
+native/AndroidManifest.xml   pure Rust manifest (hasCode=false, minSdk 33, targetSdk 36, INTERNET only)
+scripts/rust-*.sh       cross-compile and APK packaging
+app/                    legacy Kotlin app, resources (res) and assets (prompts, container scripts, docs)
+docs/screenshots/rust-v3/   UI screenshots captured from the desktop build
+```
 
-If AiCode is helpful to you, give it a [Star](https://github.com/jieapi/aicode) — it helps more developers discover the project. You can also support ongoing development on **[Afdian](https://ifdian.net/a/jieapi)**.
+## Permissions & security
 
-## Star History
+- Minimal permissions: `INTERNET`, `ACCESS_NETWORK_STATE` only.
+- Requests go directly to the configured provider base URL; no relay server is bundled.
+- API keys are stored in the private `settings.json` and masked in the editor.
+- File tools are sandboxed to the workspace directory; `run_command` keeps the catastrophic-rm guard (toggleable in Settings → Tool permissions).
+- Pi route auto-approves tool calls (same product decision as v2.x); the full three-mode policy engine is kept testable in `shkmcode-core::permission`.
 
-<a href="https://www.star-history.com/?repos=jieapi%2Faicode&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=jieapi/aicode&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=jieapi/aicode&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=jieapi/aicode&type=date&legend=top-left" />
- </picture>
-</a>
+## Relationship to Kotlin v2.x
 
-## Feedback & Contribution
-
-- **QQ group**: join the [AiCode QQ group](https://qm.qq.com/q/ByvqODJdIs) (group number: 1107110698) to share tips and feedback
-- **Bug reports**: open an [Issue](https://github.com/jieapi/aicode/issues) with reproduction steps, device model and OS version
-- **Feature requests**: discuss your ideas in [Issues](https://github.com/jieapi/aicode/issues)
-- **Contributing**: submit a [Pull Request](https://github.com/jieapi/aicode/pulls)
-
-## Acknowledgements
-
-- [OpenCode](https://github.com/anomalyco/opencode) — Terminal-based AI coding tool, the core inspiration for this project
-- [Termux](https://github.com/termux/termux-app) — Android terminal emulator, provided terminal components and PRoot solution
-- [Kelivo](https://github.com/Chevey339/kelivo) — Cross-platform LLM chat client, AI conversation UI design reference
-
-## Disclaimer
-
-AiCode is provided "as is", for learning, research and lawful software development only. Using it for any illegal or infringing purpose is strictly prohibited, including but not limited to unauthorized access to, cracking or reverse engineering of others' software or systems, circumventing technological protection measures, stealing or leaking others' data, or distributing malicious code.
-
-You bear all risks and responsibility for your use of this software. The authors and contributors shall not be liable for any loss arising from your use of, or inability to use, this software, nor for any act you perform using it or its consequences.
-
-If you do not agree with this disclaimer, please stop using the software and uninstall it immediately.
+Rust v3 replicates the core chat, settings, liquid-glass look and thinking animations, and replaces the container-hosted Pi CLI / Termux PTY / WebView plugin host with in-app local tools. Not yet ported from v2.x: PRoot container + rootfs install menus, MCP/Codemode client execution, Shizuku/Root/phone-control tools, WebView plugin pages/store, SSH/SFTP workspaces, LSP/TextMate editor features, ZIP backup import, Git credential/GitHub login. The MCP page edits `mcp.json` for external Pi CLI use; the Plugins page lists `plugins/*/plugin.json`.
 
 ## License
 
-This project is licensed under [GPL-3.0](LICENSE).
+GPL-3.0 (see `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`). Built on the design legacy of [AiCode](https://github.com/jieapi/aicode) (GPL-3.0), Termux, Pi (pi.dev, MIT) and PiKit; Rust crates include egui/eframe (MIT/Apache-2.0), winit (Apache-2.0), ureq (MIT/Apache-2.0), rustls, ring, serde (MIT/Apache-2.0) and others.

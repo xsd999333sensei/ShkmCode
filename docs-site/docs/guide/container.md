@@ -160,7 +160,7 @@ AI 默认只能看到工作区。要让 AI 读手机上的其它目录，需要�
 不要直接挂载整个 `/sdcard`，那会把手机里的所有文件暴露给 AI。只挂当前任务需要的目录。
 :::
 
-例如要让 AI 查看 App 日志，可把 `/storage/emulated/0/Android/data/com.aicode/` 挂到 `/mnt/aicode`，再读 `/mnt/aicode/files/logs/`。`Android/data/` 下只能访问 ShkmCode 自己的目录，其它应用目录受分区存储限制。
+例如要让 AI 查看 App 日志，可把 `/storage/emulated/0/Android/data/com.shkmcode.app/` 挂到 `/mnt/aicode`，再读 `/mnt/aicode/files/logs/`。`Android/data/` 下只能访问 ShkmCode 自己的目录，其它应用目录受分区存储限制。
 
 如果只需要处理单个文件，直接复制进工作区更简单，AI 默认就能访问。
 
